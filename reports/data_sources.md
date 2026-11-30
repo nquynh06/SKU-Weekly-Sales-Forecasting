@@ -4,7 +4,7 @@
 ## Dataset
 - Tên: Electronics Sales Dataset (B-Tech Style)
 - Nguồn: https://www.kaggle.com/datasets/fahdelatiby/electronics-sales-dataset-b-tech-style
-- Ngày truy cập: 2026-11-25
+- Ngày truy cập: 2026-11-30
 - Phương thức tải: Tải thủ công từ Kaggle và lưu CSV vào data/raw/
 - Giấy phép: Chưa xác minh - cần kiểm tra trên trang Kaggle
 
