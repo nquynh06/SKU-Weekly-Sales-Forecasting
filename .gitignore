@@ -37,7 +37,9 @@ reports/random_forest/
 
 # Lab data artifacts: keep source code and reports, not large local datasets
 /data/raw/
-/data/processed/
+/data/processed/InventoryMovements_cleaned.csv
+/data/processed/clean_sales_transactions.csv
+/data/processed/joined_sales_data.csv
 
 # Optional: ignore notebook-generated Excel workbooks
 /reports/*.xlsx

@@ -1,0 +1,4 @@
+split,first_week,last_week,weeks,sku_weeks,observed_positive,verified_zero,unknown,total_observed_units
+train,2023-07-03,2025-03-24,91,82082,44927,0,37155,413711
+validation,2025-03-31,2025-08-04,19,17138,10997,0,6141,95939
+test,2025-08-11,2025-12-22,20,18040,12393,0,5647,109095

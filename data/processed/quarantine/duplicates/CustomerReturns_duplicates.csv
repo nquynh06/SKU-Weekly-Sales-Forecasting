@@ -1,0 +1,26 @@
+﻿CustomerReturnID,SalesOrderLineID,ReturnDate,ReturnQuantity,ReturnReason,ReturnOutcome,ReturnedCondition,ReturnLocationID,RefundAmount,RefundDate,RefundStatus
+RET0002365,SOL0059602,2023-10-26,1,Wrong Item,Refund,Sellable,LOC0000014,24082.35,2023-10-26,completed
+RET0002450,SOL0061012,2023-10-31,1,Customer Changed Mind,Refund,Sellable,LOC0000018,2818.93,2023-10-31,completed
+RET0003367,SOL0083422,2023-12-09,3,Damaged on Delivery,Refund,Non-Sellable,LOC0000003,3700.65,2023-12-09,completed
+RET0003701,SOL0094023,2023-12-24,1,Defective Product,Replacement,Non-Sellable,LOC0000019,,,
+RET0004111,SOL0098482,2024-01-13,1,Defective Product,Refund,Non-Sellable,LOC0000010,34112.0,2024-01-13,completed
+RET0004407,SOL0111850,2024-01-26,1,Customer Changed Mind,Refund,Sellable,LOC0000005,27072.16,2024-01-26,completed
+RET0005398,SOL0130757,2024-03-10,1,Defective Product,Refund,Non-Sellable,LOC0000002,19532.88,2024-03-10,completed
+RET0007081,SOL0177676,2024-05-16,1,Defective Product,Replacement,Non-Sellable,LOC0000012,,,
+RET0007436,SOL0185615,2024-06-01,1,Wrong Item,Refund,Sellable,LOC0000020,19189.6,2024-06-01,completed
+RET0007672,SOL0188661,2024-06-12,1,Defective Product,Refund,Non-Sellable,LOC0000005,17211.69,2024-06-12,completed
+RET0010033,SOL0252353,2024-09-11,1,Defective Product,Replacement,Non-Sellable,LOC0000021,,,
+RET0010189,SOL0246151,2024-09-17,1,Wrong Item,Refund,Sellable,LOC0000001,606.53,2024-09-17,completed
+RET0011758,SOL0288119,2024-11-14,1,Defective Product,Replacement,Non-Sellable,LOC0000020,,,
+RET0011953,SOL0293912,2024-11-20,2,Defective Product,Rejected Return,,,,,
+RET0012753,SOL0312865,2024-12-16,1,Wrong Item,Rejected Return,,,,,
+RET0013003,SOL0314974,2024-12-26,1,Defective Product,Replacement,Non-Sellable,LOC0000002,,,
+RET0014811,SOL0358510,2025-03-07,1,Wrong Item,Refund,Sellable,LOC0000003,1202.02,2025-03-07,completed
+RET0015855,SOL0384508,2025-04-09,1,Customer Changed Mind,Refund,Sellable,LOC0000010,16357.23,2025-04-09,completed
+RET0016845,SOL0413653,2025-05-11,1,Wrong Item,Refund,Sellable,LOC0000015,4227.57,2025-05-11,completed
+RET0017160,SOL0419737,2025-05-24,1,Defective Product,Replacement,Non-Sellable,LOC0000018,,,
+RET0019140,SOL0465936,2025-07-30,1,Customer Changed Mind,Refund,Sellable,LOC0000008,27723.05,2025-07-30,completed
+RET0019294,SOL0470006,2025-08-04,1,Customer Changed Mind,Refund,Sellable,LOC0000009,45143.3,2025-08-04,completed
+RET0020717,SOL0493862,2025-09-22,1,Customer Changed Mind,Refund,Sellable,LOC0000001,27633.1,2025-09-22,completed
+RET0022420,SOL0545067,2025-11-18,1,Defective Product,Replacement,Non-Sellable,LOC0000010,,,
+RET0023091,SOL0560989,2025-12-07,1,Defective Product,Replacement,Non-Sellable,LOC0000007,,,
