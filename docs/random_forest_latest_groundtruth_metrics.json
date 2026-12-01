@@ -1,0 +1,217 @@
+{
+  "source_commit": "ac6e046af70328ee679229826cc84988499e0ae7",
+  "runner_sha256": "865eea561930286429456995f745494fae50f5f4c92c05c0443004b8ca22a497",
+  "data_hashes": {
+    "ground_truth.csv": "4a57234d408f85a4780146b2622fbe2af61e6ef90a7aa3debc060e11d1a0bbd4",
+    "train.csv": "011c774d9314142970ca5365267129bb015bcbed08ac3639e9eca9796585de16",
+    "validation.csv": "b52d652a92ab847a25f736724238d069ac90f11182d2e1bfbb2b73bbcb613eae",
+    "test.csv": "23feaf0ff7f9efe08b383888d7eaa1967ca322cb5c787392fa8518e5daa38c26"
+  },
+  "old_zip_labels_identical": true,
+  "labels": {
+    "rows": 117260,
+    "positive": 68317,
+    "zero": 0,
+    "unknown": 48943,
+    "units": 618745.0
+  },
+  "split_counts": {
+    "test": {
+      "grid_rows": 18040,
+      "labeled_rows": 12393,
+      "origin_eligible_rows": 13807
+    },
+    "train": {
+      "grid_rows": 82082,
+      "labeled_rows": 44927,
+      "origin_eligible_rows": 49331
+    },
+    "validation": {
+      "grid_rows": 17138,
+      "labeled_rows": 10997,
+      "origin_eligible_rows": 12325
+    }
+  },
+  "training_rows": 44168,
+  "refit_rows": 55102,
+  "selected": {
+    "candidate": 5,
+    "params": {
+      "n_estimators": 160,
+      "max_depth": 10,
+      "min_samples_leaf": 5,
+      "max_features": 0.8
+    },
+    "rows": 10934,
+    "mae": 2.4819637230766762,
+    "rmse": 3.4886372355530875,
+    "wape": 0.28347373787638935,
+    "bias": -0.008549746186016172,
+    "macro_sku_mae": 2.3780907466322168
+  },
+  "test_comparison": [
+    {
+      "model": "MA4",
+      "labeled_rows": 12393,
+      "own_scored_rows": 10662,
+      "prediction_coverage_on_labels": 0.860324376664246,
+      "own_mae": 3.098199212155318,
+      "own_rmse": 4.288672846168951,
+      "own_wape": 0.31813891671161104,
+      "common_rows": 10662,
+      "mae": 3.098199212155318,
+      "rmse": 4.288672846168951,
+      "wape": 0.31813891671161104,
+      "macro_sku_mae": 2.9096494934346038
+    },
+    {
+      "model": "RF_base7",
+      "labeled_rows": 12393,
+      "own_scored_rows": 10952,
+      "prediction_coverage_on_labels": 0.8837246832889535,
+      "own_mae": 3.0855029035140005,
+      "own_rmse": 4.258826511762401,
+      "own_wape": 0.3217376564946095,
+      "common_rows": 10662,
+      "mae": 3.1151486108126227,
+      "rmse": 4.291257309539532,
+      "wape": 0.319879367521421,
+      "macro_sku_mae": 2.9474446693367025
+    },
+    {
+      "model": "RF_previous_config",
+      "labeled_rows": 12393,
+      "own_scored_rows": 12320,
+      "prediction_coverage_on_labels": 0.9941095779875736,
+      "own_mae": 2.567207261040031,
+      "own_rmse": 3.6302458732698186,
+      "own_wape": 0.2905302394386815,
+      "common_rows": 10662,
+      "mae": 2.756967117137837,
+      "rmse": 3.8136924340705707,
+      "wape": 0.2830994626215773,
+      "macro_sku_mae": 2.597372752422914
+    },
+    {
+      "model": "RF_selected",
+      "labeled_rows": 12393,
+      "own_scored_rows": 12320,
+      "prediction_coverage_on_labels": 0.9941095779875736,
+      "own_mae": 2.5746020940022483,
+      "own_rmse": 3.6446317082790753,
+      "own_wape": 0.29136711093858975,
+      "common_rows": 10662,
+      "mae": 2.76531681320513,
+      "rmse": 3.8286342232511945,
+      "wape": 0.2839568520532504,
+      "macro_sku_mae": 2.6021913848455824
+    }
+  ],
+  "test_common_rows": 10662,
+  "reload": "passed1e-12",
+  "versions": {
+    "python": "3.12.14",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.4"
+  },
+  "elapsed_seconds": 289.5191024269998,
+  "limitations": [
+    "zero labels still unverified; score observed positive only",
+    "same historical labels previously explored: not blind",
+    "own-row metrics differ in coverage; only common rows support ranking",
+    "earlier test actual may enter subsequent closed-origin history in rollingH1"
+  ],
+  "validation_search": [
+    {
+      "candidate": 0,
+      "params": {
+        "n_estimators": 180,
+        "max_depth": 12,
+        "min_samples_leaf": 10,
+        "max_features": 0.6
+      },
+      "rows": 10934,
+      "mae": 2.4834539055780867,
+      "rmse": 3.4887242240388137,
+      "wape": 0.2836439368200182,
+      "bias": -0.00788263848567169,
+      "macro_sku_mae": 2.380009706670213
+    },
+    {
+      "candidate": 1,
+      "params": {
+        "n_estimators": 160,
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "max_features": 0.8
+      },
+      "rows": 10934,
+      "mae": 2.4839103651151686,
+      "rmse": 3.4870677323467762,
+      "wape": 0.28369607065661007,
+      "bias": -0.0048378822932813445,
+      "macro_sku_mae": 2.3832626174746707
+    },
+    {
+      "candidate": 2,
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 16,
+        "min_samples_leaf": 5,
+        "max_features": 0.8
+      },
+      "rows": 10934,
+      "mae": 2.4950581186215133,
+      "rmse": 3.49890122166639,
+      "wape": 0.28496929448578473,
+      "bias": -0.009325068831287812,
+      "macro_sku_mae": 2.3882758752805535
+    },
+    {
+      "candidate": 3,
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 12,
+        "min_samples_leaf": 20,
+        "max_features": 1.0
+      },
+      "rows": 10934,
+      "mae": 2.48297230771034,
+      "rmse": 3.488039724205269,
+      "wape": 0.2835889318469583,
+      "bias": -0.014547022797254732,
+      "macro_sku_mae": 2.377879989208713
+    },
+    {
+      "candidate": 4,
+      "params": {
+        "n_estimators": 180,
+        "max_depth": null,
+        "min_samples_leaf": 10,
+        "max_features": 0.6
+      },
+      "rows": 10934,
+      "mae": 2.492989780503996,
+      "rmse": 3.497429702692606,
+      "wape": 0.28473306237170765,
+      "bias": -0.0082967745473063,
+      "macro_sku_mae": 2.387876529596295
+    },
+    {
+      "candidate": 5,
+      "params": {
+        "n_estimators": 160,
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "max_features": 0.8
+      },
+      "rows": 10934,
+      "mae": 2.4819637230766762,
+      "rmse": 3.4886372355530875,
+      "wape": 0.28347373787638935,
+      "bias": -0.008549746186016172,
+      "macro_sku_mae": 2.3780907466322168
+    }
+  ]
+}
