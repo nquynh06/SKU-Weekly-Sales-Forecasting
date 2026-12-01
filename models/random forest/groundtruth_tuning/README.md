@@ -2,7 +2,19 @@
 
 Bản này chạy riêng trên bộ GroundTruth đã chia sẵn, không thay pipeline raw ở thư mục cha. Bộ dữ liệu vẫn là **positive-only provisional**: 68.317 nhãn bán dương, 48.943 ô chưa xác minh và chưa có verified zero. Không đổi NA thành 0 hoặc gọi kết quả là độ chính xác toàn bộ SKU–tuần.
 
-## Cách chạy
+## GroundTruth trên main cập nhật 01/12/2026
+
+Bộ `data/processed/ground_truth_splits` hiện là full calendar grid bốn cột, khác schema gói ZIP trước. Dùng runner mới, không đưa thẳng vào `improve_models.py`:
+
+```bash
+python "models/random forest/groundtruth_tuning/run_latest_groundtruth.py" \
+  --data-dir data/processed/ground_truth_splits \
+  --output-dir reports/random_forest/latest_run_001
+```
+
+Runner giữ NA, tạo calendar lags trước lọc y, chọn RF bằng MAE validation, báo own coverage và giao chung với MA4 strict4tuần known. Nhãn thực tế khớp ZIP cũ; thay đổi là packaging/protocol, không có verified zero mới. Xem [kết quả và nhận xét lần chạy mới](<../../../docs/random_forest_latest_groundtruth_results.md>).
+
+## Cách chạy gói ZIP positive-only cũ
 
 Dùng môi trường RF ở [requirements thư mục cha](<../requirements.txt>), thêm scipy, pyarrow và threadpoolctl nếu chưa có. Native NaN của RF/ExtraTrees cần version sklearn phù hợp; lần đo tham chiếu dùng 1.9.1.
 
