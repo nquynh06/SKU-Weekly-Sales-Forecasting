@@ -1,0 +1,50 @@
+{
+  "random_seed": 42,
+  "feature_version": "v1.1_causal_lag_rolling_trend",
+  "default_time_window": {
+    "history_start": "2023-07-03",
+    "history_end": "2025-12-28"
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "gap_weeks": 0
+  },
+  "default_tabm_params": {
+    "k_ensemble": 16,
+    "d_hidden": 128,
+    "n_blocks": 2,
+    "num_freq": 8,
+    "num_emb_dim": 8,
+    "cat_emb_dim": 8,
+    "dropout": 0.15,
+    "lr": 0.0015,
+    "weight_decay": 0.001,
+    "batch_size": 256,
+    "max_epochs": 45,
+    "patience": 10,
+    "loss": "smooth_l1",
+    "tabm_init": true
+  },
+  "tuning_grid": {
+    "k_ensemble": [
+      8,
+      16
+    ],
+    "d_hidden": [
+      64,
+      128
+    ],
+    "dropout": [
+      0.1,
+      0.2
+    ],
+    "lr": [
+      0.001,
+      0.002
+    ]
+  },
+  "use_log1p_target": true,
+  "min_history_weeks": 8
+}

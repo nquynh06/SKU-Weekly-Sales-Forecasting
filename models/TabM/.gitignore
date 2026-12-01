@@ -1,0 +1,14 @@
+# Ignore large local datasets, model checkpoints, and generated outputs
+input_data/*.csv
+input_data/*.parquet
+input_data/*.xlsx
+input_data/*.zip
+outputs/*
+!outputs/.gitkeep
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.joblib
+*.pkl
+.venv/
