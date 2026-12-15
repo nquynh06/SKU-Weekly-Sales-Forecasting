@@ -1,0 +1,18 @@
+{
+  "seed": 317,
+  "threads": 2,
+  "mask_seeds": [317, 318, 319],
+  "point_mask_rate": 0.2,
+  "block_length": 4,
+  "masked_sku_fraction": 0.5,
+  "prefix_warmup_weeks": 13,
+  "prefix_block_weeks": 13,
+  "recovery_hgb": {"max_iter": 120, "max_leaf_nodes": 15, "learning_rate": 0.05, "l2_regularization": 5.0},
+  "smoothing_alphas": [0.05, 0.1, 0.2, 0.3],
+  "blend_weights": [0.0, 0.25, 0.5, 0.75, 1.0],
+  "stability_seeds": [317, 318, 319],
+  "variants": ["GAP", "PEER", "INVENTORY", "RECOVERED", "RECLUSTERED"],
+  "scenario": "assume_complete_feed_after_first_observed_sale",
+  "inventory_initialization": "zero_before_first_recorded_movement; opening balances applied as events; not independently certified",
+  "selection": "validation MAE only; test remains observed ground truth in main experiment"
+}

@@ -1,5 +1,10 @@
 # Workflow & Kiến trúc Pipeline TabM (ICLR 2025) — DS317 Nhóm 5
 
+> Tài liệu này mô tả pipeline standalone cũ. Pipeline mặc định hiện dùng thư viện
+> TabM chính thức và đầu vào thống nhất với RF/HGB. Xem [hướng dẫn hiện tại](tabm_shared_pipeline.md),
+> [kết quả đã đo](four_models_results.md) và [notebook kiểm chứng](../notebooks/06_four_models_shared_input.ipynb).
+> Chỉ chạy standalone bằng cờ `--legacy-standalone`; kết quả cũ không gộp vào benchmark chung.
+
 ## 1. Tài liệu khoa học nền tảng
 
 | # | Công trình | Hội nghị / Tạp chí | Xếp hạng | Đóng góp áp dụng vào Pipeline TabM |

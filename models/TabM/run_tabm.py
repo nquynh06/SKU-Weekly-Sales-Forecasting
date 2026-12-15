@@ -225,4 +225,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--legacy-standalone" in sys.argv:
+        sys.argv.remove("--legacy-standalone")
+        main()
+    else:
+        # Default TabM entry point shares the same labels, feature matrices and
+        # fixed time splits as RF/HGB. The older independent runner is explicit.
+        sys.path.insert(0, str(BASE_DIR.parents[1]))
+        from src.workflow.__main__ import main as shared_main
+        sys.argv = [sys.argv[0], "complete-tabm", *sys.argv[1:]]
+        shared_main()

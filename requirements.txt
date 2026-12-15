@@ -1,6 +1,6 @@
-pandas
-numpy
-scikit-learn
+pandas>=2.2,<3
+numpy>=2,<3
+scikit-learn>=1.5,<1.8
 matplotlib
 seaborn
 openpyxl
@@ -8,3 +8,9 @@ pyyaml
 joblib
 jupyter
 pytest
+deltalake>=1.0,<2
+pyarrow>=16,<24
+streamlit>=1.38,<2
+threadpoolctl>=3
+torch>=2.10,<2.11
+tabm==0.0.3

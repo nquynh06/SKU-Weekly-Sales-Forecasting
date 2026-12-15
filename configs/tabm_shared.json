@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "device": "cpu",
+  "predict_batch_size": 2048,
+  "candidates": [
+    {"k": 8, "width": 64, "blocks": 2, "dropout": 0.1, "lr": 0.0015, "weight_decay": 0.001, "batch_size": 1024, "max_epochs": 40, "patience": 8, "target": "log1p", "loss": "smooth_l1"},
+    {"k": 16, "width": 64, "blocks": 2, "dropout": 0.15, "lr": 0.001, "weight_decay": 0.001, "batch_size": 1024, "max_epochs": 40, "patience": 8, "target": "log1p", "loss": "smooth_l1"},
+    {"k": 8, "width": 96, "blocks": 2, "dropout": 0.1, "lr": 0.001, "weight_decay": 0.001, "batch_size": 1024, "max_epochs": 40, "patience": 8, "target": "identity", "loss": "mae"}
+  ]
+}

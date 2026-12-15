@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 
 SKU_ALIASES = ["sku_id", "SKU_ID", "sku", "SKU", "product_sku"]
-DATE_ALIASES = ["week_start", "Week_Start", "Forecast_Week", "forecast_week", "week", "OrderDate", "order_date", "date"]
-QTY_ALIASES = ["qty", "Quantity", "quantity", "Actual_Quantity", "sales_qty", "y_qty", "Weekly_Quantity"]
+DATE_ALIASES = ["WeekStart", "week_start", "Week_Start", "Forecast_Week", "forecast_week", "week", "OrderDate", "order_date", "date"]
+QTY_ALIASES = ["WeeklyQuantity", "qty", "Quantity", "quantity", "Actual_Quantity", "sales_qty", "y_qty", "Weekly_Quantity"]
 
 
 def _find_col(columns, aliases) -> Optional[str]:
@@ -40,10 +40,12 @@ def _aggregate_transactions_to_weekly_panel(
     if "OrderStatusCanonical" in tx.columns:
         tx = tx[tx["OrderStatusCanonical"].astype(str).str.lower() == "completed"].copy()
     elif "OrderStatus" in tx.columns:
-        tx = tx[~tx["OrderStatus"].astype(str).str.lower().isin(["cancelled", "canceled", "failed"])].copy()
+        tx = tx[tx["OrderStatus"].astype(str).str.strip().str.lower().isin(["completed", "complete"])].copy()
 
     tx["SKU_ID"] = tx["SKU_ID"].astype(str).str.strip()
-    tx["Quantity"] = pd.to_numeric(tx["Quantity"], errors="coerce").fillna(0.0)
+    tx["Quantity"] = pd.to_numeric(tx["Quantity"], errors="coerce")
+    if tx.Quantity.isna().any() or tx.Quantity.le(0).any():
+        raise ValueError("Invalid transaction quantities: run the shared transaction cleaner first")
     tx["OrderDate"] = pd.to_datetime(tx["OrderDate"], errors="coerce")
     tx = tx.dropna(subset=["OrderDate", "SKU_ID"]).copy()
 
@@ -82,7 +84,9 @@ def _aggregate_transactions_to_weekly_panel(
     )
 
     panel = grid.merge(wk, on=["SKU_ID", "week_start"], how="left")
-    panel["Quantity"] = panel["Quantity"].fillna(0.0) * float(demand_scale)
+    # Absence of a transaction is not evidence of zero sales. The unified
+    # entrypoint uses the shared full calendar and label_status directly.
+    panel["Quantity"] = panel["Quantity"] * float(demand_scale)
     panel["promo_flag"] = panel["promo_flag"].fillna(0.0)
     for c in ["BrandID", "SubcategoryID", "CategoryName", "SubcategoryName", "BrandName"]:
         if c in panel.columns:
@@ -137,7 +141,7 @@ def load_data_source(
 
     # Mode B: Single CSV file (either transaction-level or already SKU-weekly D0..D4)
     else:
-        raw_df = pd.read_csv(input_path, low_memory=False)
+        raw_df = pd.read_csv(input_path, low_memory=False, dtype={"SKU_ID": "string"})
         source_name = input_path.name
         ver = infer_dataset_version(input_path)
 

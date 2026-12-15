@@ -1,3 +1,8 @@
 @echo off
-python run_tabm.py --no-tune --forecast-days 28
+cd /d "%~dp0..\.."
+if exist ".venv\Scripts\python.exe" (
+  ".venv\Scripts\python.exe" -X utf8 -m src.workflow complete-tabm %*
+) else (
+  python -X utf8 -m src.workflow complete-tabm %*
+)
 pause

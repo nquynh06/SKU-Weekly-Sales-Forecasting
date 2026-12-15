@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "audit_grace_days": 14,
+  "amount_absolute_tolerance": 0.01,
+  "operational_delay_scenarios_days": [1, 3, 7, 14],
+  "annual_holding_rates": [0.15, 0.25, 0.35],
+  "markdown_fraction_scenarios": [0.0, 0.1],
+  "minimum_sku_validation_rows": 8,
+  "auxiliary": {
+    "history_weeks": 13,
+    "phases": {"P1": 0.25, "P2": 0.5, "P3": 0.75, "P4": 0.9},
+    "phase_weights": {"P1": 0.4, "P2": 0.3, "P3": 0.2, "P4": 0.1},
+    "class_quantiles": [0.3333333333333333, 0.6666666666666666],
+    "variants": ["RAW", "MEDIAN", "MEAN"],
+    "models": ["RNN", "GRU", "LSTM"],
+    "hidden_size": 24,
+    "batch_size": 2048,
+    "max_epochs": 8,
+    "patience": 3,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "seed": 317,
+    "threads": 2
+  },
+  "note": "Holding/markdown and delay thresholds are sensitivity policies, not certified enterprise costs or ingest SLA. Main unknown labels remain NA."
+}

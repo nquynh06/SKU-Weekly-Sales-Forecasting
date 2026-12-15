@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 set -e
-python3 run_tabm.py --no-tune --forecast-days 28
+cd "$(dirname "$0")/../.."
+python3 -m src.workflow complete-tabm "$@"

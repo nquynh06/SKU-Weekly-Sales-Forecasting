@@ -92,3 +92,16 @@ for model in prediction_files:
     })
 print(pd.DataFrame(metrics).to_string(index=False, na_rep="N/A"))
 ```
+
+## 4. Chạy baseline MA4
+
+Từ thư mục gốc của repo, chạy `python -m src.models.ma4`. Baseline đọc ba CSV ground truth đã chia và xuất `predictions_validation.csv`, `predictions_test.csv` và `metrics.csv` tại `reports/tables/ma4/`. Tham số `--data-dir` và `--output-dir` cho phép chọn đường dẫn khác.
+
+MA4 dự báo tuần `t` bằng trung bình sản lượng của bốn tuần lịch `t-4` đến `t-1` của cùng SKU. Quy tắc này dùng cửa sổ cố định và không cần huấn luyện. Nếu bất kỳ tuần nào trong cửa sổ có nhãn trống, dự báo cũng để trống. Giá trị 0 đã xác minh được tính vào trung bình.
+
+| Tập | Nhãn đã chấm / nhãn có sẵn | MAE | RMSE | WAPE |
+|---|---:|---:|---:|---:|
+| Validation | 9.471 / 10.997 (86,12%) | 2,961 | 4,074 | 30,61% |
+| Test | 10.662 / 12.393 (86,03%) | 3,098 | 4,289 | 31,81% |
+
+Bảng trên dùng mọi dòng MA4 chấm được trên từng tập. Khi so sánh với mô hình khác, dùng file dự báo để tính lại điểm trên giao các khóa chung theo mục 3. Snapshot này chỉ có nhãn bán dương đã xác định, nên chưa đánh giá được sai số ở tuần bán bằng 0.

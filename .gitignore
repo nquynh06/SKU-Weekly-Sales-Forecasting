@@ -44,4 +44,5 @@ reports/random_forest/
 # Optional: ignore notebook-generated Excel workbooks
 /reports/*.xlsx
 .matplotlib/
+/artifacts/
 .pytest_cache/

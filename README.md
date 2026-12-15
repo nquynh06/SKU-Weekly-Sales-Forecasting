@@ -1,6 +1,129 @@
 
 # SKU-Weekly-Sales-Forecasting
 
+Source reconciliation, operational latency, Train-only SKU cost parameters,
+36 auxiliary recurrent classification experiments and measured AccTEMPO are now
+available through `python -m src.workflow finish-limitations`.
+See [the sourced measurements](docs/evidence_extension_results.md) and
+[notebook 08](notebooks/08_Evidence_SKU_Cost_AccTEMPO.ipynb).
+`run --with-experiments` includes this stage; `record-arrivals` starts an actual
+forward receipt journal and excludes initial historical backfill.
+
+The completed RECOVERED serving path, sourced business policies, inventory-cost
+scenarios, evidence contracts and retraining/promotion gates are documented in
+[the completed-project guide](docs/completed_project_guide.md). Run
+`python -m src.workflow complete-project` on existing full checkpoints, or
+`python -m src.workflow run --with-experiments` from the 27 raw CSVs.
+
+## Complete seven-component workflow
+
+The integrated workflow covers real Delta Bronze/Silver/Gold storage, six-dimensional
+quality measurement, causal enrichment, MA4/RF/HGB/official TabM comparison, a BI star schema,
+saved-model inference, monitoring, and a Streamlit dashboard.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow run
+.\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
+```
+
+Restore the 27 source CSVs under `data/raw/` first. See the Vietnamese
+[end-to-end guide and lecturer requirement mapping](docs/end_to_end.md) and
+[measurement notebook](notebooks/04_end_to_end_measurement.ipynb).
+[Verified full-run results](docs/end_to_end_results.md) include the common-cohort
+comparison, coverage, enrichment effects, checks and evidence limitations.
+
+For missing-week recovery, causal gap/peer/inventory enrichment and separate
+intermittent-demand sensitivity experiments, run:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow experiment
+```
+
+See the [experiment design and commands](docs/missing_weeks_experiments.md).
+To complete TabM using existing verified baseline/research runs, execute
+`python -m src.workflow complete-tabm`. From raw CSVs, `python -m src.workflow run --with-experiments`
+executes the workflow, missing-week experiments and four-model comparison.
+See the [shared TabM pipeline](docs/tabm_shared_pipeline.md),
+[four-model measurements](docs/four_models_results.md) and
+[verification notebook](notebooks/06_four_models_shared_input.ipynb).
+The [measured missing-week results](docs/missing_weeks_results.md) distinguish
+observed-label forecasting, controlled recovery, and unverified zero assumptions.
+Successful runs appear under `artifacts/end_to_end/`; `latest.json` points to the
+latest verified run. Unknown no-sale labels remain missing. Original AccTEMPO
+is provided for multiclass evidence and is explicitly marked inapplicable to
+unadapted sales regression. The older model-specific instructions below describe
+the standalone pipelines, not this integrated entry point.
+
+## Project file guide: current sources vs. legacy files
+
+Use the integrated workflow as the source of current results. This guide separates
+the files to read/use from historical files that should not be cited as current
+evidence. Do not delete legacy files; keep them for traceability.
+
+### Read these first for the report
+
+| Priority | File | Use |
+|---|---|---|
+| 1 | `docs/lecturer_requirements_completion.md` | Current mapping to all 8 lecturer rubric steps, implementation status, results, limitations, and evidence files. |
+| 2 | `docs/end_to_end.md` | Problem definition, seven-component architecture, Delta rationale, star schema/KPIs, split, leakage controls, metrics, and workflow. |
+| 3 | `docs/eda_data_report.md`, `docs/ground_truth_evaluation.md`, `docs/preprocessing_plan.md` | Data profile, cleaning rules, target labels, unknown/zero policy, and dataset limitations. |
+| 4 | `docs/end_to_end_results.md`, `docs/four_models_results.md`, `docs/missing_weeks_results.md` | Full baseline, comparable model results, and missing-week experiments. Preserve each table's cohort and split when quoting metrics. |
+| 5 | `docs/evidence_extension_results.md`, `docs/additional_algorithm_criteria.md` | Supplemental AccTEMPO, evidence, algorithm criteria, business scenarios, and limitations. |
+| 6 | `docs/completed_project_guide.md`, `docs/business_data_contract.md`, `docs/business_standards_sources.md` | Demo and serving instructions, evidence contracts, and business-policy references. |
+| 7 | `notebooks/04_end_to_end_measurement.ipynb` through `notebooks/08_Evidence_SKU_Cost_AccTEMPO.ipynb` | Topic-specific analysis/verification notebooks. Read after the Markdown reports; do not rerun just to view saved results. |
+
+### Current code and configuration
+
+| File/folder | Use |
+|---|---|
+| `src/workflow/` | Integrated pipeline, data quality, features, modeling, research, serving, monitoring, and completion entry points. |
+| `configs/end_to_end.json`, `configs/tabm_shared.json` | Main chronological split/model settings and TabM candidates. |
+| `app/workflow_dashboard.py` | Current integrated dashboard. |
+| `tests/` | Contract and behavior checks; run after code changes or when reproducing the environment. |
+| `scripts/run_weekly_review.ps1` | Weekly review on a new snapshot; does not execute retraining by default. |
+
+### Current full-run evidence
+
+The following are the full runs currently referenced by their `latest.json` pointers:
+
+| Stage | Run directory |
+|---|---|
+| Baseline | `artifacts/end_to_end/20261214T193839853759Z` |
+| Missing-weeks research | `artifacts/missing_weeks/20261214T194633599912Z` |
+| Four-model comparison | `artifacts/four_models/20261214T200105032439Z` |
+| Completion/serving | `artifacts/completed_project/20261215T032433879481Z` |
+| Latest evidence extension | `artifacts/limitations_completed/20261215T060127814985Z` |
+
+Use these full runs for the current results. When quoting a number, include its
+run ID, metric, split, and cohort. `artifacts/` is excluded from Git, so preserve
+the local runs or archive them separately if they must be reproduced.
+
+### Historical/legacy files: do not cite as current integrated results
+
+| File/folder | Correct use |
+|---|---|
+| `docs/lecturer_requirements_audit.md` | Pre-completion audit; retain for history, but use `docs/lecturer_requirements_completion.md` for current status and run IDs. |
+| Standalone model folders `models/random forest/`, `models/HGB/`, `models/TabM/`; `docs/random_forest_*`, `docs/hgb_pipeline_workflow.md`, `docs/tabm_pipeline_workflow.md` | Separate/legacy pipelines. Do not use their standalone outputs to describe the integrated `src/workflow/` results. The standalone TabM instructions are not the current official adapter workflow. |
+| `app/app.py` | Older dashboard with a different model contract; use `app/workflow_dashboard.py` for the integrated demo. |
+| `data/notebooks/00_data_collection.ipynb`–`03_data_preprocessing.ipynb`, `reports/*.xlsx`, `plots/` | Earlier Lab/EDA outputs. Use only to reproduce those historical steps, not as evidence for the latest integrated EDA or model metrics. |
+| `artifacts/four_model_e2e_smoke/`, older runs not listed above, `artifacts/notebook_checks/executed_*.ipynb` | Smoke tests, historical experiments, or executed notebook copies. Do not report smoke metrics as final results. |
+| `.venv/`, `.pytest_cache/`, `__pycache__/` | Environment and generated caches; not report sources and do not need to be cleaned for the project report. |
+
+“Do not use” means do not treat these as current evidence, not that they should
+be deleted. Keep them to reproduce the specific historical or standalone workflow.
+
+### Lecturer documents to read
+
+There are no `.docx` files inside this repository. Of the instructor documents
+previously shared outside the repository:
+
+1. **Read the official requirements:** `C:\Users\admin\Downloads\DS317_Yeu_cau_noi_dung_do_an (1).pdf`, together with the latest rubric screenshots.
+2. **Read the Word document for group progress and milestones:** `C:\Users\admin\Downloads\BT-Tiến độ đồ án.docx`. It supplements the official PDF/rubric; it does not override them.
+
+No other DOCX was found in the repository. This inventory does not include any
+unshared DOCX files that may exist elsewhere on the computer.
+
 ## 1. Project Overview
 
 This project focuses on weekly sales quantity forecasting at the SKU level, combined with data quality assessment and improvement.
@@ -26,6 +149,7 @@ The project uses the following forecasting methods:
 - Moving Average (Baseline)
 - Random Forest Regressor
 - HistGradientBoosting Regressor
+- TabM (official `tabm==0.0.3`, shared inputs and chronological splits)
 
 ## 4. Project Structure
 

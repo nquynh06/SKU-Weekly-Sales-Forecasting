@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "abc_cumulative_units": [0.8, 0.95],
+  "xyz_cv_thresholds": [0.25, 0.5],
+  "minimum_known_weeks": 13,
+  "minimum_coverage_for_xyz": 0.8,
+  "cost_scenarios": [
+    {"name": "balanced", "underage": 1.0, "overage": 1.0},
+    {"name": "shortage_4x", "underage": 4.0, "overage": 1.0},
+    {"name": "shortage_9x", "underage": 9.0, "overage": 1.0}
+  ],
+  "service_level_scenarios": [0.9, 0.95, 0.98],
+  "group_coverage_drop": 0.1,
+  "group_share_total_variation": 0.1,
+  "group_mae_ratio": 1.25,
+  "persistent_alert_weeks": 2,
+  "retrain_interval_days": 30,
+  "minimum_promotion_weeks": 4,
+  "minimum_promotion_rows": 100,
+  "minimum_relative_mae_gain": 0.01,
+  "arrival_sla_hours_after_week_end": 24,
+  "notes": "ABC unit-share 80/95, XYZ minimum coverage, cost ratios, alert levels and 24h SLA are explicit project policy scenarios, not universal industry standards. XYZ .25/.5 follows a configurable SAP example. All historical unknown targets remain NA."
+}
