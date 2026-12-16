@@ -1,0 +1,4 @@
+# Ignore large exported real datasets and local bronze staging cache
+*.csv
+_staged_bronze/
+_recovered_hgb_cache/
