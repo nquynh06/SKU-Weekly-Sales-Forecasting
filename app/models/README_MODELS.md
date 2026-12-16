@@ -1,9 +1,16 @@
-# Hướng dẫn lưu và nạp mô hình đã huấn luyện (`models/`)
+# Hướng dẫn thay thế mô hình dự báo chính (`app/models/`)
 
-Ứng dụng Streamlit (`app.py`) tuân thủ nguyên tắc **chỉ nạp mô hình đã huấn luyện sẵn**, tuyệt đối không huấn luyện hay tuning lại khi trình diễn.
+Ứng dụng chỉ tích hợp **duy nhất 1 mô hình dự báo tốt nhất** đã huấn luyện sẵn (không huấn luyện lại khi chạy).
 
-## Quy ước ghép mô hình
-1. Sau khi huấn luyện xong Random Forest hoặc HistGradientBoosting trên đúng 10 đặc trưng đầu vào:
-   `['lag_1', 'lag_2', 'lag_4', 'lag_8', 'rolling_mean_4', 'rolling_mean_8', 'rolling_std_4', 'month', 'week_of_year', 'active_age']`
-2. Lưu mô hình bằng `joblib.dump(model, "models/random_forest_d0.joblib")` hoặc `joblib.dump(model, "models/hist_gradient_boosting_d0.joblib")`.
-3. Khởi chạy lại `streamlit run app.py` — mô hình mới sẽ tự động xuất hiện trong menu chọn mô hình ở Sidebar.
+## Mô hình đang kích hoạt mặc định
+- Tệp: `app/models/hist_gradient_boosting_d0.joblib`
+- Tên hiển thị: `HistGradientBoosting (HGB)`
+
+## Cách thay sang mô hình tốt nhất khác
+1. Chép tệp mô hình đã huấn luyện (`.joblib` hoặc `.pkl`) vào thư mục `app/models/`.
+2. Mở tệp `app/config.py` và sửa đúng 2 dòng cấu hình:
+   ```python
+   ACTIVE_MODEL_FILENAME = "ten_file_model_tot_nhat.joblib"
+   ACTIVE_MODEL_DISPLAY_NAME = "Tên mô hình hiển thị"
+   ```
+3. Khởi động lại ứng dụng bằng `streamlit run app/app.py`.
