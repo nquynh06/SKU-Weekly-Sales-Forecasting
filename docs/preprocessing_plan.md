@@ -21,4 +21,4 @@ Quy trình sử dụng `SalesOrders` để xác định ngày và trạng thái 
 
 **Chỉ số theo dõi cải thiện.** Đo tỷ lệ bản sao đầu đơn trước và sau xử lý. Kết quả giảm từ **845/322.577 (0,26%)** xuống **0/321.732 (0%)**. Đối với các tuần chưa xác minh, cập nhật tỷ lệ có nhãn khi thu thập được bằng chứng về vòng đời SKU và độ phủ log.
 
-[Notebook đánh giá chất lượng](../data/notebooks/02_data_quality_assessment.ipynb) · [Báo cáo làm sạch giao dịch](../data/processed/ground_truth_splits/audit/transaction_cleaning_report.csv) · [Báo cáo xây dựng ground truth](../data/processed/ground_truth_splits/audit/ground_truth_build_report.csv) · [Hướng dẫn đánh giá mô hình](ground_truth_evaluation.md)
+[Notebook đánh giá chất lượng](../history/legacy_data/notebooks/02_data_quality_assessment.ipynb) · [Báo cáo làm sạch giao dịch](../data/silver/legacy_lab/ground_truth_splits/audit/transaction_cleaning_report.csv) · [Báo cáo xây dựng ground truth](../data/silver/legacy_lab/ground_truth_splits/audit/ground_truth_build_report.csv) · [Hướng dẫn đánh giá mô hình](ground_truth_evaluation.md)

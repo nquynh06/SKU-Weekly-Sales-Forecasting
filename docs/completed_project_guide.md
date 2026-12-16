@@ -2,6 +2,8 @@
 
 # Chạy đồ án đã hoàn thiện
 
+Champion hiện đang phục vụ là **HGB**, release `20261215T171455969382Z`. Release TabM trước đó được bảo toàn để so sánh. Quyết định HGB dựa trên sáu cửa sổ thời gian pre-Test: MAE trung bình 2,5122, độ lệch chuẩn 0,0624, thắng 5/6 cửa sổ. Xem [báo cáo stability](../artifacts/model_stability_selection/20261215T154704937381Z/REPORT.md), [model selection provenance](../artifacts/completed_project/20261215T171455969382Z/reports/model_selection.json), và [verification](../artifacts/completed_project/20261215T171455969382Z/verification.json). Test MAE 2,4929 là hồi cứu; giai đoạn này đã được xem ở phân tích trước.
+
 Nguồn và giả định nghiệp vụ: [business_standards_sources.md](business_standards_sources.md).
 Hợp đồng nguồn/evidence: [business_data_contract.md](business_data_contract.md).
 Kết quả và đối chiếu giảng viên: [lecturer_requirements_completion.md](lecturer_requirements_completion.md).
@@ -25,7 +27,26 @@ Từ đầu với 27 CSV của một snapshot trong `data/raw/`:
 .\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-experiments
 ```
 
-Đường này chạy baseline bốn họ → nghiên cứu tuần thiếu → full TabM RECOVERED → completion. Các thư mục run được giữ độc lập, liên kết bằng manifest/hash; không sửa lịch sử cũ. `--quick` chỉ dành smoke, không tự công bố completion full.
+Đường trên giữ cách chọn champion theo Validation như pipeline cũ. Để dùng chọn mô hình theo sáu rolling-origin làm tiêu chí chính và phát hành HGB (hoặc họ được chọn từ các origin), chạy:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-stability-selection
+```
+
+Đường này chạy baseline → nghiên cứu tuần thiếu → so sánh bốn mô hình → chọn họ có mean MAE thấp nhất trên sáu origin pre-Test → completion. Run hiện tại chọn HGB (5/6 origin wins). Stability evidence được kiểm tra dự đoán theo từng SKU-tuần, bootstrap theo tuần, cấu hình và feature contract trước khi nối vào completion. Completion xác nhận online/offline replay với HGB canonical trong shared 190-feature RECOVERED contract. Mỗi lần chạy tạo thư mục timestamp mới và cập nhật `latest.json`; các run và release cũ vẫn được giữ nguyên.
+
+Với baseline, missing-week và bốn mô hình đã có sẵn, chỉ cần chạy selector rồi tạo release mới như sau:
+
+```powershell
+$baseline = (Get-Content artifacts/end_to_end/latest.json | ConvertFrom-Json).run_dir
+$research = (Get-Content artifacts/missing_weeks/latest.json | ConvertFrom-Json).run_dir
+$four = (Get-Content artifacts/four_models/latest.json | ConvertFrom-Json).run_dir
+.\.venv\Scripts\python.exe -X utf8 scripts\run_time_stable_model_selection.py --baseline-run "$baseline" --research-run "$research"
+$stability = (Get-Content artifacts/model_stability_selection/latest.json | ConvertFrom-Json).run_dir
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow complete-project --four-model-run "$four" --stability-run "$stability"
+```
+
+Release mới ghi tiêu chí và hash của stability run; dashboard mặc định mở release mới nhất. Có thể chọn lại release TabM cũ trong danh sách để so sánh hoặc rollback. `--quick` chỉ dành smoke, không công bố completion full và không thể đi cùng `--with-stability-selection`.
 
 ## Demo từ nguồn mới
 
@@ -75,7 +96,7 @@ Mặc định script chỉ forecast + kiểm tra kế hoạch. Thêm `-ExecuteRe
 [Notebook 07](../notebooks/07_completed_business_workflow.ipynb) kiểm chứng Delta, tính lại chi phí, tham chiếu ABC/XYZ, cohort, các origin và trạng thái evidence. Notebook xuất kết quả bổ sung ra ngoài thư mục niêm phong.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests models/MA4/tests "models/random forest/tests" models/HGB/tests models/TabM/tests --import-mode=importlib -q
+.\.venv\Scripts\python.exe -m pytest tests history/legacy_models/MA4/tests "history/legacy_models/random forest/tests" history/legacy_models/HGB/tests history/legacy_models/TabM/tests --import-mode=importlib -q
 ```
 
 Kết quả chi phí chỉ mô tả **nhãn lượng bán đã biết**, với penalties chuẩn hóa và replenishment một kỳ. Không phải doanh thu tăng, nhu cầu mất do hết hàng hay lợi ích tài chính đã thực hiện.

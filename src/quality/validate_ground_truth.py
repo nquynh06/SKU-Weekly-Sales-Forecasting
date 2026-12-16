@@ -304,14 +304,14 @@ def main() -> None:
     parser.add_argument('--out-dir', type=Path, default=Path('reports/tables'))
     args = parser.parse_args()
     gt_path = locate(args.ground_truth, [
-        'data/processed/sku_week_ground_truth_provisional.csv',
-        'src/data/processed/sku_week_ground_truth_provisional.csv'], 'Ground truth')
+        'data/silver/legacy_lab/sku_week_ground_truth_provisional.csv',
+        'src/data/silver/legacy_lab/sku_week_ground_truth_provisional.csv'], 'Ground truth')
     cand_path = locate(args.candidates, [
         'reports/tables/sku_week_activity_candidates.csv',
-        'src/data/processed/sku_week_activity_candidates.csv'], 'SKU-week candidates')
+        'src/data/silver/legacy_lab/sku_week_activity_candidates.csv'], 'SKU-week candidates')
     clean_path = locate(args.clean_file, [
-        'data/processed/clean_sales_transactions.csv',
-        'src/data/processed/clean_sales_transactions.csv'], 'Clean transactions')
+        'data/silver/legacy_lab/clean_sales_transactions.csv',
+        'src/data/silver/legacy_lab/clean_sales_transactions.csv'], 'Clean transactions')
     print('Validating:', gt_path, '\nCandidates:', cand_path, '\nSource:', clean_path)
     checks, summary = run(gt_path, cand_path, clean_path)
     args.out_dir.mkdir(parents=True, exist_ok=True)

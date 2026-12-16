@@ -1,0 +1,1 @@
+﻿InventoryMovementID,MovementDateTime,SKU_ID,MovementType,Quantity,FromLocationID,ToLocationID,FromCondition,ToCondition,UnitCostAtMovement,PurchaseReceiptLineID,SalesOrderLineID,CustomerReturnID,PurchaseReturnID,AdjustmentReason

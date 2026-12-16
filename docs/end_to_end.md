@@ -35,7 +35,7 @@ $run = (Get-Content artifacts/end_to_end/latest.json | ConvertFrom-Json).run_dir
 .\.venv\Scripts\python.exe -X utf8 -m src.workflow predict --run-dir "$run" --raw-dir data/raw --closed-through-week 2025-12-22 --output artifacts/raw_demo_forecast.csv
 
 # Kiểm thử các hợp đồng quan trọng
-.\.venv\Scripts\python.exe -m pytest tests/test_workflow.py models/MA4/tests -q
+.\.venv\Scripts\python.exe -m pytest tests/test_workflow.py history/legacy_models/MA4/tests -q
 
 # Notebook đọc kết quả đã chạy; không tự huấn luyện lại
 .\.venv\Scripts\python.exe -m jupyter notebook notebooks/04_end_to_end_measurement.ipynb

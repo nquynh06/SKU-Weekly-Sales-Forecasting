@@ -215,8 +215,8 @@ def main():
     parser.add_argument('--table-dir', type=Path, default=Path('reports/tables'))
     args = parser.parse_args()
     gt = find_existing(args.ground_truth, [
-        'data/processed/sku_week_ground_truth_provisional.csv',
-        'src/data/processed/sku_week_ground_truth_provisional.csv'
+        'data/silver/legacy_lab/sku_week_ground_truth_provisional.csv',
+        'src/data/silver/legacy_lab/sku_week_ground_truth_provisional.csv'
     ], 'Ground truth CSV')
     # Optional report; EDA still runs without it (only the fifth image is skipped).
     dq = None

@@ -1,6 +1,6 @@
 # Chạy lại RF trên GroundTruth GitHub ngày 01/12/2026
 
-Chạy từ main tại commit `ac6e046`, đọc trực tiếp `data/processed/ground_truth_splits`. Nhãn và NA khớp hoàn toàn gói GroundTruth trước; thay đổi chính là cách đóng gói full grid và contract đánh giá, không phải có nhãn mới được xác minh. Vẫn có 0 verified zero, nên điểm chỉ phản ánh tuần bán dương đã quan sát.
+Chạy từ main tại commit `ac6e046`, đọc trực tiếp `data/silver/legacy_lab/ground_truth_splits`. Nhãn và NA khớp hoàn toàn gói GroundTruth trước; thay đổi chính là cách đóng gói full grid và contract đánh giá, không phải có nhãn mới được xác minh. Vẫn có 0 verified zero, nên điểm chỉ phản ánh tuần bán dương đã quan sát.
 
 ## Dữ liệu và cách chạy
 
@@ -63,11 +63,11 @@ Impurity importance trong RF_selected tập trung vào historical_positive_mean 
 ## Tái chạy
 
 ```bash
-python "models/random forest/groundtruth_tuning/run_latest_groundtruth.py" \
-  --data-dir data/processed/ground_truth_splits \
+python "history/legacy_models/random forest/groundtruth_tuning/run_latest_groundtruth.py" \
+  --data-dir data/silver/legacy_lab/ground_truth_splits \
   --output-dir reports/random_forest/my_latest_run
 
-python -m unittest discover -s "models/random forest/groundtruth_tuning" -p "test_*.py" -v
+python -m unittest discover -s "history/legacy_models/random forest/groundtruth_tuning" -p "test_*.py" -v
 ```
 
 Dùng Python và dependencies RF đã công bố; lần này cần sklearn có RF native NaN. Thư mục output phải mới. Test được chấm sau file locked_selection được ghi; không tune tiếp bằng test. Lưu source commit/hash data để nhận biết thay đổi nguồn.

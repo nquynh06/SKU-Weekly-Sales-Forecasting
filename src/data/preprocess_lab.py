@@ -8,7 +8,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from clean_transactions import clean_transactions, load_csv
+try:
+    from .clean_transactions import clean_transactions, load_csv
+except ImportError:  # support direct script execution from the repository root
+    from clean_transactions import clean_transactions, load_csv
 
 
 STATUS_ALIASES = {
@@ -288,7 +291,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, report_dir: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run data preprocessing for the basic DS317 lab")
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
-    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--processed-dir", type=Path, default=Path("data/silver/legacy_lab"))
     parser.add_argument("--report-dir", type=Path, default=Path("reports/tables"))
     args = parser.parse_args()
     result = preprocess(args.raw_dir.resolve(), args.processed_dir.resolve(), args.report_dir.resolve())

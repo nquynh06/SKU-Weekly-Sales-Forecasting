@@ -146,8 +146,8 @@ def build(candidates: Path, clean_file: Path) -> tuple[pd.DataFrame, pd.DataFram
 def main():
     parser = argparse.ArgumentParser(description='Build provisional SKU-week observed gross-sales labels (no guessed zeros)')
     parser.add_argument('--candidates', type=Path, default=Path('reports/tables/sku_week_activity_candidates.csv'))
-    parser.add_argument('--clean-file', type=Path, default=Path('src/data/processed/clean_sales_transactions.csv'))
-    parser.add_argument('--out-file', type=Path, default=Path('src/data/processed/sku_week_ground_truth_provisional.csv'))
+    parser.add_argument('--clean-file', type=Path, default=Path('src/data/silver/legacy_lab/clean_sales_transactions.csv'))
+    parser.add_argument('--out-file', type=Path, default=Path('src/data/silver/legacy_lab/sku_week_ground_truth_provisional.csv'))
     parser.add_argument('--report-file', type=Path, default=Path('reports/tables/ground_truth_build_report.csv'))
     args = parser.parse_args()
     ground_truth, summary = build(args.candidates, args.clean_file)

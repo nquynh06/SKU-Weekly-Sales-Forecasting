@@ -31,7 +31,7 @@ python src/quality/validate_ground_truth.py
 Lệnh `finalize_ground_truth.py` cần có:
 
 - `reports/tables/sku_week_activity_candidates_reviewed.csv` (kết quả Bước 9).
-- `clean_sales_transactions.csv` tại `data/processed/` **hoặc** `src/data/processed/`.
+- `clean_sales_transactions.csv` tại `data/silver/legacy_lab/` **hoặc** `src/data/silver/legacy_lab/`.
 - Các báo cáo `raw_quality_report.csv`, `key_relationship_report.csv`, `transaction_cleaning_report.csv`, `sku_lifecycle_summary.csv` trong `reports/tables/`.
 - File `src/data/build_ground_truth.py` và các script trong bảng trên.
 

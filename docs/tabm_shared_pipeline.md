@@ -1,6 +1,6 @@
 # TabM trong pipeline bốn mô hình dùng chung dữ liệu
 
-Entry point mặc định dùng **thư viện TabM chính thức `tabm==0.0.3`**. Mã adapter ở `src/workflow/tabm_adapter.py`; không dùng mạng tự viết của pipeline standalone cũ trong benchmark này.
+Entry point mặc định dùng **thư viện TabM chính thức `tabm==0.0.3`**. Mã adapter ở `src/modeling/tabm_adapter.py`; không dùng mạng tự viết của pipeline standalone cũ trong benchmark này.
 
 ## Chạy
 
@@ -31,7 +31,7 @@ Nếu đã có baseline và nghiên cứu được kiểm chứng, tái sử d�
 .\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
 ```
 
-`complete-tabm` đọc hai con trỏ `artifacts/end_to_end/latest.json` và `artifacts/missing_weeks/latest.json`; hai run phải cùng lineage. Có thể truyền `--baseline-run PATH --research-run PATH`. Dùng `--baseline-only` nếu chỉ cần RAW/ENRICHED. `--quick` chỉ kiểm tra luồng với hai epoch, không dùng kết luận thực nghiệm. `models/TabM/run_tabm.py` và launcher local mặc định chuyển sang entry point chung; `--legacy-standalone` mới chạy mã cũ.
+`complete-tabm` đọc hai con trỏ `artifacts/end_to_end/latest.json` và `artifacts/missing_weeks/latest.json`; hai run phải cùng lineage. Có thể truyền `--baseline-run PATH --research-run PATH`. Dùng `--baseline-only` nếu chỉ cần RAW/ENRICHED. `--quick` chỉ kiểm tra luồng với hai epoch, không dùng kết luận thực nghiệm. `history/legacy_models/TabM/run_tabm.py` và launcher local mặc định chuyển sang entry point chung; `--legacy-standalone` mới chạy mã cũ.
 
 ## Đầu vào thống nhất
 

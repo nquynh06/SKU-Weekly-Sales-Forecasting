@@ -23,7 +23,7 @@ Có 31 SKU chưa từng có bán quan sát được trong kỳ. Phân chia trên
 
 `src/data/clean_transactions.py` bỏ bản trùng, cách ly khóa/ngày/Quantity lỗi và chọn đơn hoàn tất. `src/data/sku_lifecycle.py` dựng lịch SKU–tuần, đối chiếu metadata product, nhưng chưa có bằng chứng hoạt động SKU và độ đầy đủ log để phát hành nhãn zero. Các tuần vắng bản ghi giữ NA.
 
-`src/workflow/features.py` tạo lag, mean/std quá khứ, known_13, trend và zero_fraction_8. `src/workflow/modeling.py` dùng median imputer kèm cờ thiếu cho **đặc trưng đầu vào**, không bù nhãn mục tiêu. Fit/score loại dòng có nhãn NA sau khi đã giữ lịch để tạo lag. `src/workflow/enrichment.py` thêm cụm MiniBatchKMeans và điểm/cờ IsolationForest, fit trên Train.
+`src/process/features.py` tạo lag, mean/std quá khứ, known_13, trend và zero_fraction_8. `src/modeling/modeling.py` dùng median imputer kèm cờ thiếu cho **đặc trưng đầu vào**, không bù nhãn mục tiêu. Fit/score loại dòng có nhãn NA sau khi đã giữ lịch để tạo lag. `src/enrich/enrichment.py` thêm cụm MiniBatchKMeans và điểm/cờ IsolationForest, fit trên Train.
 
 Những bước này giúp mô hình sử dụng lịch sử thiếu, nhưng **chưa khôi phục hay xác định bản chất của 48.943 nhãn thiếu**. Kiểm tra artifact cho thấy `zero_fraction_8` chỉ có giá trị hữu hạn bằng 0 (hoặc NA), nên chưa cung cấp thông tin về mức gián đoạn bán hàng. Rolling mean hiện bỏ qua NA; nếu một phần NA thực ra là zero sales, trung bình này có thể cao hơn trung bình trên toàn bộ tuần hoạt động.
 

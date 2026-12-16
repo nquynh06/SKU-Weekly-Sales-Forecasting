@@ -83,8 +83,8 @@ def main() -> None:
         root, ["reports/tables/sku_week_activity_candidates_reviewed.csv"],
         "Step 9 reviewed candidates")
     clean = resolve_override(a.clean_file) if a.clean_file else existing(
-        root, ["data/processed/clean_sales_transactions.csv",
-               "src/data/processed/clean_sales_transactions.csv"], "clean transactions")
+        root, ["data/silver/legacy_lab/clean_sales_transactions.csv",
+               "src/data/silver/legacy_lab/clean_sales_transactions.csv"], "clean transactions")
     if not candidates.is_file() or not clean.is_file():
         p.error("Candidates or clean transactions CSV is missing")
     scripts = {

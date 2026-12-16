@@ -34,7 +34,7 @@ Nguồn DS317 là căn cứ phạm vi, không được hiểu là đã phê duy�
 
 ## 2. Cấu trúc triển khai và workflow
 
-Thực thi từ thư mục gốc repository SKU Weekly Sales Forecasting; CLI được nêu ở mục 10. Các module Python nằm dưới thư mục [rf_pipeline](<../models/random forest/rf_pipeline/>), gồm `config`, `data`, `features`, `model`, `pipeline`, `cli`; entrypoint là [run.py](<../models/random forest/run.py>). Config local là [random_forest.json](<../models/random forest/configs/random_forest.json>); dependency được pin tại [requirements.txt](<../models/random forest/requirements.txt>).
+Thực thi từ thư mục gốc repository SKU Weekly Sales Forecasting; CLI được nêu ở mục 10. Các module Python nằm dưới thư mục [rf_pipeline](<../history/legacy_models/random forest/rf_pipeline/>), gồm `config`, `data`, `features`, `model`, `pipeline`, `cli`; entrypoint là [run.py](<../history/legacy_models/random forest/run.py>). Config local là [random_forest.json](<../history/legacy_models/random forest/configs/random_forest.json>); dependency được pin tại [requirements.txt](<../history/legacy_models/random forest/requirements.txt>).
 
 Phiên bản pipeline hiện tại là `1.0.0`, contract triển khai là **`quantity_rf_v1`**. Đây là contract local của RF, không tự tuyên bố thay thế/phê duyệt toàn bộ data contract quantity cho đề tài. Mô tả dưới đã đối chiếu trực tiếp các module trên, không chỉ dựa vào thiết kế ban đầu.
 
@@ -83,7 +83,7 @@ Join duy nhất để tạo sales là `SalesOrderLines.SalesOrderID → SalesOrd
 
 `week_start` phải duy nhất và là ISO thứ Hai; giá trị ngày/cờ không hợp lệ là lỗi cứng. Tuần trong cửa sổ cấu hình nhưng vắng ở bảng coverage được coi là **incomplete**, không được tự mặc định đầy đủ. Bản ghi coverage ngoài cửa sổ không được dùng cho panel hiện tại.
 
-Nếu không có bảng này, pipeline chỉ được phép tiếp tục khi config bật `assume_complete_weeks=true`. [Config local](<../models/random forest/configs/random_forest.json>) **đang bật true**; đây là **giả định local công khai, chưa được nhóm duyệt**, không phải bằng chứng snapshot không thiếu feed. Mặc định bảo thủ của lớp `Config` là false, nhưng CLI đọc file JSON đã nêu. Khi có bảng coverage, bảng đó quyết định và cờ config không biến tuần thiếu thành đủ. Độ đủ toàn nguồn theo tuần không chứng minh độ đủ từng cửa hàng/kênh/SKU; đây là giới hạn của schema hiện tại.
+Nếu không có bảng này, pipeline chỉ được phép tiếp tục khi config bật `assume_complete_weeks=true`. [Config local](<../history/legacy_models/random forest/configs/random_forest.json>) **đang bật true**; đây là **giả định local công khai, chưa được nhóm duyệt**, không phải bằng chứng snapshot không thiếu feed. Mặc định bảo thủ của lớp `Config` là false, nhưng CLI đọc file JSON đã nêu. Khi có bảng coverage, bảng đó quyết định và cờ config không biến tuần thiếu thành đủ. Độ đủ toàn nguồn theo tuần không chứng minh độ đủ từng cửa hàng/kênh/SKU; đây là giới hạn của schema hiện tại.
 
 ### 3.3. Cột/bảng không sử dụng
 
@@ -155,7 +155,7 @@ Preprocessing ở trong saved artifact; không fit one-hot bằng toàn panel tr
 
 ## 6. Chia train / validation / test theo thời gian
 
-Cấu hình local đang lưu trong [random_forest.json](<../models/random forest/configs/random_forest.json>):
+Cấu hình local đang lưu trong [random_forest.json](<../history/legacy_models/random forest/configs/random_forest.json>):
 
 | Phân đoạn | Tuần đích / cửa sổ |
 | --- | --- |
@@ -303,13 +303,13 @@ Forecast hỗ trợ danh sách SKU cần rà soát, có thể đối chiếu del
 
 ## 10. Cách chạy tại local
 
-Dùng Python environment riêng; các version đã kiểm local nằm tại [requirements.txt](<../models/random forest/requirements.txt>): `pandas==3.1.1`, `numpy==2.5.4`, `scikit-learn==1.9.1`, `joblib==1.6.0`; `matplotlib==3.11.2` chỉ cần khi vẽ lại hình. Môi trường tham chiếu là Python `3.12.14`; exact version thực tế của mỗi run nằm trong manifest. Saved inference yêu cầu **đúng version scikit-learn đã tạo artifact**, không chỉ cùng major version. Không ghi vào DS317 hoặc cài gói vào môi trường của repo khác.
+Dùng Python environment riêng; các version đã kiểm local nằm tại [requirements.txt](<../history/legacy_models/random forest/requirements.txt>): `pandas==3.1.1`, `numpy==2.5.4`, `scikit-learn==1.9.1`, `joblib==1.6.0`; `matplotlib==3.11.2` chỉ cần khi vẽ lại hình. Môi trường tham chiếu là Python `3.12.14`; exact version thực tế của mỗi run nằm trong manifest. Saved inference yêu cầu **đúng version scikit-learn đã tạo artifact**, không chỉ cùng major version. Không ghi vào DS317 hoặc cài gói vào môi trường của repo khác.
 
 Ví dụ tạo môi trường riêng trong repo SKU (chỉ thực hiện khi cần, không phải bước tự động của pipeline):
 
 ```bash
 python3.12 -m venv .venv-rf
-.venv-rf/bin/python -m pip install -r 'models/random forest/requirements.txt'
+.venv-rf/bin/python -m pip install -r 'history/legacy_models/random forest/requirements.txt'
 ```
 
 Các lệnh dưới chạy từ repository root sau khi kích hoạt environment hoặc thay `python` bằng `.venv-rf/bin/python`; thay input bằng snapshot thực của người dùng.
@@ -317,19 +317,19 @@ Các lệnh dưới chạy từ repository root sau khi kích hoạt environment
 ### 10.1. Validate input
 
 ```bash
-python 'models/random forest/run.py' validate \
-  --config 'models/random forest/configs/random_forest.json' \
+python 'history/legacy_models/random forest/run.py' validate \
+  --config 'history/legacy_models/random forest/configs/random_forest.json' \
   --data-dir '/duong-dan/snapshot/data/raw' \
   --output-dir 'reports/random_forest/validate_001'
 ```
 
-`validate` kiểm data contract/quality và dựng panel/features, xuất DQ + panel + features + manifest; **không fit model**, không bảo đảm đã có đủ labeled RF rows cho mọi validation block, không phải chứng nhận feed thực sự đầy đủ ngoài dữ liệu được cung cấp. Đọc DQ report và assumptions, không chỉ nhìn exit code. Có thể xem cú pháp bằng `python 'models/random forest/run.py' --help` hoặc thêm `run --help`.
+`validate` kiểm data contract/quality và dựng panel/features, xuất DQ + panel + features + manifest; **không fit model**, không bảo đảm đã có đủ labeled RF rows cho mọi validation block, không phải chứng nhận feed thực sự đầy đủ ngoài dữ liệu được cung cấp. Đọc DQ report và assumptions, không chỉ nhìn exit code. Có thể xem cú pháp bằng `python 'history/legacy_models/random forest/run.py' --help` hoặc thêm `run --help`.
 
 ### 10.2. Train + validation + test + lưu deploy artifact
 
 ```bash
-python 'models/random forest/run.py' run \
-  --config 'models/random forest/configs/random_forest.json' \
+python 'history/legacy_models/random forest/run.py' run \
+  --config 'history/legacy_models/random forest/configs/random_forest.json' \
   --data-dir '/duong-dan/snapshot/data/raw' \
   --output-dir 'reports/random_forest/local_run_001'
 ```
@@ -339,8 +339,8 @@ python 'models/random forest/run.py' run \
 ### 10.3. Predict bằng saved model, không train lại
 
 ```bash
-python 'models/random forest/run.py' predict \
-  --config 'models/random forest/configs/random_forest.json' \
+python 'history/legacy_models/random forest/run.py' predict \
+  --config 'history/legacy_models/random forest/configs/random_forest.json' \
   --data-dir '/duong-dan/snapshot/data/raw' \
   --artifact 'reports/random_forest/local_run_001/model.joblib' \
   --origin-week '2025-12-22' \
@@ -368,11 +368,11 @@ Dùng cùng environment RF, từ repository root:
 
 ```bash
 python -m unittest discover \
-  -s 'models/random forest/tests' \
+  -s 'history/legacy_models/random forest/tests' \
   -p 'test_*.py' -v
 ```
 
-[Bộ kiểm thử](<../models/random forest/tests/test_random_forest.py>) dùng fixtures synthetic và standard-library `unittest`; không cần pytest. Các kiểm tra gồm data contract/key/FK/quantity/status/ngày, zero vs missing, cutoff/lag/target, perturb future raw không đổi past features, temporal split, artifact reload, fallback/unavailable không fake zero, encoder SKU lạ, mẫu số metric bằng 0 và CLI failure/không overwrite. Fixture chỉ kiểm correctness, **không phải benchmark accuracy trên dataset thực**. Không hardcode số test hoặc tuyên bố pass trong hướng dẫn này; đọc kết quả thực của lần chạy do Lead thực hiện. Full training/evaluation, saved inference và startup/demo là những phép đo runtime khác nhau, phải ghi riêng.
+[Bộ kiểm thử](<../history/legacy_models/random forest/tests/test_random_forest.py>) dùng fixtures synthetic và standard-library `unittest`; không cần pytest. Các kiểm tra gồm data contract/key/FK/quantity/status/ngày, zero vs missing, cutoff/lag/target, perturb future raw không đổi past features, temporal split, artifact reload, fallback/unavailable không fake zero, encoder SKU lạ, mẫu số metric bằng 0 và CLI failure/không overwrite. Fixture chỉ kiểm correctness, **không phải benchmark accuracy trên dataset thực**. Không hardcode số test hoặc tuyên bố pass trong hướng dẫn này; đọc kết quả thực của lần chạy do Lead thực hiện. Full training/evaluation, saved inference và startup/demo là những phép đo runtime khác nhau, phải ghi riêng.
 
 ## 11. Saved-model inference: checklist kỹ thuật
 

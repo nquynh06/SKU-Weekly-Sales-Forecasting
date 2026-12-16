@@ -13,7 +13,7 @@
 
 ## 2. Đầu vào (Input Files & Tables Contract)
 
-Pipeline `models/HGB/run.py` đồng bộ 100% chuẩn CLI với `models/random forest/run.py` trong `README.md` (Mục 9E) và hỗ trợ **2 chế độ đầu vào**:
+Pipeline `history/legacy_models/HGB/run.py` đồng bộ 100% chuẩn CLI với `history/legacy_models/random forest/run.py` trong `README.md` (Mục 9E) và hỗ trợ **2 chế độ đầu vào**:
 
 ### Chế độ A — Đọc trực tiếp `data/raw/` (giống Random Forest, không cần chạy lại `joined_sales_data.csv`)
 | Mức độ | Bảng CSV trong `data/raw/` | Khóa & Cột sử dụng | Xử lý theo chuẩn Lab 1–4 |
@@ -23,8 +23,8 @@ Pipeline `models/HGB/run.py` đồng bộ 100% chuẩn CLI với `models/random 
 | **Khuyến nghị** | `ProductVariants.csv`, `Products.csv` | `SKU_ID`, `ProductID`, `BrandID`, `SubcategoryID`, `ActiveFrom`, `ActiveTo` | Bỏ 1 dòng trùng `Products`, bỏ 3 cột rỗng 100%; tính `active_age` từ `ActiveFrom` theo vòng đời sản phẩm. |
 | **Khuyến nghị** | `Categories.csv`, `Subcategories.csv`, `Brands.csv`, `Promotions.csv` | `CategoryName`, `SubcategoryName`, `BrandName` | Đặc trưng phân loại bản địa (Native Categorical) của HGB và báo cáo lỗi theo ngành hàng. |
 
-### Chế độ B — Đọc trực tiếp file CSV đã tiền xử lý (`--data-file` hoặc thả vào `models/HGB/input_data/`)
-Hỗ trợ chạy trực tiếp các file `data/processed/sku_week_ground_truth_provisional.csv`, `data/processed/clean_sales_transactions.csv`, hoặc các bộ thí nghiệm chất lượng dữ liệu `D0`–`D4` (`--run-all-in-input`).
+### Chế độ B — Đọc trực tiếp file CSV đã tiền xử lý (`--data-file` hoặc thả vào `history/legacy_models/HGB/input_data/`)
+Hỗ trợ chạy trực tiếp các file `data/silver/legacy_lab/sku_week_ground_truth_provisional.csv`, `data/silver/legacy_lab/clean_sales_transactions.csv`, hoặc các bộ thí nghiệm chất lượng dữ liệu `D0`–`D4` (`--run-all-in-input`).
 
 ---
 
