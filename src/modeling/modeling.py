@@ -12,6 +12,7 @@ from sklearn.pipeline import make_pipeline
 
 from src.workflow.features import KEYS, RAW, TARGET
 from src.workflow.io import csv_write, json_write
+from src.enrich.augmentation import augment_sales_training, SALES_SCALE_POLICY
 
 
 def metrics(actual, prediction):
@@ -83,16 +84,19 @@ def train_compare(frame, enricher, config, output):
             for i, params in enumerate(candidates):
                 start = time.perf_counter()
                 model = estimator(family, params, config)
+                fit_x, fit_y = augment_sales_training(frame.loc[fit_mask], columns, target=TARGET,
+                    seed=config["seed"])
                 if family == "TabM":
-                    model.fit(frame.loc[fit_mask, columns], frame.loc[fit_mask, TARGET],
+                    model.fit(fit_x, fit_y,
                               validation_frame=frame.loc[val_mask, columns], validation_y=frame.loc[val_mask, TARGET])
                     json_write(output / f"{name}_candidate_{i}_history.json", model.history_)
                     epochs.append(model.best_epoch_)
                 else:
-                    model.fit(frame.loc[fit_mask, columns], frame.loc[fit_mask, TARGET])
+                    model.fit(fit_x, fit_y)
                 pred = np.maximum(0, model.predict(frame.loc[val_mask, columns]))
                 score = metrics(frame.loc[val_mask, TARGET], pred)
-                search.append({"model": name, "candidate": i, "params": params, **score,
+                search.append({"model": name, "candidate": i, "params": params,
+                               "augmentation": SALES_SCALE_POLICY["name"], **score,
                                "best_epoch": model.best_epoch_ if family == "TabM" else None,
                                "fit_seconds": time.perf_counter() - start})
                 valid_predictions.append((score["mae"], i, pred))
@@ -111,23 +115,27 @@ def train_compare(frame, enricher, config, output):
     champion = min(champion_scores, key=lambda name: (champion_scores[name], name))
     json_write(output / "locked_selection.json", {"models": locked, "champion": champion,
         "validation_mae": champion_scores, "test_used_for_selection": False,
-        "enrichment_fit_split": "train", "refit": "train+validation; enrichment remains frozen"})
+        "enrichment_fit_split": "train", "refit": "train+validation; enrichment remains frozen",
+        "training_augmentation": SALES_SCALE_POLICY})
     refit = frame.split.isin(["train", "validation"]) & frame[TARGET].notna() & frame.eligible
     test_predict = frame.split.eq("test") & frame.eligible
     for name, specification in locked.items():
         family = name.split("_")[0]
         columns = specification["features"]
         model = estimator(family, specification["params"], config)
+        fit_x, fit_y = augment_sales_training(frame.loc[refit], columns, target=TARGET,
+            seed=config["seed"])
         if family == "TabM":
-            model.fit(frame.loc[refit, columns], frame.loc[refit, TARGET], epochs=specification["refit_epochs"])
+            model.fit(fit_x, fit_y, epochs=specification["refit_epochs"])
         else:
-            model.fit(frame.loc[refit, columns], frame.loc[refit, TARGET])
+            model.fit(fit_x, fit_y)
         if test_predict.any():
             all_pred.loc[test_predict, name] = np.maximum(0, model.predict(frame.loc[test_predict, columns]))
         bundle = {"model": model, "features": columns, "enricher": enricher, "name": name,
                   "fit_through": str(frame.loc[refit, "WeekStart"].max().date()),
                   "sku_universe": sorted(frame.SKU_ID.unique().tolist()),
-                  "config": config, "target": "gross_completed_sales_quantity", "horizon": 1}
+                  "config": config, "target": "gross_completed_sales_quantity", "horizon": 1,
+                  "training_augmentation": SALES_SCALE_POLICY}
         joblib.dump(bundle, output / f"{name}.joblib")
         reloaded = joblib.load(output / f"{name}.joblib")
         if test_predict.any():

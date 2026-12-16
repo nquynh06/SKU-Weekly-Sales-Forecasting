@@ -183,8 +183,8 @@ def predict_research(package, raw_dir, closed_week, output, history=None, *, _bu
     selected[KEYS + bundle['features']].to_parquet(output / 'inference_features.parquet', index=False)
     # Original pre-refit Validation predictions remain the performance reference;
     # never compare current errors against in-sample refit Validation predictions.
-    from .business import business_reference
-    from .operations import group_monitoring
+    from src.workflow.business import business_reference
+    from src.workflow.operations import group_monitoring
     reference=business_reference(cache,bundle['config']['train_end'],manifest['policy'])
     historical=frame[KEYS+[TARGET,'split']].copy()
     family=bundle['selected_family'];historical[family]=np.nan

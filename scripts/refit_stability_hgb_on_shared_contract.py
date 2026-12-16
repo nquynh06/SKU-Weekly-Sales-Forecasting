@@ -15,6 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.enrich.augmentation import augment_sales_training
 
 
 def digest(path: Path) -> str:
@@ -64,14 +65,20 @@ def main():
         raise ValueError("Canonical HGB model does not match the shared feature list")
     model = clone(artifact["model"])
     model.set_params(**{f"histgradientboostingregressor__{k}": v for k, v in params.items()})
-    model.fit(frame.loc[fit, features], frame.loc[fit, "WeeklyQuantity"].astype(float))
+    fit_x, fit_y = augment_sales_training(frame.loc[fit], features, target="WeeklyQuantity",
+        seed=artifact["config"]["seed"])
+    model.fit(fit_x, fit_y)
     report = {
         "family": "HGB", "selected_config": params,
         "config_source": str((stability / "final_model.joblib").resolve()),
         "selection_run": str(stability), "selection_rule": sm["selection"],
         "feature_contract": "RESEARCH_RECOVERED shared 190-feature contract",
+        "train_only_augmentation": {"method": "one SKU-coherent scale copy", "range": [0.75, 1.25],
+                                    "scaled_target_and_magnitude_history_only": True,
+                                    "missing_targets_filled": False},
         "features": features, "fit_through": "2025-08-04",
-        "fit_rows": int(fit.sum()), "feature_count": len(features),
+        "fit_rows": int(fit.sum()), "model_fit_rows": int(len(fit_x)),
+        "synthetic_fit_rows": int(len(fit_x) - fit.sum()), "feature_count": len(features),
         "retrospective_test_used_for_fit_or_selection": False,
         "source_hashes": {"four_model_manifest": digest(four / "manifest.json"),
                           "shared_input_contract": digest(four / "RESEARCH_RECOVERED/shared_input_contract.json"),

@@ -20,6 +20,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.enrich.augmentation import SALES_SCALE_POLICY
 
 # Expanding, quarterly 13-week origins entirely before the official Test.
 # First origin selects; each of the following six origins is scored with a
@@ -139,16 +140,19 @@ def prepare_origin(panel, metadata, inventory, origin_name, train_end, valid_end
 
 def fit_candidate(family, params, frame, features, fit_mask, valid_mask, *, validation=True, epochs=None, seed=SEED):
     from src.workflow.modeling import estimator
+    from src.enrich.augmentation import augment_sales_training
     cfg = {"seed": seed, "threads": THREADS, "tabm": {"enabled": True, "device": "cpu",
             "predict_batch_size": 2048}}
+    fit_frame = frame.loc[fit_mask]
+    fit_x, fit_y = augment_sales_training(fit_frame, features, target="WeeklyQuantity", seed=seed)
     if family == "TabM":
         model = estimator("TabM", params, cfg)
         if validation:
-            model.fit(frame.loc[fit_mask, features], frame.loc[fit_mask, "WeeklyQuantity"],
+            model.fit(fit_x, fit_y,
                       validation_frame=frame.loc[valid_mask, features],
                       validation_y=frame.loc[valid_mask, "WeeklyQuantity"])
         else:
-            model.fit(frame.loc[fit_mask, features], frame.loc[fit_mask, "WeeklyQuantity"],
+            model.fit(fit_x, fit_y,
                       epochs=int(epochs or params["max_epochs"]))
         return model
 
@@ -166,10 +170,10 @@ def fit_candidate(family, params, frame, features, fit_mask, valid_mask, *, vali
         age = (frame.loc[fit_mask, "WeekStart"].max() - frame.loc[fit_mask, "WeekStart"]).dt.days / 7
         weight = np.power(0.5, age.to_numpy(dtype=float) / params["recency_half_life_weeks"])
         weight = weight / weight.mean()
-        model.fit(frame.loc[fit_mask, features], y,
-                  histgradientboostingregressor__sample_weight=weight)
+        model.fit(fit_x, fit_y,
+                  histgradientboostingregressor__sample_weight=np.concatenate([weight, weight]))
     else:
-        model.fit(frame.loc[fit_mask, features], y)
+        model.fit(fit_x, fit_y)
     return model
 
 
@@ -322,6 +326,7 @@ def main():
     joblib.dump({"model": final_model, "family": champion_family, "features": final_features,
         "transforms": final_transforms, "fit_through": FINAL_TRAIN_END,
         "selected_config": final_valid_cfg, "selection_metric": "mean prequential origin MAE",
+        "training_augmentation": SALES_SCALE_POLICY,
         "test_used_for_selection": False, "feature_contract": "fold-refit full RECOVERED-style features; fixed causal rolling13 history repair"},
         output / "final_model.joblib")
 
@@ -388,7 +393,7 @@ def main():
         "prequential_predictions_saved": True, "paired_week_bootstrap_saved": True,
         "prequential_scored_origins": int(scores.scored_origin.nunique()),
         "feature_count": int(schema_records[-1]["feature_count"]),
-        "seed": SEED, "threads": THREADS}
+        "seed": SEED, "threads": THREADS, "training_augmentation": SALES_SCALE_POLICY}
     manifest["output_hashes"]={str(path.relative_to(output)):sha256(path) for path in output.rglob("*")
         if path.is_file() and path.name!="manifest.json"}
     json_write(output / "manifest.json", manifest)

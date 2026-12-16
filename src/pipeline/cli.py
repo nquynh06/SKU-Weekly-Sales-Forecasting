@@ -58,8 +58,9 @@ def main():
     run_parser.add_argument("--raw-dir", type=Path)
     run_parser.add_argument("--output-dir", type=Path)
     run_parser.add_argument("--quick", action="store_true", help="Smoke test with reduced tuning; not final course results")
-    run_parser.add_argument("--with-experiments", action="store_true", help="Also run the missing-week research suite after the baseline")
-    run_parser.add_argument("--with-stability-selection", action="store_true", help="Also select the champion by six pre-Test rolling origins and release that family")
+    run_parser.add_argument("--with-experiments", action="store_true", help="Retained for compatibility; full runs always include the research suite")
+    run_parser.add_argument("--with-stability-selection", action="store_true", default=True,
+        help="Full runs always select and release the HGB stability champion (default; flag retained for compatibility)")
     tabm_parser = sub.add_parser("complete-tabm", help="Train official TabM on verified shared baseline/research inputs and compare four families")
     tabm_parser.add_argument("--baseline-run", type=Path)
     tabm_parser.add_argument("--research-run", type=Path)
@@ -90,8 +91,9 @@ def main():
     acc_parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "run":
-        if args.quick and args.with_stability_selection:
-            parser.error("--with-stability-selection requires a full run; it cannot be combined with --quick")
+        if args.quick:
+            args.with_stability_selection = False
+            print("Quick mode is a smoke run and does not create a stability-selected release.", flush=True)
         from .pipeline import run
         config = json.loads(args.config.read_text(encoding="utf-8"))
         if args.quick:
@@ -142,8 +144,21 @@ def main():
         from .arrival_log import record_arrivals
         print(json.dumps(record_arrivals(args.history,args.output_dir,args.closed_through_week),default=str,indent=2))
     elif args.command == 'complete-project':
-        from .completion import complete_project
+        from src.workflow.completion import complete_project
         four=args.four_model_run or Path(json.loads(Path('artifacts/four_models/latest.json').read_text())['run_dir'])
+        stability=args.stability_run
+        champion=args.champion_model
+        if stability is None:
+            latest_stability=Path('artifacts/model_stability_selection/latest.json')
+            if not latest_stability.is_file():
+                raise FileNotFoundError('Run the full workflow first so stability selection can choose the release model.')
+            stability=Path(json.loads(latest_stability.read_text(encoding='utf-8'))['run_dir'])
+        if champion is None:
+            latest_champion=Path('artifacts/stability_champions/latest.json')
+            if not latest_champion.is_file():
+                raise FileNotFoundError('No stability-refit champion exists. Run the full workflow to refit the selected family.')
+            champion_dir=Path(json.loads(latest_champion.read_text(encoding='utf-8'))['run_dir'])
+            champion=champion_dir/'champion.joblib'
         def evidence(path):
             if path is None:return None
             from .io import sha256
@@ -156,9 +171,9 @@ def main():
         with threadpool_limits(limits=2):
             complete_project(four.resolve(),args.output_dir,args.policy,evidence(args.accuracy_evidence),
                 evidence(args.arrival_evidence),evidence(args.annotation_evidence),not args.skip_backtest,
-                stability_run=args.stability_run,champion_model=args.champion_model)
+                stability_run=stability,champion_model=champion)
     elif args.command == 'verify-project':
-        from .completion import verify_completion
+        from src.workflow.completion import verify_completion
         print(json.dumps(verify_completion(args.run_dir),indent=2))
     elif args.command == 'predict-research':
         from .research_serving import predict_research
