@@ -100,7 +100,7 @@ def main():
             config["rf_candidates"] = [{"n_estimators": 25, "max_depth": 8, "min_samples_leaf": 10}]
             config["hgb_candidates"] = [{"max_iter": 30, "max_leaf_nodes": 15}]
             config["cluster_candidates"] = [2, 3]
-            from .tabm_adapter import tabm_settings
+            from src.workflow.tabm_adapter import tabm_settings
             config["tabm"] = tabm_settings(config, quick=True)
         raw = (args.raw_dir or Path(config["raw_dir"])).resolve()
         output = (args.output_dir or Path(config["output_dir"])).resolve()
@@ -109,39 +109,40 @@ def main():
         with threadpool_limits(limits=config["threads"]):
             completed = run(config, output, raw, args.quick)
             if args.with_experiments or args.with_stability_selection:
-                from .experiments import run_experiments
+                from src.workflow.experiments import run_experiments
                 settings = json.loads(Path("configs/missing_weeks_experiments.json").read_text(encoding="utf-8"))
                 research_completed = run_experiments(completed, Path("artifacts/missing_weeks").resolve(), settings, args.quick)
-                from .four_models import complete_tabm
-                from .tabm_adapter import tabm_settings
+                from src.workflow.four_models import complete_tabm
+                from src.workflow.tabm_adapter import tabm_settings
                 four_completed=complete_tabm(completed, research_completed, Path("artifacts/four_models").resolve(), tabm_settings(config), args.quick)
                 if not args.quick:
-                    from .completion import complete_project
+                    from src.workflow.completion import complete_project
                     stability_run=None
+                    champion_model=None
                     if args.with_stability_selection:
                         subprocess.run([sys.executable,"-X","utf8","scripts/run_time_stable_model_selection.py",
                             "--baseline-run",str(completed),"--research-run",str(research_completed)],check=True)
                         stability_run=Path(json.loads(Path('artifacts/model_stability_selection/latest.json').read_text(encoding='utf-8'))['run_dir'])
-                        subprocess.run([sys.executable,"-X","utf8","scripts/refit_stability_hgb_on_shared_contract.py",
-                            "--four-model-run",str(four_completed),"--stability-run",str(stability_run),
-                            "--canonical-hgb",str(research_completed/'main/HGB_RECOVERED.joblib')],check=True)
-                        champion_dir=Path(json.loads(Path('artifacts/stability_champions/latest.json').read_text(encoding='utf-8'))['run_dir'])
-                        champion_model=champion_dir/'champion.joblib'
-                    else:
-                        champion_model=None
+                        stability_manifest=json.loads((stability_run/'manifest.json').read_text(encoding='utf-8'))
+                        if stability_manifest.get('selected_family')=='HGB':
+                            subprocess.run([sys.executable,"-X","utf8","scripts/refit_stability_hgb_on_shared_contract.py",
+                                "--four-model-run",str(four_completed),"--stability-run",str(stability_run),
+                                "--canonical-hgb",str(research_completed/'main/HGB_RECOVERED.joblib')],check=True)
+                            champion_dir=Path(json.loads(Path('artifacts/stability_champions/latest.json').read_text(encoding='utf-8'))['run_dir'])
+                            champion_model=champion_dir/'champion.joblib'
                     release=complete_project(four_completed,Path('artifacts/completed_project'),Path('configs/business_policy.json'),
                         stability_run=stability_run,champion_model=champion_model)
-                    from .limitation_completion import finish_limitations
+                    from src.workflow.limitation_completion import finish_limitations
                     finish_limitations(release,Path('artifacts/limitations_completed'),Path('configs/evidence_extension.json'))
     elif args.command=='finish-limitations':
-        from .limitation_completion import finish_limitations
+        from src.workflow.limitation_completion import finish_limitations
         release=args.completed_run or Path(json.loads(Path('artifacts/completed_project/latest.json').read_text())['run_dir'])
         with threadpool_limits(limits=2):finish_limitations(release,args.output_dir,args.policy)
     elif args.command=='verify-limitations':
-        from .limitation_completion import verify_limitations
+        from src.workflow.limitation_completion import verify_limitations
         print(json.dumps(verify_limitations(args.run_dir),indent=2))
     elif args.command=='record-arrivals':
-        from .arrival_log import record_arrivals
+        from src.workflow.arrival_log import record_arrivals
         print(json.dumps(record_arrivals(args.history,args.output_dir,args.closed_through_week),default=str,indent=2))
     elif args.command == 'complete-project':
         from src.workflow.completion import complete_project
@@ -161,7 +162,7 @@ def main():
             champion=champion_dir/'champion.joblib'
         def evidence(path):
             if path is None:return None
-            from .io import sha256
+            from src.workflow.io import sha256
             digest=sha256(path)
             data=pd.read_csv(path,dtype={'SKU_ID':'string'},parse_dates=['WeekStart'])
             if digest!=sha256(path):raise ValueError('Evidence changed during loading')
@@ -176,17 +177,17 @@ def main():
         from src.workflow.completion import verify_completion
         print(json.dumps(verify_completion(args.run_dir),indent=2))
     elif args.command == 'predict-research':
-        from .research_serving import predict_research
+        from src.workflow.research_serving import predict_research
         history=pd.read_csv(args.history,dtype={'SKU_ID':'string'},parse_dates=['WeekStart']) if args.history else None
         with threadpool_limits(limits=2):
             result=predict_research(args.run_dir,args.raw_dir,args.closed_through_week,args.output_dir,history)
         print(f'Saved {len(result)} live research forecasts to {args.output_dir}')
     elif args.command == 'retrain-project':
-        from .release import retrain_release
+        from src.workflow.release import retrain_release
         with threadpool_limits(limits=2):
             retrain_release(args.run_dir,args.raw_dir,args.closed_through_week,args.output_dir,args.plan_only,args.if_triggered,args.monitoring_dir)
     elif args.command == "complete-tabm":
-        from .four_models import complete_tabm
+        from src.workflow.four_models import complete_tabm
         settings = json.loads(args.config.read_text(encoding="utf-8"))
         baseline = args.baseline_run or Path(json.loads(Path("artifacts/end_to_end/latest.json").read_text(encoding="utf-8"))["run_dir"])
         research = args.research_run
@@ -197,22 +198,22 @@ def main():
         with threadpool_limits(limits=2):
             complete_tabm(baseline.resolve(), research.resolve() if research else None, args.output_dir.resolve(), settings, args.quick)
     elif args.command == "verify-four-models":
-        from .four_models import verify_four_models
+        from src.workflow.four_models import verify_four_models
         print(json.dumps(verify_four_models(args.run_dir), indent=2))
     elif args.command == "experiment":
-        from .experiments import run_experiments
+        from src.workflow.experiments import run_experiments
         settings = json.loads(args.config.read_text(encoding="utf-8"))
         baseline = args.baseline_run or Path(json.loads(Path("artifacts/end_to_end/latest.json").read_text(encoding="utf-8"))["run_dir"])
         with threadpool_limits(limits=settings["threads"]):
             run_experiments(baseline.resolve(), args.output_dir.resolve(), settings, args.quick)
     elif args.command == "verify-experiment":
-        from .experiments import verify_experiments
+        from src.workflow.experiments import verify_experiments
         print(json.dumps(verify_experiments(args.run_dir), indent=2))
     elif args.command == "verify":
-        from .verify import verify
+        from src.workflow.verify import verify
         print(json.dumps(verify(args.run_dir), indent=2))
     elif args.command == "predict":
-        from .serving import history_from_transactions, predict_next
+        from src.workflow.serving import history_from_transactions, predict_next
         locked = json.loads((args.run_dir / "models/champion.json").read_text(encoding="utf-8"))
         bundle = joblib.load(args.run_dir / "models" / locked["path"])
         if args.raw_dir:
@@ -232,7 +233,7 @@ def main():
         csv_write(result, args.output)
         print(f"Saved {len(result)} SKU forecasts to {args.output}")
     else:
-        from .quality import acc_tempo
+        from src.workflow.quality import acc_tempo
         m3, m2, m1 = acc_tempo(pd.read_csv(args.evidence))
         for name, frame in [("m3", m3), ("m2", m2), ("m1", m1)]:
             csv_write(frame, args.output_dir / f"acctempo_{name}.csv")

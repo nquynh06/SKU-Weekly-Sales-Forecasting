@@ -173,7 +173,7 @@ class Tee:
 
 
 def run(config, output_base: Path, raw_dir: Path, quick=False):
-    from .tabm_adapter import tabm_settings
+    from src.workflow.tabm_adapter import tabm_settings
     config = {**config, "tabm": tabm_settings(config)}
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     log_path = output_base / "logs" / f"{run_id}.log"
@@ -301,7 +301,7 @@ def _run(config, output_base, raw_dir, quick, run_id, log_path):
         manifest["output_hashes"] = {str(p.relative_to(output)): sha256(p) for p in output.rglob("*")
             if p.is_file() and p.suffix in (".csv", ".json", ".joblib", ".png", ".sqlite") and "source_snapshot" not in p.parts and p.name != "manifest.json"}
         json_write(output / "manifest.json", manifest)
-        from .verify import verify
+        from src.workflow.verify import verify
         result = verify(output)
         json_write(output / "verification.json", result)
         json_write(output_base / "latest.json", {"run_dir": str(output.resolve()), "run_id": run_id})

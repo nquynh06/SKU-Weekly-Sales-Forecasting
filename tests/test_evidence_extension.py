@@ -151,13 +151,14 @@ def test_delivery_before_dispatch_is_not_valid_delivery_and_invalid_payment_cann
 
 
 def test_forward_arrival_collects_new_closed_week_without_relabeling_backfill(tmp_path,monkeypatch):
+    import src.ingest.arrival_log as arrival_impl
     import src.workflow.arrival_log as module
     from datetime import datetime,timezone
     class Clock:
         now_value=datetime(2026,12,15,tzinfo=timezone.utc)
         @classmethod
         def now(cls,tz):return cls.now_value
-    monkeypatch.setattr(module,'datetime',Clock)
+    monkeypatch.setattr(arrival_impl,'datetime',Clock)
     source=tmp_path/'history.csv';output=tmp_path/'log'
     data=pd.DataFrame({'SKU_ID':['001'],'WeekStart':['2025-01-06'],'WeeklyQuantity':[3.]})
     data.to_csv(source,index=False)

@@ -89,7 +89,7 @@ def verify_limitations(output,replay_models=True):
 
 def finish_limitations(completed_run,output_base,policy_path):
     from .completion import verify_completion
-    from .four_models import verify_four_models
+    from src.workflow.four_models import verify_four_models
     completed_run=Path(completed_run).resolve();verify_completion(completed_run)
     cm=json.loads((completed_run/'manifest.json').read_text(encoding='utf-8'))
     four=Path(cm['four_model_run']);verify_four_models(four)
@@ -114,7 +114,7 @@ def finish_limitations(completed_run,output_base,policy_path):
         del clean
         print('[2/4] Six SKU-specific cost scenarios, four families, three feature variants',flush=True)
         results=[[],[],[],[]];cohorts={}
-        from .contracts import fingerprint
+        from src.workflow.contracts import fingerprint
         for case in fm['cases']:
             frame=pd.read_parquet(four/case/'shared_features.parquet')
             prediction=pd.read_csv(four/case/'predictions.csv',dtype={'SKU_ID':'string'},parse_dates=['WeekStart'])
@@ -129,7 +129,7 @@ def finish_limitations(completed_run,output_base,policy_path):
         print('[3/4] Train 36 real auxiliary recurrent classifiers; all six sanity factors measured',flush=True)
         evidence,m1=run_auxiliary(history,fm['config'],policy,output/'auxiliary')
         print('[3b/4] AccTEMPO on common labels/cohort across Bronze, Silver and Gold',flush=True)
-        from .layered_acctempo import build_layer_histories,run_layered_acctempo
+        from src.workflow.layered_acctempo import build_layer_histories,run_layered_acctempo
         layer_panels=build_layer_histories(baseline/'source_snapshot',baseline,four,fm['config'],policy['auxiliary'])
         layer_evidence,layer_m1,layer_contract=run_layered_acctempo(layer_panels,fm['config'],policy,output/'auxiliary/layers')
         print('[4/4] Publish supplementary Delta/SQLite, hash and replay verification',flush=True)
