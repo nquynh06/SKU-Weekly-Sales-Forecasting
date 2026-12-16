@@ -1,6 +1,6 @@
 """
 Outputs:
-    data/processed/clean_sales_transactions.csv
+    data/silver/legacy_lab/clean_sales_transactions.csv
     reports/tables/transaction_cleaning_report.csv
     reports/tables/excluded_sales_lines.csv
 
@@ -212,7 +212,7 @@ def clean_transactions(
 def main() -> None:
     parser = argparse.ArgumentParser(description="clean B-Tech gross sales transactions")
     parser.add_argument("--data-dir", type=Path, default=Path("src/data/raw"))
-    parser.add_argument("--out-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--out-dir", type=Path, default=Path("data/silver/legacy_lab"))
     parser.add_argument("--report-dir", type=Path, default=Path("reports/tables"))
     parser.add_argument("--min-date", default=None, help="Optional inclusive YYYY-MM-DD")
     parser.add_argument("--max-date", default=None, help="Optional inclusive YYYY-MM-DD")

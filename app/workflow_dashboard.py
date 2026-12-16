@@ -167,6 +167,10 @@ with tabs[5]:
         raw_lines = st.file_uploader("SalesOrderLines.csv", type="csv", key="lines")
         closed_week = st.date_input("Thứ Hai của tuần cuối đã chốt dữ liệu", value=pd.Timestamp(manifest["config"]["end_week"]).date())
         st.caption("Dùng cùng bộ làm sạch giao dịch lúc train, cách ly dòng lỗi, tổng hợp lịch SKU–tuần và giữ NA chưa xác minh.")
+        orders_template = ROOT / "demo/input_templates/SalesOrders.csv"
+        lines_template = ROOT / "demo/input_templates/SalesOrderLines.csv"
+        st.download_button("Download SalesOrders.csv template", orders_template.read_bytes(), "SalesOrders.csv", "text/csv")
+        st.download_button("Download SalesOrderLines.csv template", lines_template.read_bytes(), "SalesOrderLines.csv", "text/csv")
     st.caption("Nếu tuần thiếu trong CSV, lịch được bổ sung với nhãn thiếu. Không gửi dữ liệu cá nhân.")
     if st.button("Chạy dự báo từ mô hình đã lưu"):
         try:
@@ -241,9 +245,13 @@ with tabs[7]:
     completed_runs=sorted([p for p in completed_base.glob('*') if p.is_dir() and (p/'verification.json').exists()],reverse=True)
     if completed_runs:
         st.subheader('RECOVERED: dữ liệu mới và đánh giá nghiệp vụ')
+        template_zip = ROOT / "demo/input_templates/RECOVERED_HGB_7_source_templates.zip"
+        st.download_button("Download input templates for the current HGB champion (ZIP)", template_zip.read_bytes(), "RECOVERED_HGB_7_source_templates.zip", "application/zip")
         completed=st.selectbox('Phiên bản phục vụ RECOVERED',completed_runs,format_func=lambda p:p.name)
         release=json.loads((completed/'manifest.json').read_text(encoding='utf-8'))
-        st.caption(f"Mô hình chọn trên Validation: {release['selected_family']}. Dự báo lượng bán quan sát H=1; tuần thiếu chưa xác minh vẫn giữ trống.")
+        selection=json.loads((completed/'reports/model_selection.json').read_text(encoding='utf-8')) if (completed/'reports/model_selection.json').exists() else {}
+        criterion=selection.get('selection_rule','Validation của run bốn mô hình đã niêm phong')
+        st.caption(f"Champion đang phục vụ: {release['selected_family']} · Tiêu chí chọn: {criterion}. Dự báo lượng bán quan sát H=1; tuần thiếu chưa xác minh vẫn giữ trống.")
         with st.expander('Chi phí dư/thiếu hàng theo kịch bản'):
             costs=pd.read_csv(completed/'reports/inventory_cost_scenarios.csv')
             scenario=st.selectbox('Tỷ lệ chi phí giả định',costs.scenario.unique().tolist())
@@ -322,5 +330,12 @@ with tabs[7]:
                     layer_metrics=pd.read_csv(layer_summary)
                     st.dataframe(layer_metrics,hide_index=True)
                     st.json(json.loads((extension/'auxiliary/layers/layer_contract.json').read_text(encoding='utf-8')))
-                    st.caption('Nhãn phân loại và Train/Validation/Test cố định từ Silver; đầu vào tuần trước lần lượt lấy từ Bronze thô, Silver sạch và Gold phục hồi. Kiểm tra mô tả nguồn và mức missing trước khi kết luận hiệu quả.')
+                    four_run=Path(release['four_model_run'])
+                    forecast_validation=[]
+                    for case in ['RAW','ENRICHED','RESEARCH_RECOVERED']:
+                        score=pd.read_csv(four_run/case/'comparison.csv')
+                        score=score.loc[score.split.eq('validation')&score.cohort.eq('common_learned')&score.model.eq('TabM')]
+                        forecast_validation.append({'case':case,'TabM_validation_MAE':float(score.mae.iloc[0])})
+                    st.dataframe(pd.DataFrame(forecast_validation),hide_index=True)
+                    st.caption('Quyết định: Silver dẫn AccTEMPO phụ trên Validation; Gold/RECOVERED vẫn có ích cho hồi quy H=1 khi Validation MAE cải thiện. Giữ hai tiêu chí riêng: không bắt AccTEMPO thay MAE và không kết luận enrichment luôn tốt cho mọi tác vụ. Nhãn và cohort layer cố định từ Silver; Bronze giữ giao dịch thô, Gold dùng estimate RECOVERED.')
             st.markdown('[Phương pháp và nguồn TEMPO-DQ](https://doi.org/10.1016/j.ipm.2026.105175) · [Quy ước carrying cost – ISM](https://www.ismworld.org/supply-management-news-and-reports/news-publications/inside-supply-management-magazine/blog/2022/2022-01/the-monthly-metric-inventory-carrying-cost/)')

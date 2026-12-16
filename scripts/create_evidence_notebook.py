@@ -83,6 +83,15 @@ assert pred.groupby(['layer','split','phase','model']).size().groupby('split').n
 assert pred.loc[pred.split.eq('test')].groupby(['layer','phase','model']).size().eq(layer_contract['cohorts']['test']['n']).all()
 display(pd.read_csv(layers/'measured_evidence.csv').query("split=='test'").groupby('layer')[['macro_f1','balanced_accuracy','mcc','kappa','s_nan','s_maj_jsd','s_ent','s_drift','s_eff','s_leak']].mean())
 display(json.loads((layers/'selection.json').read_text()))
+forecast=[]
+four=Path(manifest['four_model_run'])
+for case in ['RAW','ENRICHED','RESEARCH_RECOVERED']:
+    scored=pd.read_csv(four/case/'comparison.csv')
+    scored=scored.loc[scored.split.eq('validation')&scored.cohort.eq('common_learned')&scored.model.eq('TabM')]
+    forecast.append({'decision':'Main H=1 regression','stage':case,'Validation_MAE':float(scored.mae.iloc[0])})
+for row in layer_summary.loc[layer_summary.split.eq('validation')].itertuples():
+    forecast.append({'decision':'Auxiliary classification','stage':row.layer,'Validation_AccTEMPO_M1':row.AccTEMPO_M1})
+display(pd.DataFrame(forecast))
 print('Class labels and cohort come from Silver and are identical at every layer. Bronze input retains raw line statuses/duplicates; Gold uses the frozen recovered-history estimate.')''')
     md('## Kho phục vụ và nhãn thiếu nguyên gốc')
     code('''from deltalake import DeltaTable

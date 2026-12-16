@@ -90,7 +90,7 @@ def test_official_input_no_resplit_and_test_target_cannot_change_inference():
 
 def test_canonical_tabm_loader_retains_unknown_and_explicit_zero(tmp_path):
     import sys
-    sys.path.insert(0, str(Path("models/TabM").resolve()))
+    sys.path.insert(0, str(Path("history/legacy_models/TabM").resolve()))
     from tabm_core.data_loader import load_data_source
     source = pd.DataFrame({"SKU_ID": ["001"] * 3, "WeekStart": ["2025-01-06", "2025-01-13", "2025-01-20"],
                            "WeeklyQuantity": [2., np.nan, 0.]})
@@ -102,7 +102,7 @@ def test_canonical_tabm_loader_retains_unknown_and_explicit_zero(tmp_path):
 
 def test_legacy_transaction_aggregation_no_longer_invents_zero():
     import sys
-    sys.path.insert(0, str(Path("models/TabM").resolve()))
+    sys.path.insert(0, str(Path("history/legacy_models/TabM").resolve()))
     from tabm_core.data_loader import _aggregate_transactions_to_weekly_panel
     tx = pd.DataFrame({"SKU_ID": ["001", "001"], "OrderDate": ["2025-01-06", "2025-01-20"],
                        "Quantity": [2, 4], "OrderStatus": ["Completed", "Completed"]})

@@ -33,14 +33,14 @@ Files: `configs/business_policy.json`, `docs/business_standards_sources.md`, `do
 - [ ] Define semantic contracts, required evidence schemas and acceptance limits.
 
 ### Task 2: Frozen research input reconstruction
-Files: `src/workflow/research_serving.py`, `tests/test_business_completion.py`.
+Files: `src/serving/research_serving.py`, `tests/test_business_completion.py`.
 Interfaces: `prepare_research(history, metadata, inventory, transforms, config, through_week)` -> frame; `predict_research(...)` -> keyed forecasts and diagnostics.
 - [ ] Failing tests: missing-week lag preservation, frozen recovery, target/future perturbation, duplicate/schema rejection, replay saved features.
 - [ ] Reuse existing feature builders and frozen model; no refits at inference.
 - [ ] Verify next-week and historical Test inputs/predictions equal sealed artifact.
 
 ### Task 3: Operational analysis and evidence
-Files: `src/workflow/business.py`, `src/workflow/evidence.py`, `src/workflow/operations.py`, tests.
+Files: `src/modeling/business.py`, `src/serving/evidence.py`, `src/monitoring/operations.py`, tests.
 Interfaces: Train-only ABC/XYZ policy reference, aligned model cost scenarios, group monitoring/retrain events, evidence-based independent accuracy/arrival/annotation metrics.
 - [ ] Failing tests: ABC boundary, unknown coverage, cost sign and calibration cutoff, absent evidence, invalid corroboration, persistent-alert decision.
 - [ ] Implement sourced policies with explicit missing/assumption statuses and source URLs.
@@ -48,7 +48,7 @@ Interfaces: Train-only ABC/XYZ policy reference, aligned model cost scenarios, g
 - [ ] Add failure-mode injection tests and regression cohort guards.
 
 ### Task 4: Versioned seven-component completion
-Files: `src/workflow/completion.py`, CLI, dashboard.
+Files: `src/serving/completion.py`, CLI, dashboard.
 - [ ] Failing integration checks for immutable inputs, real Delta Gold/Serve, model replay and new-source inference.
 - [ ] `complete-project` packages verified baseline/research/four-model lineage, business analysis, monitoring, evidence status and release manifest.
 - [ ] `predict-research` accepts actual source folder or weekly history plus catalog/inventory, records ingest timestamps and diagnostics.

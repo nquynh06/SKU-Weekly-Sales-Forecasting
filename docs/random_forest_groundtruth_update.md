@@ -17,4 +17,4 @@ Các đối chứng đã khóa có WAPE test: HGB 27,9284%; ExtraTrees 28,6772%;
 
 Test có 11.270 hàng đủ lịch sử tại origin, nhưng 318 target chưa xác minh nên chỉ chấm 10.952 nhãn dương. Forecast replay tuần 29/12/2025 có 902 SKU: 574 available và 328 unavailable. Model đánh giá fit qua 04/08/2025; không refit qua test rồi báo holdout. Reload khớp tolerance 1e-12. Chưa có nhãn zero xác minh nên không kết luận khả năng dự báo tuần không bán hoặc ground truth hoàn chỉnh.
 
-Code và cách chạy ở [groundtruth_tuning](<../models/random forest/groundtruth_tuning/README.md>). Raw, predictions và model artifacts không đưa vào Git. Bộ nhãn vẫn cần bằng chứng coverage và rà vòng đời sản phẩm trước khi chốt chính thức.
+Code và cách chạy ở [groundtruth_tuning](<../history/legacy_models/random forest/groundtruth_tuning/README.md>). Raw, predictions và model artifacts không đưa vào Git. Bộ nhãn vẫn cần bằng chứng coverage và rà vòng đời sản phẩm trước khi chốt chính thức.

@@ -218,12 +218,12 @@ def main():
     p.add_argument('--lifecycle-summary',type=Path,default=Path('reports/tables/sku_lifecycle_summary.csv'))
     p.add_argument('--candidates',type=Path,default=Path('reports/tables/sku_week_activity_candidates.csv'))
     p.add_argument('--ground-truth',type=Path,default=None,
-                   help='Ground truth CSV; auto-detected from data/processed or src/data/processed if omitted')
+                   help='Ground truth CSV; auto-detected from data/silver/legacy_lab or src/data/silver/legacy_lab if omitted')
     p.add_argument('--report-dir',type=Path,default=Path('reports/tables'))
     a=p.parse_args()
     if a.ground_truth is None:
-        options = [Path('data/processed/sku_week_ground_truth_provisional.csv'),
-                   Path('src/data/processed/sku_week_ground_truth_provisional.csv')]
+        options = [Path('data/silver/legacy_lab/sku_week_ground_truth_provisional.csv'),
+                   Path('src/data/silver/legacy_lab/sku_week_ground_truth_provisional.csv')]
         found = [candidate for candidate in options if candidate.is_file()]
         if not found:
             p.error('Missing provisional ground truth; checked: ' + ', '.join(map(str, options)))

@@ -33,7 +33,7 @@
 | Ngày trong dữ liệu | Workbook EDA ghi `SalesOrders` có ngày lớn nhất 03/12/2026; `CustomerReturns` 20/12/2026; `Payments` 15/12/2026 | Nguồn ghi ngày truy cập 30/11/2026, nên các bản ghi sau ngày đó cần xác minh. Tại ngày tổng hợp 09/12/2026, ngày 15/12 và 20/12 vẫn nằm trong tương lai. Không kết luận chúng sai trước khi kiểm tra bản chất dataset, nhưng không nên dùng mốc “ngày hiện tại” thay cho mốc snapshot có phiên bản. |
 | Từ điển dữ liệu | Đã xuất trong workbook Data Understanding | Nên bổ sung/kiểm tra mô tả nghiệp vụ, đơn vị đo, khóa, khả năng thiếu có chủ đích và vai trò của từng trường đối với target. |
 
-Nguồn tham chiếu nội bộ: [báo cáo nguồn](../reports/data_sources.md), [Data Understanding notebook](../data/notebooks/01_data_understanding.ipynb), [workbook Data Understanding](../reports/data_understanding_report.xlsx).
+Nguồn tham chiếu nội bộ: [báo cáo nguồn](../reports/data_sources.md), [Data Understanding notebook](../history/legacy_data/notebooks/01_data_understanding.ipynb), [workbook Data Understanding](../reports/data_understanding_report.xlsx).
 
 ## 3. Grain, khóa và quan hệ dùng cho bài toán
 
@@ -56,7 +56,7 @@ Sau làm sạch, log ghi nhận ba bước JOIN đều giữ nguyên **556.094 d
 - `InventoryBalances` là snapshot tồn kho; `InventoryMovements` là sự kiện nhập/xuất/điều chỉnh. Chúng không thay thế `SalesOrderLines` làm nguồn duy nhất để tính số lượng bán.
 - Báo cáo quan hệ ứng viên có phép so sánh tập SKU giữa các bảng. Giá trị không khớp có thể do phạm vi kinh doanh hoặc thời gian khác nhau, không tự động đồng nghĩa khóa ngoại sai.
 
-Tham chiếu: [join log](../reports/tables/join_log.csv), [audit vòng đời SKU](../data/processed/ground_truth_splits/audit/sku_lifecycle_summary.csv).
+Tham chiếu: [join log](../reports/tables/join_log.csv), [audit vòng đời SKU](../data/silver/legacy_lab/ground_truth_splits/audit/sku_lifecycle_summary.csv).
 
 ## 4. Kết quả profiling và chất lượng dữ liệu
 
@@ -146,11 +146,11 @@ Không có giao dịch quan sát được không đồng nghĩa với bán bằn
 
 Ground truth hiện ghi nhận **23 SKU có dòng bán mâu thuẫn với ngày hoạt động cấp sản phẩm**. Đây là nhóm cần rà soát, không nên tự động loại các giao dịch hợp lệ hoặc tự động gán zero.
 
-Tham chiếu: [kế hoạch tiền xử lý](preprocessing_plan.md), [tóm tắt vòng đời SKU](../data/processed/ground_truth_splits/audit/sku_lifecycle_summary.csv), [báo cáo dựng ground truth](../data/processed/ground_truth_splits/audit/ground_truth_build_report.csv), [hướng dẫn đánh giá ground truth](ground_truth_evaluation.md).
+Tham chiếu: [kế hoạch tiền xử lý](preprocessing_plan.md), [tóm tắt vòng đời SKU](../data/silver/legacy_lab/ground_truth_splits/audit/sku_lifecycle_summary.csv), [báo cáo dựng ground truth](../data/silver/legacy_lab/ground_truth_splits/audit/ground_truth_build_report.csv), [hướng dẫn đánh giá ground truth](ground_truth_evaluation.md).
 
 ## 5. Đánh giá biểu đồ EDA
 
-Notebook đã lưu khoảng 20 hình trong thư mục [plots/](../plots/) và workbook Data Understanding có thống kê mô tả, data dictionary, profile bảng/cột. Như vậy có đủ số lượng hình để bắt đầu đáp ứng ngưỡng tối thiểu 5 hình, nhưng cần sửa nội dung và bổ sung nhận định nghiệp vụ:
+Notebook đã lưu khoảng 20 hình trong thư mục [plots/](../history/legacy_plots/) và workbook Data Understanding có thống kê mô tả, data dictionary, profile bảng/cột. Như vậy có đủ số lượng hình để bắt đầu đáp ứng ngưỡng tối thiểu 5 hình, nhưng cần sửa nội dung và bổ sung nhận định nghiệp vụ:
 
 | Hạng mục | Hiện trạng | Cần làm |
 |---|---|---|
@@ -196,14 +196,14 @@ Dữ liệu có cấu trúc phù hợp để xây dựng bài toán dự báo **
 
 ## 9. Tệp bằng chứng đã đối chiếu
 
-- [Notebook thu thập dữ liệu](../data/notebooks/00_data_collection.ipynb)
-- [Notebook Data Understanding/EDA](../data/notebooks/01_data_understanding.ipynb)
-- [Notebook đánh giá CLDL](../data/notebooks/02_data_quality_assessment.ipynb)
-- [Notebook tiền xử lý](../data/notebooks/03_data_preprocessing.ipynb)
+- [Notebook thu thập dữ liệu](../history/legacy_data/notebooks/00_data_collection.ipynb)
+- [Notebook Data Understanding/EDA](../history/legacy_data/notebooks/01_data_understanding.ipynb)
+- [Notebook đánh giá CLDL](../history/legacy_data/notebooks/02_data_quality_assessment.ipynb)
+- [Notebook tiền xử lý](../history/legacy_data/notebooks/03_data_preprocessing.ipynb)
 - [Workbook Data Understanding](../reports/data_understanding_report.xlsx)
 - [Workbook Data Quality](../reports/data_quality_report.xlsx)
 - [Workbook tiền xử lý](../reports/preprocessing_report.xlsx)
 - [Báo cáo transaction cleaning](../reports/tables/transaction_cleaning_report.csv)
 - [Báo cáo thiếu dữ liệu](../reports/tables/missing_values_report.csv)
 - [Log JOIN](../reports/tables/join_log.csv)
-- [Tổng hợp ground truth](../data/processed/ground_truth_splits/audit/ground_truth_build_report.csv)
+- [Tổng hợp ground truth](../data/silver/legacy_lab/ground_truth_splits/audit/ground_truth_build_report.csv)

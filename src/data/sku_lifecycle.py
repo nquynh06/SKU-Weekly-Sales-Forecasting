@@ -204,7 +204,7 @@ def make_audit(raw_dir: Path, clean_file: Path, first: pd.Timestamp, last: pd.Ti
 def main():
     parser = argparse.ArgumentParser(description='Step 3: SKU lifecycle audit (no zero labels generated)')
     parser.add_argument('--raw-dir', type=Path, default=Path('src/data/raw'))
-    parser.add_argument('--clean-file', type=Path, default=Path('data/processed/clean_sales_transactions.csv'))
+    parser.add_argument('--clean-file', type=Path, default=Path('data/silver/legacy_lab/clean_sales_transactions.csv'))
     parser.add_argument('--report-dir', type=Path, default=Path('reports/tables'))
     parser.add_argument('--start-week', default='2023-07-03')
     parser.add_argument('--end-week', default='2025-12-22')

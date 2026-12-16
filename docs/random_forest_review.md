@@ -8,7 +8,7 @@
 
 | Yêu cầu | Đã làm | Nơi kiểm tra |
 | --- | --- | --- |
-| Dựng pipeline Random Forest phù hợp bài toán, trong folder được yêu cầu | Pipeline quantity SKU–tuần H=1, raw → DQ → panel → features → validation → test → saved model → next-week forecast | [README mô hình](<../models/random forest/README.md>), [entrypoint](<../models/random forest/run.py>), [mã nguồn](<../models/random forest/rf_pipeline/>), [config](<../models/random forest/configs/random_forest.json>) |
+| Dựng pipeline Random Forest phù hợp bài toán, trong folder được yêu cầu | Pipeline quantity SKU–tuần H=1, raw → DQ → panel → features → validation → test → saved model → next-week forecast | [README mô hình](<../history/legacy_models/random forest/README.md>), [entrypoint](<../history/legacy_models/random forest/run.py>), [mã nguồn](<../history/legacy_models/random forest/rf_pipeline/>), [config](<../history/legacy_models/random forest/configs/random_forest.json>) |
 | Viết docs pipeline và vẽ workflow | Tài liệu tiếng Việt đối chiếu code, luồng train và saved-model inference, hình vector/raster và nguồn sửa được | [Tài liệu pipeline](<random_forest_pipeline.md>), [SVG](<figures/random_forest_workflow.svg>), [PNG](<figures/random_forest_workflow.png>), [Mermaid](<figures/random_forest_workflow.mmd>) |
 | Nêu rõ cần file/bảng gì, output gì, xử lý thế nào để ra dự đoán | Danh sách cột/khóa/input, quality gate, nhãn gross-completed units, zero vs missing, lag/rolling/calendar, RF/fallback, output schemas và lệnh chạy | [Data contract, workflow và hướng dẫn](<random_forest_pipeline.md>) |
 | Nhánh riêng → PR main → tag thư ký | Đã được người dùng yêu cầu; nhánh `feat/random-forest-weekly-pipeline` đã tạo. Push/PR cần xác thực GitHub, tag cần đúng username thư ký; không tự đoán người duyệt | Checklist mục 8 |
@@ -125,29 +125,29 @@ Chỉ load model artifact đáng tin cậy vì joblib/pickle có khả năng th�
 
 Review độc lập không phát hiện P0/P1 hoặc leakage target/encoder/split trong phần mã đã đọc; hai edge cases P2 nêu trên đã được sửa và thêm regression tests. Đây là phạm vi review kỹ thuật, không phải chứng nhận dữ liệu point-in-time đã hoàn chỉnh.
 
-[Test source](<../models/random forest/tests/test_random_forest.py>) dùng fixtures synthetic offline, **không** được hiểu là score dữ liệu thật. [Log local](<../reports/random_forest/review_tests.log>) là log lần chạy trong repo. `git diff --check` pass sau khi rà các file tracked.
+[Test source](<../history/legacy_models/random forest/tests/test_random_forest.py>) dùng fixtures synthetic offline, **không** được hiểu là score dữ liệu thật. [Log local](<../reports/random_forest/review_tests.log>) là log lần chạy trong repo. `git diff --check` pass sau khi rà các file tracked.
 
-Môi trường đã dùng: Python 3.12.14, pandas 3.1.1, NumPy 2.5.4, scikit-learn 1.9.1, joblib 1.6.0. [Requirements RF](<../models/random forest/requirements.txt>) pin dependency tương ứng; chưa kiểm chứng một clean install Colab/máy khác, không tuyên bố universal compatibility.
+Môi trường đã dùng: Python 3.12.14, pandas 3.1.1, NumPy 2.5.4, scikit-learn 1.9.1, joblib 1.6.0. [Requirements RF](<../history/legacy_models/random forest/requirements.txt>) pin dependency tương ứng; chưa kiểm chứng một clean install Colab/máy khác, không tuyên bố universal compatibility.
 
 ## 6. Chạy lại
 
-Từ repo root, dùng Python có dependencies trong [requirements RF](<../models/random forest/requirements.txt>). Các output dir dưới đây phải **chưa tồn tại**; đổi tên nếu đã chạy:
+Từ repo root, dùng Python có dependencies trong [requirements RF](<../history/legacy_models/random forest/requirements.txt>). Các output dir dưới đây phải **chưa tồn tại**; đổi tên nếu đã chạy:
 
 ```bash
-python -m unittest discover -s "models/random forest/tests" -p "test_*.py" -v
+python -m unittest discover -s "history/legacy_models/random forest/tests" -p "test_*.py" -v
 
-python "models/random forest/run.py" validate \
-  --config "models/random forest/configs/random_forest.json" \
+python "history/legacy_models/random forest/run.py" validate \
+  --config "history/legacy_models/random forest/configs/random_forest.json" \
   --data-dir /path/to/raw \
   --output-dir reports/random_forest/my_validation
 
-python "models/random forest/run.py" run \
-  --config "models/random forest/configs/random_forest.json" \
+python "history/legacy_models/random forest/run.py" run \
+  --config "history/legacy_models/random forest/configs/random_forest.json" \
   --data-dir /path/to/raw \
   --output-dir reports/random_forest/my_run
 
-python "models/random forest/run.py" predict \
-  --config "models/random forest/configs/random_forest.json" \
+python "history/legacy_models/random forest/run.py" predict \
+  --config "history/legacy_models/random forest/configs/random_forest.json" \
   --data-dir /path/to/raw \
   --artifact reports/random_forest/my_run/model.joblib \
   --origin-week 2025-12-22 \

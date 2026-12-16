@@ -57,7 +57,7 @@ Cả hai giảm sai số trong thí nghiệm lịch sử này. Khoảng tin cậ
 Lệnh kiểm thử đã chạy:
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 -m pytest tests models/MA4/tests "models/random forest/tests" models/HGB/tests --import-mode=importlib -q
+.\.venv\Scripts\python.exe -X utf8 -m pytest tests history/legacy_models/MA4/tests "history/legacy_models/random forest/tests" history/legacy_models/HGB/tests --import-mode=importlib -q
 ```
 
 Kết quả của lệnh test lịch sử: **38 passed, 5 subtests passed**. Có một RuntimeWarning sMAPE trong module HGB độc lập cũ; không có test thất bại. Lệnh cũ không chạy TabM độc lập; TabM chính thức hiện đã nằm trong workflow và được huấn luyện/kiểm chứng riêng trong lượt full tích hợp mới nhất.

@@ -5,7 +5,7 @@ Run đã thực thi: `artifacts\limitations_completed\20261215T060127814985Z`. N
 
 | Phần trước đây còn giới hạn | Đã triển khai ở đâu | Cách làm và kết quả thực |
 |---|---|---|
-| Accuracy chỉ đối chiếu tổng hợp cùng bảng | `src/workflow/source_audit.py` | Nối SalesOrderLineID với InventoryMovements, cộng nhiều movement, kiểm tra SKU và mốc audit. {'MATCH': 553261} dòng bán; 68,317 tuần đối chiếu, lượng khớp 100.00%. Không suy zero từ việc vắng movement. |
+| Accuracy chỉ đối chiếu tổng hợp cùng bảng | `src/ingest/source_audit.py` | Nối SalesOrderLineID với InventoryMovements, cộng nhiều movement, kiểm tra SKU và mốc audit. {'MATCH': 553261} dòng bán; 68,317 tuần đối chiếu, lượng khớp 100.00%. Không suy zero từ việc vắng movement. |
 | Đối soát tiền và giao hàng | `source_audit.operational_audit` | Tổng Quantity×ActualSellingPrice + phí ship so tổng payment trong horizon, timeline shipment/delivery riêng cho home delivery. Trạng thái: {'MATCH_AT_HORIZON': 307186, 'UNAVAILABLE_AT_HORIZON': 8}. Xuất queue thiếu tham chiếu, chronology âm, orphan và mismatch. |
 | Timeliness chưa có số | `source_audit.delay_summary` | Đo order→sale movement/payment/shipment/delivery từ timestamp thật. Phân tách số âm, chưa quan sát, median/p90/p95 và các cửa sổ 1/3/7/14 ngày. Đây là operational latency, không gán thành SLA ingest quá khứ. |
 | Kappa chưa có phép đo thực | `source_audit.py`, `auxiliary_classification.py` | Kappa giữa hai kênh nghiệp vụ theo tier Train: 1.000000; kappa dự đoán so nhãn thật của 36 bộ phân loại được đo riêng. Hai loại này không phải đồng thuận của hai người. |
@@ -103,6 +103,15 @@ Run mới đánh giá thêm **36 model fits** (3 lớp × 4 pha × 3 họ) trên
 | SILVER | 0.697006 | test |
 
 Validation chọn **SILVER** theo M1; Test: Bronze **0.6967**, Silver **0.6970**, Gold **0.6797**. Gold có known-input fraction 95.62%, so với Silver 91.04%. Trong tác vụ phụ này, Gold chưa tăng điểm so Silver dù tăng lượng lịch sử có giá trị; đây là bằng chứng hữu ích để không giả định imputation luôn cải thiện dự đoán. M1 layer results là metric phân loại phụ; metric H=1 forecast và sáu dimensions DQ vẫn báo cáo riêng. Cùng nhãn được giữ cố định để khác biệt không đến từ định nghĩa nhãn giữa các lớp. Xem `auxiliary/layers/layer_contract.json` để biết nguồn và tỷ lệ dữ liệu mỗi lớp; `layered_inputs.parquet` và `class_predictions.parquet` cho phép tái lập phép đo.
+
+### Quyết định mà AccTEMPO đóng góp cho đồ án
+
+| Mục tiêu | Kết quả Validation | Quyết định |
+|---|---|---|
+| Phân loại phụ/đánh giá tác động layer | Silver đứng đầu AccTEMPO M1 (0.7030); Gold 0.6870. | Không dùng AccTEMPO làm bằng chứng rằng Gold/imputation luôn tốt hơn. Với classification use case riêng, Silver là lựa chọn theo Validation. |
+| Dự báo lượng bán H=1 | TabM MAE: RAW 2.7026; ENRICHED 2.5495; RECOVERED 2.4427. | Giữ Gold/RECOVERED trong pipeline hồi quy vì Validation MAE giảm theo các bước giàu dữ liệu; champion TabM được chọn trên Validation. AccTEMPO là phép đo bổ sung, không thay MAE/WAPE. |
+
+Như vậy, AccTEMPO ảnh hưởng cách diễn giải và quyết định: nó phát hiện Gold chưa có lợi cho phân loại phụ, trong khi phép đo hồi quy Validation ủng hộ RECOVERED cho mục tiêu bán hàng. Không gộp hai điểm thành một thước đo chung.
 
 Năm tiêu chí lựa chọn committee phụ (thời gian dưới đây là fit CPU đo thực, không là benchmark giữa các máy):
 

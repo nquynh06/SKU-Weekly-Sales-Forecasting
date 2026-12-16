@@ -4,13 +4,13 @@ MA4, Random Forest và HistGradientBoosting dùng chung nhãn `WeeklyQuantity` v
 
 ## 1. Đọc bộ dữ liệu đã chia
 
-Các CSV dưới đây nằm trong thư mục `data/processed/ground_truth_splits/`.
+Các CSV dưới đây nằm trong thư mục `data/silver/legacy_lab/ground_truth_splits/`.
 
 | File | Tuần mục tiêu (`WeekStart`) | Số tuần | Nhãn dương | Nhãn `NULL` | Vai trò |
 |---|---|---:|---:|---:|---|
-| [train.csv](../data/processed/ground_truth_splits/train.csv) | 03/07/2023 → 24/03/2025 | 91 | 44.927 | 37.155 | Huấn luyện và fit tiền xử lý |
-| [validation.csv](../data/processed/ground_truth_splits/validation.csv) | 31/03/2025 → 04/08/2025 | 19 | 10.997 | 6.141 | Chọn đặc trưng, siêu tham số và mô hình theo MAE |
-| [test.csv](../data/processed/ground_truth_splits/test.csv) | 11/08/2025 → 22/12/2025 | 20 | 12.393 | 5.647 | Đánh giá cuối sau khi khóa cấu hình |
+| [train.csv](../data/silver/legacy_lab/ground_truth_splits/train.csv) | 03/07/2023 → 24/03/2025 | 91 | 44.927 | 37.155 | Huấn luyện và fit tiền xử lý |
+| [validation.csv](../data/silver/legacy_lab/ground_truth_splits/validation.csv) | 31/03/2025 → 04/08/2025 | 19 | 10.997 | 6.141 | Chọn đặc trưng, siêu tham số và mô hình theo MAE |
+| [test.csv](../data/silver/legacy_lab/ground_truth_splits/test.csv) | 11/08/2025 → 22/12/2025 | 20 | 12.393 | 5.647 | Đánh giá cuối sau khi khóa cấu hình |
 
 Mỗi dòng mang khóa `(SKU_ID, WeekStart)`, với `WeekStart` là thứ Hai của tuần cần dự báo. Đọc trực tiếp các CSV này để sử dụng lại ground truth. Có thể nối ba tập theo hàng để dựng lịch liên tục cho lag. Giữ mốc chia ban đầu khi chọn các dòng mục tiêu.
 
@@ -48,7 +48,7 @@ import pandas as pd
 
 keys = ["SKU_ID", "WeekStart"]
 truth = pd.read_csv(
-    "data/processed/ground_truth_splits/test.csv",
+    "data/silver/legacy_lab/ground_truth_splits/test.csv",
     dtype={"SKU_ID": "string", "WeekStart": "string", "WeeklyQuantity": "Int64"},
 )
 if truth[keys].isna().any().any() or truth.duplicated(keys).any():

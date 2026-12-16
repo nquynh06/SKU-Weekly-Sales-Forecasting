@@ -14,6 +14,15 @@ def main():
     layer_m1=pd.read_csv(run/'auxiliary/layers/layer_acctempo_m1.csv')
     layer_contract=json.loads((run/'auxiliary/layers/layer_contract.json').read_text())
     layer_selection=json.loads((run/'auxiliary/layers/selection.json').read_text())
+    four=Path(m['four_model_run'])
+    forecast_rows=[]
+    for case in ['RAW','ENRICHED','RESEARCH_RECOVERED']:
+        frame=pd.read_csv(four/case/'comparison.csv')
+        selected=frame.loc[frame.split.eq('validation')&frame.cohort.eq('common_learned')&frame.model.eq('TabM')]
+        forecast_rows.append({'task':'H=1 regression','layer_or_case':case,'metric':'Validation MAE ↓','value':float(selected.mae.iloc[0])})
+    for row in layer_m1.loc[layer_m1.split.eq('validation')].itertuples():
+        forecast_rows.append({'task':'Auxiliary classification','layer_or_case':row.layer,'metric':'Validation AccTEMPO M1 ↑','value':row.AccTEMPO_M1})
+    decisions=pd.DataFrame(forecast_rows)
     tables=pd.read_csv(run/'reports/delta_tables.csv')
     verification=json.loads((run/'verification.json').read_text())
     central=cost.loc[cost.annual_holding_rate.eq(.25)&cost.markdown_fraction.eq(0)&cost.decision.eq('validation_quantile_integer')]
@@ -32,7 +41,7 @@ Run đã thực thi: `{run.relative_to(root)}`. Ngày báo cáo: **15/12/2026**.
 
 | Phần trước đây còn giới hạn | Đã triển khai ở đâu | Cách làm và kết quả thực |
 |---|---|---|
-| Accuracy chỉ đối chiếu tổng hợp cùng bảng | `src/workflow/source_audit.py` | Nối SalesOrderLineID với InventoryMovements, cộng nhiều movement, kiểm tra SKU và mốc audit. {audit['line_status_counts']} dòng bán; {audit['tier_source_agreement']['n']:,} tuần đối chiếu, lượng khớp {audit['tier_source_agreement']['quantity_exact_agreement']:.2%}. Không suy zero từ việc vắng movement. |
+| Accuracy chỉ đối chiếu tổng hợp cùng bảng | `src/ingest/source_audit.py` | Nối SalesOrderLineID với InventoryMovements, cộng nhiều movement, kiểm tra SKU và mốc audit. {audit['line_status_counts']} dòng bán; {audit['tier_source_agreement']['n']:,} tuần đối chiếu, lượng khớp {audit['tier_source_agreement']['quantity_exact_agreement']:.2%}. Không suy zero từ việc vắng movement. |
 | Đối soát tiền và giao hàng | `source_audit.operational_audit` | Tổng Quantity×ActualSellingPrice + phí ship so tổng payment trong horizon, timeline shipment/delivery riêng cho home delivery. Trạng thái: {audit['payment_status_counts']}. Xuất queue thiếu tham chiếu, chronology âm, orphan và mismatch. |
 | Timeliness chưa có số | `source_audit.delay_summary` | Đo order→sale movement/payment/shipment/delivery từ timestamp thật. Phân tách số âm, chưa quan sát, median/p90/p95 và các cửa sổ 1/3/7/14 ngày. Đây là operational latency, không gán thành SLA ingest quá khứ. |
 | Kappa chưa có phép đo thực | `source_audit.py`, `auxiliary_classification.py` | Kappa giữa hai kênh nghiệp vụ theo tier Train: {audit['tier_source_agreement']['kappa']:.6f}; kappa dự đoán so nhãn thật của 36 bộ phân loại được đo riêng. Hai loại này không phải đồng thuận của hai người. |
@@ -92,6 +101,15 @@ Run mới đánh giá thêm **36 model fits** (3 lớp × 4 pha × 3 họ) trên
 {table(layer_m1)}
 
 Validation chọn **{layer_selection['selected_input_layer']}** theo M1; Test: Bronze **{layer_m1.loc[layer_m1.layer.eq('BRONZE')&layer_m1.split.eq('test'),'AccTEMPO_M1'].iloc[0]:.4f}**, Silver **{layer_m1.loc[layer_m1.layer.eq('SILVER')&layer_m1.split.eq('test'),'AccTEMPO_M1'].iloc[0]:.4f}**, Gold **{layer_m1.loc[layer_m1.layer.eq('GOLD')&layer_m1.split.eq('test'),'AccTEMPO_M1'].iloc[0]:.4f}**. Gold có known-input fraction {layer_contract['layers']['GOLD']['known_input_fraction']:.2%}, so với Silver {layer_contract['layers']['SILVER']['known_input_fraction']:.2%}. Trong tác vụ phụ này, Gold chưa tăng điểm so Silver dù tăng lượng lịch sử có giá trị; đây là bằng chứng hữu ích để không giả định imputation luôn cải thiện dự đoán. M1 layer results là metric phân loại phụ; metric H=1 forecast và sáu dimensions DQ vẫn báo cáo riêng. Cùng nhãn được giữ cố định để khác biệt không đến từ định nghĩa nhãn giữa các lớp. Xem `auxiliary/layers/layer_contract.json` để biết nguồn và tỷ lệ dữ liệu mỗi lớp; `layered_inputs.parquet` và `class_predictions.parquet` cho phép tái lập phép đo.
+
+### Quyết định mà AccTEMPO đóng góp cho đồ án
+
+| Mục tiêu | Kết quả Validation | Quyết định |
+|---|---|---|
+| Phân loại phụ/đánh giá tác động layer | Silver đứng đầu AccTEMPO M1 ({layer_m1.loc[layer_m1.layer.eq('SILVER')&layer_m1.split.eq('validation'),'AccTEMPO_M1'].iloc[0]:.4f}); Gold {layer_m1.loc[layer_m1.layer.eq('GOLD')&layer_m1.split.eq('validation'),'AccTEMPO_M1'].iloc[0]:.4f}. | Không dùng AccTEMPO làm bằng chứng rằng Gold/imputation luôn tốt hơn. Với classification use case riêng, Silver là lựa chọn theo Validation. |
+| Dự báo lượng bán H=1 | TabM MAE: RAW {decisions.loc[decisions.layer_or_case.eq('RAW'),'value'].iloc[0]:.4f}; ENRICHED {decisions.loc[decisions.layer_or_case.eq('ENRICHED'),'value'].iloc[0]:.4f}; RECOVERED {decisions.loc[decisions.layer_or_case.eq('RESEARCH_RECOVERED'),'value'].iloc[0]:.4f}. | Giữ Gold/RECOVERED trong pipeline hồi quy vì Validation MAE giảm theo các bước giàu dữ liệu; champion TabM được chọn trên Validation. AccTEMPO là phép đo bổ sung, không thay MAE/WAPE. |
+
+Như vậy, AccTEMPO ảnh hưởng cách diễn giải và quyết định: nó phát hiện Gold chưa có lợi cho phân loại phụ, trong khi phép đo hồi quy Validation ủng hộ RECOVERED cho mục tiêu bán hàng. Không gộp hai điểm thành một thước đo chung.
 
 Năm tiêu chí lựa chọn committee phụ (thời gian dưới đây là fit CPU đo thực, không là benchmark giữa các máy):
 
@@ -161,7 +179,7 @@ Khi có lịch sử mới, thay đường dẫn `--history` và tuần chốt. T
     requirements=root/'docs/lecturer_requirements_completion.md';text=requirements.read_text(encoding='utf-8')
     replacements={
         '| 4.1 Sáu chiều |':'| 4.1 Sáu chiều | Quy tắc sáu chiều chính giữ trạng thái/mẫu số; đã bổ sung accuracy đối chiếu InventoryMovements và payment, operational latency thật và chronology queues. Ingest SLA quá khứ cần log đúng loại; collector forward đã chạy và tách backfill. | quality.py; source_audit.py; arrival_log.py |',
-        '| 7.1 Metric và acceptance |':'| 7.1 Metric và acceptance | MAE/RMSE/WAPE/bias/coverage chính; thêm 144 dòng cost scenarios từ giá/cost/receipt lead time Train, calibration Validation, cùng 9.319 SKU–tuần Test. AccTEMPO phụ có 72 dòng evidence đo đủ yếu tố và M1/M2/M3. | sku_costs.py; auxiliary_classification.py; evidence_extension_results.md |',
+        '| 7.1 Metric và acceptance |':'| 7.1 Metric và acceptance | MAE/RMSE/WAPE/bias/coverage chính; thêm cost theo SKU trên cùng cohort. AccTEMPO phân loại phụ có 72 dòng evidence: 36 RAW/MEDIAN/MEAN và 36 so sánh Bronze/Silver/Gold; chọn Silver cho task phụ bằng Validation, giữ RECOVERED cho hồi quy khi Validation MAE tốt hơn. | sku_costs.py; auxiliary_classification.py; layered_acctempo.py; evidence_extension_results.md |',
         '| 7.2 Kịch bản và môi trường |':'| 7.2 Kịch bản và môi trường | Split/config/seed/lock/hash, masking/ablation/zero sensitivity và backtest; bổ sung 36 bộ phân loại phụ có mask/xác suất/checkpoint/curves, notebook 08 tính lại, Delta và SQLite. | limitation_completion.py; notebooks/04–08; requirements-workflow.lock.txt |'}
     lines=[next((replacement for prefix,replacement in replacements.items() if line.startswith(prefix)),line) for line in text.splitlines()]
     text='\n'.join(lines)+'\n'
