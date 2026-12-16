@@ -50,7 +50,7 @@ def verify(output: Path):
     if set(common.model) != expected or common.n.nunique() != 1 or common.n.iloc[0] == 0:
         raise AssertionError("Models were not evaluated on a nonempty common cohort")
     if "TabM" in families:
-        from .contracts import check_input_contract
+        from src.workflow.contracts import check_input_contract
         check_input_contract(json.loads((output / "models/shared_input_contract.json").read_text(encoding="utf-8")))
     with sqlite3.connect(output / "serve/warehouse.sqlite") as connection:
         units = connection.execute("SELECT SUM(gross_units) FROM fact_weekly_sales").fetchone()[0]

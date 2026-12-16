@@ -238,7 +238,7 @@ def _run(config, output_base, raw_dir, quick, run_id, log_path):
             sku_weeks=("SKU_ID", "size"), labeled=(TARGET, "count"), weeks=("WeekStart", "nunique"))
         csv_write(summary, output / "reports/split_summary.csv")
         rules += panel_quality(panel, panel, "silver")
-        print("[5] Train-only enrichment and model selection", flush=True)
+        print("[5] Train-only enrichment, SKU-scale augmentation and model selection", flush=True)
         fit = features.split.eq("train") & features.eligible & features[TARGET].notna()
         enricher = Enricher(config["seed"], config["cluster_candidates"], config["outlier_contamination"]).fit(features.loc[fit])
         features = enricher.transform(features)

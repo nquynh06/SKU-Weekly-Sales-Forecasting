@@ -23,6 +23,7 @@ from src.workflow.features import HISTORY, KEYS, RAW, TARGET
 from src.workflow.intermittent import OccurrenceSize, intermittent_forecast
 from src.workflow.io import csv_write, json_write, sha256
 from src.workflow.modeling import estimator, metrics
+from src.enrich.augmentation import augment_sales_training, SALES_SCALE_POLICY
 from src.workflow.pipeline import Tee
 from src.workflow.recovery import REPAIRED, recovery_benchmark, repair_history
 from src.workflow.research_features import CATEGORIES, GAP, INVENTORY, PEER, CatalogEncoder, build_context, catalog, inventory_ledger
@@ -137,10 +138,13 @@ def train_main(frame, baseline, columns, config, output, transforms):
             for i, params in enumerate(candidates):
                 start = time.perf_counter()
                 model = estimator(family, params, config)
-                model.fit(frame.loc[fitting, features], frame.loc[fitting, TARGET])
+                fit_x, fit_y = augment_sales_training(frame.loc[fitting], features, target=TARGET,
+                    seed=config["seed"])
+                model.fit(fit_x, fit_y)
                 pred = np.maximum(0, model.predict(frame.loc[validation, features]))
                 score = metrics(frame.loc[validation, TARGET], pred)
                 row = {"model": name, "candidate": i, "params": params, "features": len(features),
+                       "augmentation": SALES_SCALE_POLICY["name"],
                        "seconds": time.perf_counter() - start, **score}
                 search.append(row)
                 choices.append((row["mae"], i, pred))
@@ -159,17 +163,21 @@ def train_main(frame, baseline, columns, config, output, transforms):
         "validation_mae": validation_scores, "selection": "validation MAE; original eligible known-label cohort",
         "baseline_validation_mae": baseline_validation,
         "preferred_on_validation": min(all_scores, key=lambda name: (all_scores[name], name)),
+        "training_augmentation": SALES_SCALE_POLICY,
         "test_used_for_selection": False, "history_estimates_used_as_labels": False})
     refit = frame.split.isin(["train", "validation"]) & frame.eligible & frame[TARGET].notna()
     inference = frame.split.isin(["test", "future"]) & frame.eligible
     for name, spec in locked.items():
         model = estimator(name.split("_")[0], spec["params"], config)
-        model.fit(frame.loc[refit, spec["features"]], frame.loc[refit, TARGET])
+        fit_x, fit_y = augment_sales_training(frame.loc[refit], spec["features"], target=TARGET,
+            seed=config["seed"])
+        model.fit(fit_x, fit_y)
         predictions.loc[inference, name] = np.maximum(0, model.predict(frame.loc[inference, spec["features"]]))
         bundle = {"model": model, "name": name, "features": spec["features"], "config": config,
                   "transforms": transforms, "fit_through": str(frame.loc[refit, "WeekStart"].max().date()),
                   "input_contract": "prepared research feature frame; requires metadata and dated inventory",
-                  "target": "gross_completed_sales_quantity; observed labels only"}
+                  "target": "gross_completed_sales_quantity; observed labels only",
+                  "training_augmentation": SALES_SCALE_POLICY}
         joblib.dump(bundle, output / f"{name}.joblib")
         loaded = joblib.load(output / f"{name}.joblib")
         np.testing.assert_allclose(predictions.loc[inference, name],
@@ -195,7 +203,8 @@ def train_main(frame, baseline, columns, config, output, transforms):
                 model.steps[-1][1].set_params(random_state=seed)
             else:
                 model = estimator(family, params, {**config, "seed": seed})
-            model.fit(frame.loc[refit, features], frame.loc[refit, TARGET])
+            fit_x, fit_y = augment_sales_training(frame.loc[refit], features, target=TARGET, seed=seed)
+            model.fit(fit_x, fit_y)
             pred = np.maximum(0, model.predict(frame.loc[test, features]))
             stability.append({"model": name, "seed": seed, "transform_seed": config["seed"],
                               "scope": "supervised estimator seed; transforms frozen", **metrics(frame.loc[test, TARGET], pred)})

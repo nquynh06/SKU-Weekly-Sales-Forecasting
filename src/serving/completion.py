@@ -58,8 +58,8 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
     if fm['mode']!='full' or 'RESEARCH_RECOVERED' not in fm['cases']:
         raise ValueError('Completion requires full baseline and RECOVERED models')
     baseline,research=Path(fm['baseline_run']),Path(fm['research_run'])
-    from .verify import verify
-    from .experiments import verify_experiments
+    from src.workflow.verify import verify
+    from src.workflow.experiments import verify_experiments
     verify(baseline);verify_experiments(research)
     policy_bytes=Path(policy_path).read_bytes()
     policy=json.loads(policy_bytes.decode('utf-8'))
@@ -239,7 +239,7 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
             'reason':'No replacement of required multiclass performance or six sanity factors by regression metrics or fabricated annotations'})
         if backtest:
             print('[5/7] Two-origin H=1 sensitivity with fixed candidate budgets',flush=True)
-            from .backtest import rolling_origin_check
+            from src.workflow.backtest import rolling_origin_check
             csv_write(rolling_origin_check(frame,bundle['features'],config),output/'reports/rolling_origin_check.csv')
         else:
             json_write(output/'reports/backtest_status.json',{'status':'EXPLICITLY_SKIPPED'})

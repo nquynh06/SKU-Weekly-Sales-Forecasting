@@ -17,6 +17,7 @@ from src.workflow.io import csv_write, json_write, sha256
 from src.workflow.modeling import estimator, metrics
 from src.workflow.pipeline import Tee
 from src.workflow.tabm_adapter import tabm_settings
+from src.enrich.augmentation import augment_sales_training, SALES_SCALE_POLICY
 
 
 def case_comparison(frame, prediction):
@@ -42,10 +43,12 @@ def add_tabm(frame, columns, config, output):
     validation = frame.split.eq("validation") & frame.eligible & frame[TARGET].notna()
     settings = tabm_settings(config)
     trials, candidates = [], []
+    fit_x, fit_y = augment_sales_training(frame.loc[fit], columns, target=TARGET,
+        seed=config["seed"])
     for i, params in enumerate(settings["candidates"]):
         print(f"  TabM candidate {i}: k={params['k']}, width={params['width']}, target={params['target']}", flush=True)
         model = estimator("TabM", params, config)
-        model.fit(frame.loc[fit, columns], frame.loc[fit, TARGET],
+        model.fit(fit_x, fit_y,
                   validation_frame=frame.loc[validation, columns], validation_y=frame.loc[validation, TARGET])
         pred = model.predict(frame.loc[validation, columns])
         score = metrics(frame.loc[validation, TARGET], pred)
@@ -58,14 +61,16 @@ def add_tabm(frame, columns, config, output):
     json_write(output / "locked_tabm.json", {"selected": chosen, "features": columns,
         "test_used_for_selection": False, "refit": "Train+Validation, fixed best epoch selected on Validation",
         "target_imputed": False, "resplit": False, "independent_warmup": False,
-        "implementation": "official tabm 0.0.3"})
+        "implementation": "official tabm 0.0.3", "training_augmentation": SALES_SCALE_POLICY})
     prediction = pd.Series(np.nan, index=frame.index)
     prediction.loc[validation] = candidates[chosen["candidate"]]
     refit = frame.split.isin(["train", "validation"]) & frame.eligible & frame[TARGET].notna()
     inference = frame.split.isin(["test", "future"]) & frame.eligible
     print(f"  Refit TabM for {chosen['best_epoch']} locked epochs", flush=True)
     model = estimator("TabM", chosen["params"], config)
-    model.fit(frame.loc[refit, columns], frame.loc[refit, TARGET], epochs=chosen["best_epoch"])
+    refit_x, refit_y = augment_sales_training(frame.loc[refit], columns, target=TARGET,
+        seed=config["seed"])
+    model.fit(refit_x, refit_y, epochs=chosen["best_epoch"])
     predicted, spread = model.predict_with_std(frame.loc[inference, columns])
     prediction.loc[inference] = predicted
     csv_write(pd.DataFrame({**{key: frame.loc[inference, key] for key in KEYS},
@@ -214,7 +219,8 @@ def complete_tabm(baseline, research, output_base, settings, quick=False):
                         p["TabM"], model, chosen = add_tabm(frame, columns, config, folder)
                     tabm_bundle = {"model": model, "features": columns, "config": config, "name": f"TabM_{case}",
                                    "fit_through": config["validation_end"], "target": "gross_completed_sales_quantity", "horizon": 1,
-                                   "sku_universe": sorted(frame.SKU_ID.unique().tolist()), "case": case, **transforms}
+                                   "sku_universe": sorted(frame.SKU_ID.unique().tolist()), "case": case,
+                                   "training_augmentation": SALES_SCALE_POLICY, **transforms}
                     joblib.dump(tabm_bundle, folder / "TabM.joblib")
                     loaded = joblib.load(folder / "TabM.joblib")
                     inference = frame.split.isin(["test", "future"]) & frame.eligible

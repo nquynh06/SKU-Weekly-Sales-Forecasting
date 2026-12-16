@@ -1,8 +1,8 @@
-> Cập nhật bổ sung 15/12/2026: [đối soát nguồn, cost SKU, AccTEMPO phụ và arrival collector](evidence_extension_results.md) đã được triển khai và thực nghiệm; xem bảng kết quả mới tại đây.
+> Cập nhật 16/12/2026: full pipeline mặc định chạy stability selection có augmentation train-only và refit champion. Lệnh `complete-project` không đối số cũng dùng các latest stability/champion artifacts.
 
 # Chạy đồ án đã hoàn thiện
 
-Champion hiện đang phục vụ là **HGB**, release `20261215T171455969382Z`. Release TabM trước đó được bảo toàn để so sánh. Quyết định HGB dựa trên sáu cửa sổ thời gian pre-Test: MAE trung bình 2,5122, độ lệch chuẩn 0,0624, thắng 5/6 cửa sổ. Xem [báo cáo stability](../artifacts/model_stability_selection/20261215T154704937381Z/REPORT.md), [model selection provenance](../artifacts/completed_project/20261215T171455969382Z/reports/model_selection.json), và [verification](../artifacts/completed_project/20261215T171455969382Z/verification.json). Test MAE 2,4929 là hồi cứu; giai đoạn này đã được xem ở phân tích trước.
+Champion hiện đang phục vụ là **HGB stability sau augmentation**, release `20261216T070814719691Z`. Sáu rolling origin cho HGB mean MAE 2,5048 (SD 0,0562), thắng 5/6; Validation một kỳ chọn TabM nhưng không quyết định champion. Xem [báo cáo stability](../artifacts/model_stability_selection/20261216T060441407830Z/REPORT.md), [model selection provenance](../artifacts/completed_project/20261216T070814719691Z/reports/model_selection.json), và [verification](../artifacts/completed_project/20261216T070814719691Z/verification.json). Test MAE 2,4893 là hồi cứu; giai đoạn này đã được xem ở phân tích trước.
 
 Nguồn và giả định nghiệp vụ: [business_standards_sources.md](business_standards_sources.md).
 Hợp đồng nguồn/evidence: [business_data_contract.md](business_data_contract.md).
@@ -27,13 +27,13 @@ Từ đầu với 27 CSV của một snapshot trong `data/raw/`:
 .\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-experiments
 ```
 
-Đường trên giữ cách chọn champion theo Validation như pipeline cũ. Để dùng chọn mô hình theo sáu rolling-origin làm tiêu chí chính và phát hành HGB (hoặc họ được chọn từ các origin), chạy:
+Full pipeline luôn dùng stability selection sau augmentation để chọn family/config theo sáu rolling origin, sau đó refit artifact serving theo shared RECOVERED contract. Lệnh sau có thể dùng cho rõ ý:
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-stability-selection
 ```
 
-Đường này chạy baseline → nghiên cứu tuần thiếu → so sánh bốn mô hình → chọn họ có mean MAE thấp nhất trên sáu origin pre-Test → completion. Run hiện tại chọn HGB (5/6 origin wins). Stability evidence được kiểm tra dự đoán theo từng SKU-tuần, bootstrap theo tuần, cấu hình và feature contract trước khi nối vào completion. Completion xác nhận online/offline replay với HGB canonical trong shared 190-feature RECOVERED contract. Mỗi lần chạy tạo thư mục timestamp mới và cập nhật `latest.json`; các run và release cũ vẫn được giữ nguyên.
+Lệnh này chạy baseline → nghiên cứu tuần thiếu → so sánh bốn mô hình → stability selection trên sáu origin pre-Test với augmentation chỉ ở Train → refit champion → completion. Run hiện tại chọn HGB (5/6 origin wins). Stability evidence được kiểm tra dự đoán theo từng SKU-tuần, bootstrap theo tuần, cấu hình và feature contract trước khi nối vào completion. Completion xác nhận online/offline replay với champion refit theo shared 190-feature RECOVERED contract. Mỗi lần chạy tạo thư mục timestamp mới và cập nhật `latest.json`; các run và release cũ vẫn được giữ nguyên. `--quick` chỉ là smoke test, không phát hành champion.
 
 Với baseline, missing-week và bốn mô hình đã có sẵn, chỉ cần chạy selector rồi tạo release mới như sau:
 

@@ -51,13 +51,22 @@ Nhật ký terminal của mỗi run được lưu ở `artifacts/end_to_end/logs
 
 | Thành phần | Định nghĩa |
 |---|---|
-| Cho trước | Snapshot giao dịch bán hàng và danh mục điện tử B-Tech, các tuần đã đóng |
-| Cần tìm | Số sản phẩm bán qua đơn hoàn tất cho từng SKU trong tuần kế tiếp |
-| Đầu vào | Lịch SKU–tuần; lượng bán lịch sử; lịch tuần; đặc trưng quá khứ và kết quả phân cụm/ngoại lai |
-| Đầu ra | Dự báo H=1, so sánh mô hình/đặc trưng, chất lượng đầu vào, KPI và cảnh báo |
-| Ràng buộc | Khóa SKU–tuần; chia theo thời gian; biến đổi học trên Train; không dùng giá/khuyến mãi/nhãn của tuần cần dự báo; giữ nhãn thiếu chưa xác minh |
+| **Cho trước** | Bộ **27 file CSV nguồn** về giao dịch bán hàng, danh mục SKU và dữ liệu liên quan, được dùng làm đầu vào cho một lần chạy; chỉ dùng dữ liệu đến tuần cuối đã đóng tại thời điểm lập dự báo. Mục tiêu là dự báo theo từng cặp SKU–tuần, không phải dự báo tổng doanh thu. |
+| **Cần tìm** | Với mỗi SKU đủ điều kiện dự báo, ước lượng tổng số đơn vị bán qua đơn hoàn tất trong tuần kế tiếp (horizon H=1). |
+| **Đầu vào** | Lịch tuần của từng SKU; lượng bán đã biết trong các tuần trước; đặc trưng trễ/tổng hợp quá khứ, lịch tuần và metadata SKU. Các đặc trưng phân cụm, ngoại lệ, peer và tồn kho chỉ được dùng nếu được tạo từ thông tin có sẵn trước tuần mục tiêu. |
+| **Đầu ra** | Một dự báo không âm `ŷ(SKU_ID, WeekStart)` cho từng SKU–tuần đủ điều kiện; kèm đánh giá MAE/RMSE/WAPE, độ phủ, so sánh mô hình và các KPI/chất lượng dữ liệu phục vụ người dùng bán hàng, kho và quản lý chất lượng. |
+| **Ràng buộc** | Khóa duy nhất `(SKU_ID, WeekStart)` và tuần bắt đầu thứ Hai; chia Train/Validation/Test theo thời gian; fit phép biến đổi trên Train và chọn cấu hình bằng Validation; không dùng dữ liệu hoặc nhãn của tuần mục tiêu hay dữ liệu tương lai. Chỉ nhãn đã biết mới được dùng để fit/chấm: tuần không có giao dịch chỉ là `0` khi có bằng chứng SKU hoạt động, log tuần đầy đủ và được duyệt; nếu chưa xác minh thì giữ `NULL`, không coi là zero. Ước lượng lịch sử chỉ được dùng làm feature, không thay ground truth. Mọi phép tăng cường bằng cách scale lượng bán là dữ liệu tổng hợp, chỉ được thêm vào Train và phải báo cáo tách biệt; không được trình bày như quan sát mới từ nguồn. |
 
-Loại bài toán: hồi quy chuỗi thời gian có giám sát, một mô hình toàn cục cho nhiều SKU. Người dùng: người phụ trách bán hàng, kho và chất lượng dữ liệu. Quyết định được hỗ trợ: ưu tiên bổ sung hàng và điều tra sai lệch dữ liệu. Lượng bán gross không trừ trả hàng, không phải doanh thu và chưa phải nhu cầu không bị giới hạn bởi tồn kho. Đây là snapshot CSV có cấu trúc; không khẳng định có dữ liệu phi cấu trúc khi nguồn không có.
+Loại bài toán: hồi quy chuỗi thời gian có giám sát, một mô hình toàn cục cho nhiều SKU. Người dùng: người phụ trách bán hàng, kho và chất lượng dữ liệu. Quyết định được hỗ trợ: ưu tiên bổ sung hàng và điều tra sai lệch dữ liệu. Lượng bán gross không trừ trả hàng, không phải doanh thu và chưa phải nhu cầu không bị giới hạn bởi tồn kho. Nguồn là 27 file CSV có cấu trúc; không khẳng định có dữ liệu phi cấu trúc khi nguồn không có.
+
+Với dữ liệu giao dịch sạch `Q`, nhãn quan sát cho SKU `s` và tuần `t` là
+`y(s,t) = Σ Quantity` trên các dòng bán hợp lệ thuộc đơn hoàn tất trong tuần đó.
+Định nghĩa này đo **lượng bán ghi nhận**, không suy ra nhu cầu tiềm ẩn khi hết hàng.
+Script `scripts/run_sales_scale_augmentation.py` là thí nghiệm tăng cường có kiểm
+soát cho HGB: tạo một bản sao tổng hợp của từng dòng Train với hệ số nhân nhất
+quán theo SKU, rồi so sánh với baseline qua nhiều seed. Nó không thay đổi ground
+truth gốc và không đưa dòng Validation/Test vào fit; kết quả của thí nghiệm không
+được xem là dữ liệu bán hàng mới hoặc bằng chứng xác minh các nhãn `NULL`/zero.
 
 ## Bảy thành phần và lựa chọn Delta
 
@@ -135,7 +144,7 @@ Completeness = ô bắt buộc có giá trị / tổng ô bắt buộc. Uniquene
 
 Mặc định trong `configs/end_to_end.json`: 130 tuần 03/07/2023–22/12/2025; Train đến 24/03/2025; Validation 31/03–04/08/2025; Test 11/08–22/12/2025. Các mốc là tuần mục tiêu. Lưu bản chia riêng trong `splits/`. Ground truth được dựng lại từ nguồn, không lấy nhãn từ dự báo của mô hình.
 
-MiniBatchKMeans, scaler, median cho enrichment và IsolationForest chỉ fit Train rồi đóng băng. Các imputer trong RF/HGB/TabM fit Train ở bước tuning. RF/HGB/TabM dùng Validation MAE để chọn siêu tham số; champion được chọn trong sáu cấu hình học (ba họ × RAW/ENRICHED) trên cùng cohort Validation đủ lịch sử. MA4 là đối chứng cố định; không được chọn làm artifact champion vì demo dùng predictor có fit. Sau khi khóa cấu hình, mô hình refit Train+Validation; TabM refit số epoch cố định đã chọn trên Validation. HGB tắt random early-stopping. Test không tham gia chọn K, candidate, epoch hoặc champion.
+MiniBatchKMeans, scaler, median cho enrichment và IsolationForest chỉ fit Train rồi đóng băng. Các imputer trong RF/HGB/TabM fit Train ở bước tuning. Bốn mô hình MA4/RF/HGB/TabM dùng cùng temporal splits, feature contract và cohort so sánh trong bước benchmark; Validation MAE dùng để chọn siêu tham số bên trong từng phương pháp. MA4 là baseline cố định. Bảng benchmark RAW/ENRICHED mô tả hiệu quả từng phương pháp và không tự quyết định champion triển khai. Champion của full pipeline được chọn riêng bằng stability selection: sáu rolling origins trước Test, tối thiểu mean MAE và tie-break theo SD. Sau khi khóa family/config, HGB được refit trên Train+Validation của shared 190-feature RECOVERED contract. SKU-scale augmentation chỉ được áp dụng cho bản sao các dòng Train đã biết nhãn, không đổi Validation/Test hoặc nhãn NULL. HGB tắt random early-stopping. Test không tham gia chọn K, candidate, family hoặc champion; historical Test đã được xem trong phân tích trước nên chỉ là bằng chứng hồi cứu.
 
 MA4 cần cả bốn tuần trước đã biết; RF/HGB/TabM cần ít nhất một nhãn đã biết trong 13 tuần trước. Do đó báo cả own coverage và common intersection của **cả bảy cột dự báo** ở run mới (run lịch sử trước tích hợp TabM có năm cột). Bảng common là so sánh chính. Nhãn test đã từng được khảo sát trong repo nên không gọi đây là blind holdout.
 
