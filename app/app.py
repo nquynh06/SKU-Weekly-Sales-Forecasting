@@ -78,12 +78,12 @@ def get_production_model(override_filename: Optional[str] = None) -> LoadedProdu
 
 @st.cache_data(ttl=300)
 def load_dw_forecast_inputs(
-    server: str, database: str, sales_rows_key: int
+    server: str, database: str, sales_rows_key: int, max_date_str: Optional[str] = None
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Read persistent weekly sales, SKU master, and inventory directly from SQL Server."""
     cfg = SQLServerConfig(server=server, database=database)
     weekly_df = get_weekly_sales_from_dw(cfg)
-    panel_df = build_feature_panel_from_weekly(weekly_df)
+    panel_df = build_feature_panel_from_weekly(weekly_df, max_date_str=max_date_str)
     sku_master = get_sku_master(cfg)
     inv_sku = get_inventory_by_sku(cfg)
     return panel_df, sku_master, inv_sku
@@ -209,7 +209,10 @@ def main() -> None:
                 with st.spinner("Đang kiểm tra, làm sạch và lưu dữ liệu vào hệ thống..."):
                     full_bundle = parse_uploaded_items(uploaded_items)
                     if not full_bundle.has_required_sales:
-                        st.error("Thiếu tệp bán hàng bắt buộc: " + ", ".join(full_bundle.missing_required_labels()))
+                        if full_bundle.warnings:
+                            st.error(" · ".join(full_bundle.warnings[:3]))
+                        else:
+                            st.error("Thiếu tệp bán hàng bắt buộc: " + ", ".join(full_bundle.missing_required_labels()))
                     else:
                         dq_counts = load_bronze_bundle_into_warehouse(full_bundle, sql_cfg)
                         st.session_state["last_dq_summary"] = dq_counts
@@ -232,6 +235,7 @@ def main() -> None:
         server=sql_cfg.server,
         database=sql_cfg.database,
         sales_rows_key=dw_status.sales_rows,
+        max_date_str=dw_status.date_max or None,
     )
     if panel_df.empty:
         render_empty_warehouse_state(prod_model.display_name, dw_status.database)

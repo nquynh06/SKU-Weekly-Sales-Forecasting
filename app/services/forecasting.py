@@ -325,16 +325,28 @@ def _run_recovered_hgb_parity(
     return out, parity_mode, err_note
 
 
-def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame) -> pd.DataFrame:
+def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame, max_date_str: Optional[str] = None) -> pd.DataFrame:
     """
     Build strictly causal (no time leakage) SKU-Week historical panel + next-week target rows
-    directly from SQL Server `fact_sales` joined with `dim_date`.
+    aligned with `src/serving/serving.py`:
+      - Truncates any incomplete trailing week (only uses full Mon-Sun closed weeks).
+      - Leaves missing weeks without transactions as NaN (`unverified_no_sale`) — NEVER fabricates zero labels.
     """
     if weekly_sales.empty:
         return pd.DataFrame()
 
     df = weekly_sales.copy()
     df["WeekStart"] = pd.to_datetime(df["WeekStart"])
+
+    # Drop partial trailing week (e.g. Dec 29-31 when data ends Wednesday 2025-12-31)
+    if max_date_str:
+        max_dt = pd.Timestamp(max_date_str)
+        last_mon = max_dt - pd.Timedelta(days=max_dt.dayofweek)
+        if max_dt.dayofweek < 6:
+            closed_mon = last_mon - pd.Timedelta(days=7)
+            if (df["WeekStart"] <= closed_mon).any():
+                df = df[df["WeekStart"] <= closed_mon].copy()
+
     global_max_week = df["WeekStart"].max()
 
     panels: List[pd.DataFrame] = []
@@ -346,8 +358,7 @@ def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame) -> pd.DataFrame:
             on=["SKU_ID", "WeekStart"],
             how="left",
         )
-        merged["Actual_Quantity"] = merged["Actual_Quantity"].fillna(0.0)
-        merged["Actual_Revenue"] = merged["Actual_Revenue"].fillna(0.0)
+        # Preserve NaN for unverified no-sale weeks (matches business_data_contract.md)
         merged["Row_Type"] = "HISTORICAL"
         merged["active_age"] = np.arange(len(merged), dtype=float)
         panels.append(merged)
@@ -414,7 +425,7 @@ def _forecast_recursive_horizon(
     sku_histories: Dict[str, List[float]] = {}
     sku_base_age: Dict[str, float] = {}
     for sku, grp in hist_df.groupby("SKU_ID", sort=False):
-        vals = grp["Actual_Quantity"].fillna(0.0).to_numpy(dtype=float)
+        vals = grp["Actual_Quantity"].to_numpy(dtype=float)
         sku_histories[str(sku)] = list(vals[-8:])
         sku_base_age[str(sku)] = float(grp["active_age"].iloc[-1])
 
@@ -442,14 +453,18 @@ def _forecast_recursive_horizon(
         for sku in skus:
             h = sku_histories[sku]
             n = len(h)
-            w4 = h[-4:] if n > 0 else [0.0]
-            w8 = h[-8:] if n > 0 else [0.0]
+            w4 = [v for v in h[-4:] if np.isfinite(v)]
+            w8 = [v for v in h[-8:] if np.isfinite(v)]
             l1 = h[-1] if n >= 1 else np.nan
             l2 = h[-2] if n >= 2 else np.nan
             l3 = h[-3] if n >= 3 else np.nan
             l4 = h[-4] if n >= 4 else np.nan
             l8 = h[-8] if n >= 8 else np.nan
-            slope4 = ((-1.5 * l4 - 0.5 * l3 + 0.5 * l2 + 1.5 * l1) / 5.0) if n >= 4 else 0.0
+            slope4 = (
+                ((-1.5 * l4 - 0.5 * l3 + 0.5 * l2 + 1.5 * l1) / 5.0)
+                if (n >= 4 and all(np.isfinite(v) for v in (l1, l2, l3, l4)))
+                else np.nan
+            )
             feat_rows.append(
                 {
                     "lag_1": l1,
@@ -457,8 +472,8 @@ def _forecast_recursive_horizon(
                     "lag_3": l3,
                     "lag_4": l4,
                     "lag_8": l8,
-                    "rolling_mean_4": float(np.mean(w4)),
-                    "rolling_mean_8": float(np.mean(w8)),
+                    "rolling_mean_4": float(np.mean(w4)) if w4 else np.nan,
+                    "rolling_mean_8": float(np.mean(w8)) if w8 else np.nan,
                     "rolling_std_4": float(np.std(w4, ddof=1)) if len(w4) >= 2 else 0.0,
                     "trend_slope_4": slope4,
                     "month": month_v,
@@ -786,7 +801,9 @@ def compute_model_performance(
                 eval_df = None
 
     if eval_df is None:
-        hist = panel[(panel["Row_Type"] == "HISTORICAL") & panel["lag_1"].notna()].copy()
+        hist = panel[
+            (panel["Row_Type"] == "HISTORICAL") & panel["Actual_Quantity"].notna() & panel["lag_1"].notna()
+        ].copy()
         if hist.empty or prod_model.artifact is None:
             empty_m = _calc_metrics(np.array([]), np.array([]))
             return {

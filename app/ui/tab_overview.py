@@ -138,7 +138,9 @@ def render_overview_tab(
                 rop_line_val = None
             else:
                 series_df = (
-                    hist_panel[hist_panel["SKU_ID"].astype(str) == selected_scope][["WeekStart", "Actual_Quantity"]]
+                    hist_panel[
+                        (hist_panel["SKU_ID"].astype(str) == selected_scope) & hist_panel["Actual_Quantity"].notna()
+                    ][["WeekStart", "Actual_Quantity"]]
                     .rename(columns={"Actual_Quantity": "Quantity"})
                     .sort_values("WeekStart")
                     .tail(20)
