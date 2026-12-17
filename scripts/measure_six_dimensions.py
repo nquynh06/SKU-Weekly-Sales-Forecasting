@@ -255,6 +255,7 @@ def main():
     ap.add_argument("--movement-audit",type=Path)
     ap.add_argument("--output-dir",type=Path,default=Path("artifacts/quality_assessment"))
     ap.add_argument("--snapshot-layers",action="store_true",help="Save immutable per-run copies under data/<layer>/versions and initialize current if absent")
+    ap.add_argument("--promote-current",action="store_true",help="After a successful full pipeline run, replace data/<layer>/current with this verified layer version")
     args=ap.parse_args()
     def latest_run(path):
         pointer=json.loads(path.read_text(encoding="utf-8"))
@@ -315,6 +316,8 @@ def main():
         "same_metric_comparison":"For SKU-week data, the same fields, denominators, validity rule, Silver comparison reference, InventoryMovements accuracy reference, and event-time cutoff are used in Bronze/Silver/Gold."}
     (output/"reports/interpretation.json").write_text(json.dumps(interpretation,indent=2),encoding="utf-8")
 
+    if args.promote_current and not args.snapshot_layers:
+        ap.error("--promote-current requires --snapshot-layers")
     if args.snapshot_layers:
         version=run_id
         layer_files={
@@ -333,7 +336,22 @@ def main():
                   "content_hashes":{str(p.relative_to(version_dir)):digest(p) for p in version_dir.rglob("*") if p.is_file()}}
             (version_dir/"layer_manifest.json").write_text(json.dumps(info,indent=2),encoding="utf-8")
             current=ROOT/"data"/layer/"current"
-            if not current.exists():
+            if args.promote_current:
+                staged=current.with_name(f".{current.name}.{version}.staged")
+                backup=current.with_name(f".{current.name}.{version}.previous")
+                if staged.exists(): shutil.rmtree(staged)
+                if backup.exists(): shutil.rmtree(backup)
+                shutil.copytree(version_dir,staged)
+                try:
+                    if current.exists(): current.rename(backup)
+                    staged.rename(current)
+                except Exception:
+                    if backup.exists() and not current.exists(): backup.rename(current)
+                    raise
+                finally:
+                    if staged.exists(): shutil.rmtree(staged)
+                if backup.exists(): shutil.rmtree(backup)
+            elif not current.exists():
                 shutil.copytree(version_dir,current)
             elif not (current/"layer_manifest.json").exists():
                 current_hashes={str(p.relative_to(current)):digest(p) for p in current.rglob("*") if p.is_file()}

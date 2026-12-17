@@ -1,7 +1,7 @@
 # Silver layer
 
-- `current/`: selected canonical cleaned transactions, SKU-week labels, and train/validation/test label splits.
-- `versions/<assessment_id>/`: immutable copies tied to six-dimension quality assessments.
+- `current/`: the latest successfully completed pipeline's cleaned transactions, SKU-week labels, splits, and layer manifest.
+- `versions/<run_id>/`: immutable Silver snapshots produced by each full pipeline run.
 - `legacy_lab/`: earlier static preprocessing outputs only; not input to the current HGB champion.
 
-Per-run Delta outputs remain under `artifacts/end_to_end/<run_id>/lakehouse/silver/`.
+The main run also keeps its full provenance and per-run Delta outputs under `artifacts/end_to_end/<run_id>/lakehouse/silver/`. Use `current/` for convenient latest Silver data and the matching `versions/<run_id>/` for reproducibility.

@@ -43,6 +43,7 @@ reports/random_forest/
 /data/silver/versions/
 /data/enrich/current/
 /data/enrich/versions/
+/data/serve/current/
 /data/silver/legacy_lab/InventoryMovements_cleaned.csv
 /data/silver/legacy_lab/clean_sales_transactions.csv
 /data/silver/legacy_lab/joined_sales_data.csv

@@ -133,7 +133,9 @@ def main():
                         stability_run=stability_run,champion_model=champion_model)
                     from src.serving.limitation_completion import finish_limitations
                     finish_limitations(release,Path('artifacts/limitations_completed'),Path('configs/evidence_extension.json'))
-                    subprocess.run([sys.executable,"-X","utf8","scripts/measure_six_dimensions.py","--snapshot-layers"],check=True)
+                    subprocess.run([sys.executable,"-X","utf8","scripts/measure_six_dimensions.py","--snapshot-layers","--promote-current"],check=True)
+                    from src.serving.completion import publish_demo_package
+                    publish_demo_package(release,Path('data/serve/current'))
     elif args.command=='finish-limitations':
         from src.serving.limitation_completion import finish_limitations
         release=args.completed_run or Path(json.loads(Path('artifacts/completed_project/latest.json').read_text())['run_dir'])
