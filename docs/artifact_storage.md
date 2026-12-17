@@ -1,0 +1,42 @@
+# Shared artifacts and run history
+
+## What is shared
+
+- Only static report files under `artifacts/**/reports/` are shared in Git. Large report files use Git LFS.
+- Run data, models, `latest.json` pointers, Delta stores, figures, and all `data/{bronze,silver,enrich}/current/` and `versions/` snapshots remain outside Git. They are generated locally by a run and are not pipeline inputs merely because reports are committed.
+- `data/raw/` is also outside Git. Restore the source tables separately when executing a new end-to-end run.
+
+The current report folders contain 255 files and occupy about 189 MiB before LFS deduplication. The excluded artifact and data folders are not uploaded.
+
+## Clone and verify
+
+Install Git LFS before cloning so large reports are downloaded with the checkout:
+
+```powershell
+git lfs install
+git clone https://github.com/nquynh06/SKU-Weekly-Sales-Forecasting.git
+cd SKU-Weekly-Sales-Forecasting
+git lfs ls-files
+git lfs fsck
+```
+
+For an existing checkout, use `git pull` followed by `git lfs pull`. The dashboard and inference require a complete local run directory (including its manifest and model); report-only checkout does not provide those runtime artifacts. Run the pipeline from restored raw inputs to create them.
+
+## Publish a new run
+
+The pipeline writes locally first, because a run should not depend on GitHub credentials or network availability. After a run completes, publish only the static reports:
+
+```powershell
+git add -A -- artifacts
+git lfs status
+git commit -m "Record pipeline run artifacts"
+git push
+```
+
+The `.gitignore` allowlist under `artifacts/**/reports/` prevents snapshots, models, pointers, and processed data from being staged by that command. Do not force-add `data/raw/` or data-layer directories.
+
+## Storage and bandwidth
+
+Git LFS usage is charged to the repository owner's GitHub account. GitHub Free currently includes 10 GiB of LFS storage and 10 GiB of monthly download bandwidth; each collaborator's clone consumes bandwidth for objects fetched. Check the owner's current usage before adding substantially more report data or making frequent large downloads. See [GitHub's Git LFS billing documentation](https://docs.github.com/en/billing/concepts/product-billing/git-lfs).
+
+The repository is public. Any file committed here, including run snapshots and model outputs, is publicly downloadable. Keep credentials and unrelated private data out of run folders.
