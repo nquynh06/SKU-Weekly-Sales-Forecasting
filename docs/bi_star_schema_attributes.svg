@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1660" viewBox="0 0 2200 1660" role="img" aria-labelledby="title description">
+  <title id="title">Star schema và fact constellation cho BI SKU–tuần</title>
+  <desc id="description">Sơ đồ thuộc tính và quan hệ logic theo các bảng được pipeline xuất: fact sales, forecast, labels; dimensions SKU, week, channel, location, model và business segment.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fbff"/><stop offset="1" stop-color="#edf3fb"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#17324d" flood-opacity=".12"/></filter>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #18324b; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #52677d; }
+      .section { font-size: 20px; font-weight: 700; }
+      .table-title { font-size: 17px; font-weight: 700; text-anchor: middle; fill: #fff; }
+      .column { font-size: 13px; }
+      .small { font-size: 12px; fill: #52677d; }
+      .badge { font-size: 10px; font-weight: 700; text-anchor: middle; fill: #fff; }
+      .relation { stroke: #df762e; stroke-width: 3; fill: none; }
+      .shared { stroke: #617a93; stroke-width: 2.5; stroke-dasharray: 8 6; fill: none; }
+      .card { fill: #fff; stroke: #90acd0; stroke-width: 2; }
+      .fact { fill: #fff; stroke: #aa9ac6; stroke-width: 2; }
+      .head-dim { fill: #537eae; }
+      .head-fact { fill: #8068a8; }
+      .row-dim { fill: #e5eef8; }
+      .row-fact { fill: #eee8f5; }
+      .note { font-size: 13px; fill: #e8f1fb; }
+      .note-title { font-size: 16px; font-weight: 700; fill: #fff; }
+    </style>
+  </defs>
+  <rect width="2200" height="1660" rx="22" fill="url(#bg)"/>
+  <text x="48" y="54" class="title">Star schema BI — SKU Weekly Sales Forecasting</text>
+  <text x="48" y="82" class="subtitle">Các bảng và cột theo release pipeline; PK/FK là khóa logic được ETL kiểm tra, SQLite hiện chưa khai báo FOREIGN KEY vật lý.</text>
+  <text x="48" y="126" class="section">1. Star schema giao dịch: fact_weekly_sales</text>
+
+  <!-- Main-star relationship lines: dimensions (1) to sales fact (many). -->
+  <g class="relation">
+    <path d="M500 274 C565 274 610 510 680 510"/>
+    <path d="M950 335 V445"/>
+    <path d="M1450 278 H1360 V568 H1280"/>
+    <path d="M1450 482 H1390 V597 H1280"/>
+  </g>
+
+  <!-- dim_sku -->
+  <g filter="url(#shadow)"><rect x="55" y="225" width="445" height="520" rx="8" class="card"/><path d="M55 233 Q55 225 63 225 H492 Q500 225 500 233 V258 H55 Z" class="head-dim"/></g>
+  <text x="277" y="247" class="table-title">dim_sku</text>
+  <g class="column">
+    <text x="76" y="283" font-weight="700">SKU_ID</text><rect x="432" y="267" width="42" height="18" rx="8" fill="#315b8b"/><text x="453" y="280" class="badge">PK</text>
+    <text x="76" y="307">ProductID</text><text x="76" y="331">ColorName</text><text x="76" y="355">StorageGB</text><text x="76" y="379">MemoryGB</text>
+    <text x="76" y="403">CapacityValue</text><text x="76" y="427">CapacityUnit</text><text x="76" y="451">ScreenSizeInches</text>
+    <text x="76" y="475">BrandID</text><text x="76" y="499">SubcategoryID</text><text x="76" y="523">ProductLine</text><text x="76" y="547">ModelName</text>
+    <text x="76" y="571">ModelCode</text><text x="76" y="595">SpecificationSummary</text><text x="76" y="619">ActiveFrom</text><text x="76" y="643">ActiveTo</text>
+    <text x="76" y="667">BrandName</text><text x="76" y="691">CategoryID</text><text x="76" y="715">SubcategoryName</text><text x="76" y="739">CategoryName</text>
+  </g>
+  <text x="76" y="773" class="small">Product, brand, subcategory, category đã được làm phẳng vào dimension.</text>
+
+  <!-- dim_week -->
+  <g filter="url(#shadow)"><rect x="770" y="155" width="360" height="180" rx="8" class="card"/><path d="M770 163 Q770 155 778 155 H1122 Q1130 155 1130 163 V187 H770 Z" class="head-dim"/></g>
+  <text x="950" y="179" class="table-title">dim_week</text>
+  <rect x="772" y="188" width="356" height="27" class="row-dim"/><rect x="772" y="242" width="356" height="27" class="row-dim"/><rect x="772" y="296" width="356" height="27" class="row-dim"/>
+  <text x="792" y="207" class="column" font-weight="700">WeekStart</text><rect x="1050" y="192" width="42" height="18" rx="8" fill="#315b8b"/><text x="1071" y="205" class="badge">PK</text>
+  <text x="792" y="234" class="column">WeekEnd</text><text x="792" y="261" class="column">year</text><text x="792" y="288" class="column">month</text><text x="792" y="315" class="column">iso_week</text>
+
+  <!-- dim_channel -->
+  <g filter="url(#shadow)"><rect x="1450" y="220" width="360" height="140" rx="8" class="card"/><path d="M1450 228 Q1450 220 1458 220 H1802 Q1810 220 1810 228 V247 H1450 Z" class="head-dim"/></g>
+  <text x="1630" y="240" class="table-title">dim_channel</text>
+  <text x="1470" y="278" class="column" font-weight="700">SalesChannelID</text><rect x="1750" y="261" width="42" height="18" rx="8" fill="#315b8b"/><text x="1771" y="274" class="badge">PK</text>
+  <text x="1470" y="307" class="column">ChannelName</text><text x="1470" y="336" class="column">ChannelRole</text>
+
+  <!-- dim_location -->
+  <g filter="url(#shadow)"><rect x="1450" y="425" width="420" height="230" rx="8" class="card"/><path d="M1450 433 Q1450 425 1458 425 H1862 Q1870 425 1870 433 V452 H1450 Z" class="head-dim"/></g>
+  <text x="1660" y="445" class="table-title">dim_location</text>
+  <text x="1470" y="482" class="column" font-weight="700">SalesLocationID</text><rect x="1800" y="466" width="42" height="18" rx="8" fill="#315b8b"/><text x="1821" y="479" class="badge">PK</text>
+  <text x="1470" y="510" class="column">LocationName</text><text x="1470" y="538" class="column">LocationType</text><text x="1470" y="566" class="column">GovernorateID</text>
+  <text x="1470" y="594" class="column">CityArea</text><text x="1470" y="622" class="column">BranchFormat</text><text x="1665" y="510" class="column">PrimaryDCID</text><text x="1665" y="538" class="column">CapacitySharePct</text>
+
+  <!-- fact_weekly_sales -->
+  <g filter="url(#shadow)"><rect x="680" y="445" width="600" height="330" rx="8" class="fact"/><path d="M680 453 Q680 445 688 445 H1272 Q1280 445 1280 453 V478 H680 Z" class="head-fact"/></g>
+  <text x="980" y="470" class="table-title">fact_weekly_sales</text>
+  <g class="column">
+    <text x="704" y="510" font-weight="700">SKU_ID</text><rect x="1197" y="493" width="42" height="18" rx="8" fill="#624b89"/><text x="1218" y="506" class="badge">FK</text>
+    <text x="704" y="539" font-weight="700">WeekStart</text><rect x="1197" y="522" width="42" height="18" rx="8" fill="#624b89"/><text x="1218" y="535" class="badge">FK</text>
+    <text x="704" y="568" font-weight="700">SalesChannelID</text><rect x="1197" y="551" width="42" height="18" rx="8" fill="#624b89"/><text x="1218" y="564" class="badge">FK</text>
+    <text x="704" y="597" font-weight="700">SalesLocationID</text><rect x="1197" y="580" width="42" height="18" rx="8" fill="#624b89"/><text x="1218" y="593" class="badge">FK</text>
+    <text x="704" y="626">gross_units</text><text x="704" y="655">observed_revenue</text><text x="704" y="684">lines</text><text x="704" y="713">missing_revenue_lines</text>
+  </g>
+  <text x="704" y="752" class="small">Grain: 1 dòng / SKU × tuần × kênh × địa điểm</text>
+  <text x="1320" y="397" class="small">1 → nhiều</text><text x="1320" y="684" class="small">1 → nhiều</text>
+
+  <text x="48" y="835" class="section">2. Các fact bổ sung và dimension dùng chung (fact constellation)</text>
+  <text x="48" y="861" class="subtitle">SKU_ID và WeekStart là khóa tham chiếu logic tới dim_sku/dim_week ở phần trên; không nối trực tiếp các fact khác grain.</text>
+
+  <!-- companion facts and their logical relationships -->
+  <g class="relation">
+    <path d="M400 995 V1010"/>
+  </g>
+  <g class="shared"><path d="M670 1128 H730 V980 H1810 V1010"/></g>
+
+  <!-- dim_model -->
+  <g filter="url(#shadow)"><rect x="250" y="895" width="300" height="100" rx="8" class="card"/><path d="M250 903 Q250 895 258 895 H542 Q550 895 550 903 V923 H250 Z" class="head-dim"/></g>
+  <text x="400" y="916" class="table-title">dim_model</text>
+  <text x="274" y="954" class="column" font-weight="700">model</text><rect x="490" y="938" width="42" height="18" rx="8" fill="#315b8b"/><text x="511" y="951" class="badge">PK</text>
+  <text x="274" y="978" class="small">MA4 · RF · HGB · TabM</text>
+
+  <!-- fact_forecast -->
+  <g filter="url(#shadow)"><rect x="120" y="1010" width="550" height="260" rx="8" class="fact"/><path d="M120 1018 Q120 1010 128 1010 H662 Q670 1010 670 1018 V1042 H120 Z" class="head-fact"/></g>
+  <text x="395" y="1034" class="table-title">fact_forecast</text>
+  <text x="148" y="1074" class="column" font-weight="700">SKU_ID</text><text x="274" y="1074" class="small">FK → dim_sku</text>
+  <text x="148" y="1117" class="column" font-weight="700">WeekStart</text><text x="274" y="1117" class="small">FK → dim_week</text>
+  <text x="148" y="1160" class="column">WeeklyQuantity</text><text x="390" y="1160" class="column">split</text>
+  <text x="148" y="1203" class="column" font-weight="700">model</text><text x="274" y="1203" class="small">FK → dim_model</text>
+  <text x="390" y="1203" class="column">prediction</text>
+  <text x="148" y="1247" class="small">Grain: SKU × tuần mục tiêu × model</text>
+
+  <!-- fact_sku_week_labels -->
+  <g filter="url(#shadow)"><rect x="815" y="1010" width="475" height="260" rx="8" class="fact"/><path d="M815 1018 Q815 1010 823 1010 H1282 Q1290 1010 1290 1018 V1042 H815 Z" class="head-fact"/></g>
+  <text x="1052" y="1034" class="table-title">fact_sku_week_labels</text>
+  <text x="842" y="1080" class="column" font-weight="700">SKU_ID</text><text x="970" y="1080" class="small">FK → dim_sku</text>
+  <text x="842" y="1123" class="column" font-weight="700">WeekStart</text><text x="970" y="1123" class="small">FK → dim_week</text>
+  <text x="842" y="1166" class="column">WeeklyQuantity (nullable)</text><text x="842" y="1209" class="column">label_status</text>
+  <text x="842" y="1247" class="small">Grain: SKU × tuần; giữ nhãn chưa xác minh là NULL</text>
+
+  <!-- Extended business dimension -->
+  <g filter="url(#shadow)"><rect x="1510" y="1010" width="600" height="420" rx="8" class="card"/><path d="M1510 1018 Q1510 1010 1518 1010 H2102 Q2110 1010 2110 1018 V1042 H1510 Z" class="head-dim"/></g>
+  <text x="1810" y="1034" class="table-title">dim_business_segment</text>
+  <text x="1538" y="1077" class="column" font-weight="700">SKU_ID</text><rect x="2040" y="1060" width="42" height="18" rx="8" fill="#315b8b"/><text x="2061" y="1073" class="badge">PK</text>
+  <text x="1538" y="1108" class="column">observed_units</text><text x="1538" y="1137" class="column">known_weeks</text><text x="1538" y="1166" class="column">grid_weeks</text>
+  <text x="1538" y="1195" class="column">mean_observed</text><text x="1538" y="1224" class="column">std_observed</text><text x="1538" y="1253" class="column">coverage</text>
+  <text x="1790" y="1108" class="column">cv_observed</text><text x="1790" y="1137" class="column">ABC</text><text x="1790" y="1166" class="column">XYZ</text>
+  <text x="1790" y="1195" class="column">reference_segment</text><text x="1790" y="1224" class="column">reference_status</text><text x="1790" y="1253" class="column">action</text>
+  <text x="1538" y="1300" class="small">Một dòng / SKU; nối theo SKU_ID trong vw_forecast_business.</text>
+  <text x="1538" y="1324" class="small">Dữ liệu phân khúc là tham chiếu nghiệp vụ, không phải nhãn chuyên gia.</text>
+
+  <text x="420" y="1008" class="small">1 → nhiều</text>
+  <text x="735" y="970" class="small">vw_forecast_business: join theo SKU_ID</text>
+
+  <!-- Notes -->
+  <rect x="48" y="1470" width="2062" height="150" rx="14" fill="#163a5a"/>
+  <text x="76" y="1504" class="note-title">Cách đọc và quy tắc nối</text>
+  <text x="76" y="1532" class="note">
+    <tspan x="76" dy="0">• Quan hệ dimension 1 → nhiều fact là quan hệ logic; ETL kiểm tra khóa và grain. SQLite dùng pandas.to_sql, chưa cưỡng chế FOREIGN KEY vật lý.</tspan>
+    <tspan x="76" dy="22">• fact_weekly_sales có grain chi tiết hơn SKU–tuần. Không join fact_sku_week_labels vào fact_weekly_sales rồi cộng WeeklyQuantity vì nhãn sẽ lặp theo kênh/địa điểm.</tspan>
+    <tspan x="76" dy="22">• fact_forecast là dự báo/đánh giá theo SKU–tuần–model; WeeklyQuantity là nhãn quan sát khi có, có thể NULL. dim_business_segment làm giàu view forecast, không phải số liệu bán.</tspan>
+    <tspan x="76" dy="22">• Bản này mô tả schema completion release: star giao dịch chính cùng các fact bổ sung và dimension dùng chung (fact constellation).</tspan>
+  </text>
+</svg>
