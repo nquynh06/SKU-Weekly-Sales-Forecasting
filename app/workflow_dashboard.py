@@ -286,6 +286,9 @@ with tabs[7]:
         st.subheader('RECOVERED: dữ liệu mới và đánh giá nghiệp vụ')
         template_zip = ROOT / "demo/input_templates/RECOVERED_HGB_7_source_templates.zip"
         st.download_button("Download input templates for the current HGB champion (ZIP)", template_zip.read_bytes(), "RECOVERED_HGB_7_source_templates.zip", "application/zip")
+        sample_zip = ROOT / "demo/input_data/RECOVERED_HGB_7_source_demo.zip"
+        if sample_zip.is_file():
+            st.download_button("Download populated raw-source demo ZIP (7 CSVs)", sample_zip.read_bytes(), sample_zip.name, "application/zip")
         completed=st.selectbox('Phiên bản phục vụ RECOVERED',completed_runs,format_func=lambda p:p.name)
         release=json.loads((completed/'manifest.json').read_text(encoding='utf-8'))
         selection=json.loads((completed/'reports/model_selection.json').read_text(encoding='utf-8')) if (completed/'reports/model_selection.json').exists() else {}
@@ -312,6 +315,7 @@ with tabs[7]:
         st.write('Dự báo RECOVERED từ nguồn mới')
         research_raw=st.text_input('Thư mục dữ liệu bán hàng, danh mục và tồn kho',str(ROOT/'data/raw'),key='research_raw')
         new_sources=st.file_uploader('Thay thế các CSV nguồn nếu có dữ liệu mới',type='csv',accept_multiple_files=True,key='research_sources')
+        source_zip=st.file_uploader('Hoặc tải lên ZIP chứa đủ 7 CSV nguồn',type='zip',key='research_source_zip')
         research_history=st.file_uploader('Lịch sử SKU–tuần mới (tùy chọn)',type='csv',key='research_history')
         research_closed=st.date_input('Tuần đã chốt cho dự báo RECOVERED',value=pd.Timestamp('2025-12-22').date(),key='research_closed')
         st.caption('Cần SalesOrders, SalesOrderLines, Products, ProductVariants, Subcategories, InventoryMovements và InventoryBalances. Có thể đổi thư mục nguồn hoặc tải CSV thay thế; các phép biến đổi đã học được giữ cố định.')
@@ -323,10 +327,32 @@ with tabs[7]:
                 request=ROOT/'artifacts/research_requests'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
                 staged=request/'source';staged.mkdir(parents=True)
                 allowed={name+'.csv' for name in ['SalesOrders','SalesOrderLines','Products','ProductVariants','Subcategories','InventoryMovements','InventoryBalances']}
+                if source_zip and new_sources:raise ValueError('Chọn một ZIP hoặc các CSV riêng, không tải cả hai kiểu cùng lúc')
+                zip_overrides={}
+                if source_zip:
+                    import io,zipfile
+                    try:
+                        with zipfile.ZipFile(io.BytesIO(source_zip.getvalue())) as archive:
+                            for member in archive.infolist():
+                                if member.is_dir():continue
+                                normalized=member.filename.replace('\\','/')
+                                parts=normalized.split('/')
+                                if normalized.startswith('/') or any(part=='..' for part in parts):
+                                    raise ValueError('ZIP chứa đường dẫn không an toàn')
+                                name=parts[-1]
+                                if not name.lower().endswith('.csv'):continue
+                                if name not in allowed:raise ValueError(f'CSV không được hỗ trợ trong ZIP: {name}')
+                                if name in zip_overrides:raise ValueError(f'ZIP bị trùng tên bảng: {name}')
+                                zip_overrides[name]=archive.read(member)
+                    except zipfile.BadZipFile as exc:
+                        raise ValueError('Tập tải lên không phải ZIP hợp lệ') from exc
+                    missing=allowed-set(zip_overrides)
+                    if missing:raise ValueError('ZIP thiếu bảng: '+', '.join(sorted(missing)))
                 overrides={item.name:item for item in new_sources}
                 if set(overrides)-allowed:raise ValueError('Chỉ tải lên các bảng nguồn được liệt kê')
                 for name in allowed:
-                    if name in overrides:(staged/name).write_bytes(overrides[name].getvalue())
+                    if name in zip_overrides:(staged/name).write_bytes(zip_overrides[name])
+                    elif name in overrides:(staged/name).write_bytes(overrides[name].getvalue())
                     else:shutil.copy2(Path(research_raw)/name,staged/name)
                 history=pd.read_csv(research_history,dtype={'SKU_ID':'string'},parse_dates=['WeekStart']) if research_history else None
                 with threadpool_limits(limits=2):
