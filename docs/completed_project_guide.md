@@ -8,6 +8,18 @@ Nguồn và giả định nghiệp vụ: [business_standards_sources.md](busines
 Hợp đồng nguồn/evidence: [business_data_contract.md](business_data_contract.md).
 Kết quả và đối chiếu giảng viên: [lecturer_requirements_completion.md](lecturer_requirements_completion.md).
 
+## Đo cố định sáu chiều trên Bronze / Silver / Gold
+
+Full end-to-end tự gọi bước đo này sau khi đã hoàn tất HGB release và source audit. Để đo lại mà không huấn luyện lại, chạy:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts\measure_six_dimensions.py --snapshot-layers
+$assessment = (Get-Content artifacts/quality_assessment/latest.json | ConvertFrom-Json).run_dir
+Get-Content "$assessment\REPORT.md" -Encoding utf8
+```
+
+Nếu không truyền đường dẫn, script đọc `artifacts/end_to_end/latest.json` và `artifacts/completed_project/latest.json`; movement reconciliation lấy từ `artifacts/limitations_completed/latest.json`. Mỗi lần đo tạo report dưới `artifacts/quality_assessment/<run_id>/`; chỉ tạo snapshot version trong `data/{bronze,silver,enrich}/versions/<run_id>/` khi thêm `--snapshot-layers`. Current không bị ghi đè. Sáu rule SKU–tuần giữ nguyên giữa ba layer: Accuracy so target với InventoryMovements liên kết; Timeliness so tuần event mới nhất với cùng mốc chốt. Đây là phép đo so sánh snapshot; không đại diện audit độc lập hay SLA arrival lịch sử.
+
 ## Chạy từ các mô hình full đã có
 
 ```powershell
@@ -89,7 +101,7 @@ Mặc định script chỉ forecast + kiểm tra kế hoạch. Thêm `-ExecuteRe
 .\.venv\Scripts\python.exe -X utf8 -m src.workflow complete-project --accuracy-evidence evidence/accuracy.csv --arrival-evidence evidence/arrivals.csv --annotation-evidence evidence/annotations.csv
 ```
 
-Đầu vào phải có khóa thuộc release, provenance và reviewer/log đúng schema. Evidence được snapshot nguyên file, hash và lưu bảng chuẩn hóa; không chỉ lưu điểm. Không truyền CSV mẫu trống để giả là evidence. Thiếu dữ liệu thì giữ UNAVAILABLE; AccTEMPO của bài toán regression vẫn N/A. Phân loại ABC/XYZ hay một chuẩn nghiệp vụ không thể tự xác nhận hàng bán bằng zero hoặc timestamp arrival trong quá khứ.
+Đầu vào phải có khóa thuộc release, provenance và reviewer/log đúng schema. Evidence được snapshot nguyên file, hash và lưu bảng chuẩn hóa; không chỉ lưu điểm. Không truyền CSV mẫu trống để giả là evidence. Thiếu dữ liệu thì giữ UNAVAILABLE. AccTEMPO không có định nghĩa hồi quy; pipeline đo nó trên tác vụ phân loại ba mức riêng và nối kết quả với release trong artifact `limitations_completed/<run>/reports/acctempo_assessment.json`; không ghi score phân loại thành điểm HGB hồi quy. Phân loại ABC/XYZ hay một chuẩn nghiệp vụ không thể tự xác nhận hàng bán bằng zero hoặc timestamp arrival trong quá khứ.
 
 ## Notebook và kiểm thử
 

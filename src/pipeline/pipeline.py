@@ -284,9 +284,13 @@ def _run(config, output_base, raw_dir, quick, run_id, log_path):
             "thresholds": config["acceptance"], "test": test_score.to_dict(),
             "note": "Proposed course-demo thresholds; need business validation. Champion selected by validation MAE, not test."})
         json_write(output / "reports/acctempo_status.json", {
-            "status": "NOT_APPLICABLE_TO_REGRESSION_WITHOUT_VALIDATED_ADAPTATION", "value": None,
-            "reason": "Original AccTEMPO uses multiclass MacroF1, BalancedAcc, MCC, kappa and six measured sanity factors; forecasting errors cannot replace them silently.",
-            "implementation": "python -m src.workflow acctempo --evidence measured_multiclass_factors.csv --output-dir path",
+            "status": "MEASURE_SEPARATELY_ON_ADAPTED_MULTICLASS_TASK",
+            "main_sales_regression": {"status": "NOT_APPLICABLE_TO_REGRESSION", "value": None,
+                "reason": "AccTEMPO's S_perf requires multiclass Macro-F1, Balanced Accuracy, MCC and Cohen's kappa; regression losses are not substitutes."},
+            "adapted_accTempo": {"status": "GENERATED_BY_FINISH_LIMITATIONS_STAGE",
+                "task": "early three-tier sales classification; reported separately from H=1 sales regression",
+                "artifact": "artifacts/limitations_completed/<matching_run>/reports/acctempo_assessment.json",
+                "evidence": "auxiliary/validation_AccTEMPO_M1.csv, auxiliary/test_AccTEMPO_M1.csv, auxiliary/layers/layer_acctempo_m1.csv"},
             "reference": "https://doi.org/10.1016/j.ipm.2026.105175"})
         csv_write(pd.DataFrame(lake.versions), output / "reports/delta_tables.csv")
         manifest.update(status="completed", elapsed_seconds=time.perf_counter() - start,

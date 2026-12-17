@@ -89,7 +89,7 @@ def verify_limitations(output,replay_models=True):
 
 def finish_limitations(completed_run,output_base,policy_path):
     from .completion import verify_completion
-    from src.workflow.four_models import verify_four_models
+    from src.modeling.four_models import verify_four_models
     completed_run=Path(completed_run).resolve();verify_completion(completed_run)
     cm=json.loads((completed_run/'manifest.json').read_text(encoding='utf-8'))
     four=Path(cm['four_model_run']);verify_four_models(four)
@@ -129,7 +129,7 @@ def finish_limitations(completed_run,output_base,policy_path):
         print('[3/4] Train 36 real auxiliary recurrent classifiers; all six sanity factors measured',flush=True)
         evidence,m1=run_auxiliary(history,fm['config'],policy,output/'auxiliary')
         print('[3b/4] AccTEMPO on common labels/cohort across Bronze, Silver and Gold',flush=True)
-        from src.workflow.layered_acctempo import build_layer_histories,run_layered_acctempo
+        from src.modeling.layered_acctempo import build_layer_histories,run_layered_acctempo
         layer_panels=build_layer_histories(baseline/'source_snapshot',baseline,four,fm['config'],policy['auxiliary'])
         layer_evidence,layer_m1,layer_contract=run_layered_acctempo(layer_panels,fm['config'],policy,output/'auxiliary/layers')
         print('[4/4] Publish supplementary Delta/SQLite, hash and replay verification',flush=True)
@@ -153,6 +153,43 @@ def finish_limitations(completed_run,output_base,policy_path):
             'external_ground_truth':{'status':'REQUIRES_EXTERNAL_RECORDS','scope':'Internal matching cannot certify real world truth'},
             'historical_ingest_sla':{'status':'REQUIRES_HISTORICAL_RECEIPTS','scope':'Forward receipt collector provided; cannot infer past availability from processing time'},
             'human_interrater_kappa':{'status':'REQUIRES_TWO_REAL_REVIEWERS','scope':'Source agreement kappa and prediction kappa measured separately; annotation evidence importer already provided'}})
+        acctempo_summary={
+            'status':'MEASURED_ADAPTED_MULTICLASS_TASK',
+            'completed_project_release':str(completed_run),
+            'completed_project_release_run_id':completed_run.name,
+            'scope':{'main_sales_regression':'NOT_APPLICABLE_TO_REGRESSION',
+                'adapted_task':'early three-tier observed-sales classification; results are a separate operational-DQ view, not H=1 regression accuracy',
+                'purpose':'compare preprocessing variants and Bronze/Silver/Gold operational fitness on fixed cohorts'},
+            'reference':'https://doi.org/10.1016/j.ipm.2026.105175',
+            'formulas':{'S_perf':'(MacroF1 * BalancedAccuracy * ((MCC+1)/2) * ((CohenKappa+1)/2))^(1/4)',
+                'S_san+':'(s_nan * s_maj_jsd * s_ent * s_drift * s_eff * s_leak)^(1/6)',
+                'M3':'S_perf^0.6 * S_san+^0.4',
+                'M2':'weighted mean of M3 over RNN/GRU/LSTM for each phase',
+                'M1':'weighted mean of M2 over P1/P2/P3/P4; phase weights P1=.4, P2=.3, P3=.2, P4=.1',
+                'model_weights':'equal (1/3); alpha=.6; beta=.4'},
+            'validation_variant_m1':m1.loc[m1.split.eq('validation'),['variant','AccTEMPO_M1']].to_dict('records'),
+            'test_variant_m1':m1.loc[m1.split.eq('test'),['variant','AccTEMPO_M1']].to_dict('records'),
+            'validation_layer_m1':layer_m1.loc[layer_m1.split.eq('validation'),['layer','AccTEMPO_M1']].to_dict('records'),
+            'test_layer_m1':layer_m1.loc[layer_m1.split.eq('test'),['layer','AccTEMPO_M1']].to_dict('records'),
+            'evidence_files':{'local':'auxiliary/measured_evidence.csv','M3_validation':'auxiliary/validation_AccTEMPO_M3.csv',
+                'M2_validation':'auxiliary/validation_AccTEMPO_M2.csv','M1_validation':'auxiliary/validation_AccTEMPO_M1.csv',
+                'M3_test':'auxiliary/test_AccTEMPO_M3.csv','M2_test':'auxiliary/test_AccTEMPO_M2.csv',
+                'M1_test':'auxiliary/test_AccTEMPO_M1.csv','layer_M1':'auxiliary/layers/layer_acctempo_m1.csv'},
+            'test_used_for_selection':False,
+            'interpretation':'M1 is an adapted auxiliary multiclass operational-DQ score. It must not be reported as a score of the HGB sales regression.'}
+        json_write(output/'reports/acctempo_assessment.json',acctempo_summary)
+        (output/'reports/acctempo_assessment.md').write_text(
+            '# AccTEMPO assessment for this release\n\n'
+            f"- Completed project release: `{completed_run.name}`\n"
+            '- Result: AccTEMPO was computed on a separate early three-tier sales classification task. The main H=1 sales regression remains outside the metric’s multiclass definition.\n'
+            '- Temporal phases: P1–P4 expose progressively longer prefixes of the same pre-target history; weights are 0.4/0.3/0.2/0.1. Model committee: RNN, GRU, LSTM with equal weights.\n'
+            '- M3 combines normalized Macro-F1, Balanced Accuracy, MCC and Cohen kappa with the six measured sanity factors; M2 pools models per phase; M1 pools phases. α=0.6, β=0.4.\n'
+            '- Class cutpoints are fit on Train only. Validation selects; Test is report-only. Unknown sales labels are excluded rather than converted to zero.\n\n'
+            '## M1 results\n\n'
+            '| View | Validation | Test |\n|---|---:|---:|\n'
+            + ''.join(f"| {variant} | {float(m1.loc[(m1.split.eq('validation')) & m1.variant.eq(variant),'AccTEMPO_M1'].iloc[0]):.4f} | {float(m1.loc[(m1.split.eq('test')) & m1.variant.eq(variant),'AccTEMPO_M1'].iloc[0]):.4f} |\n" for variant in sorted(m1.variant.unique()))
+            + ''.join(f"| {layer} layer | {float(layer_m1.loc[(layer_m1.split.eq('validation')) & layer_m1.layer.eq(layer),'AccTEMPO_M1'].iloc[0]):.4f} | {float(layer_m1.loc[(layer_m1.split.eq('test')) & layer_m1.layer.eq(layer),'AccTEMPO_M1'].iloc[0]):.4f} |\n" for layer in ('BRONZE','SILVER','GOLD'))
+            + '\nFull local evidence is in `../auxiliary/`; the machine-readable scope, formulas and cohort results are in `acctempo_assessment.json`.\n',encoding='utf-8')
         for path,digest in {**m['input_hashes'],**code}.items():
             if sha256(Path(path))!=digest:raise AssertionError(f'Input/code changed during experiment: {path}')
         m['status']='completed';m['source_audit']=report

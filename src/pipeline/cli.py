@@ -100,7 +100,7 @@ def main():
             config["rf_candidates"] = [{"n_estimators": 25, "max_depth": 8, "min_samples_leaf": 10}]
             config["hgb_candidates"] = [{"max_iter": 30, "max_leaf_nodes": 15}]
             config["cluster_candidates"] = [2, 3]
-            from src.workflow.tabm_adapter import tabm_settings
+            from src.modeling.tabm_adapter import tabm_settings
             config["tabm"] = tabm_settings(config, quick=True)
         raw = (args.raw_dir or Path(config["raw_dir"])).resolve()
         output = (args.output_dir or Path(config["output_dir"])).resolve()
@@ -112,11 +112,11 @@ def main():
                 from src.workflow.experiments import run_experiments
                 settings = json.loads(Path("configs/missing_weeks_experiments.json").read_text(encoding="utf-8"))
                 research_completed = run_experiments(completed, Path("artifacts/missing_weeks").resolve(), settings, args.quick)
-                from src.workflow.four_models import complete_tabm
-                from src.workflow.tabm_adapter import tabm_settings
+                from src.modeling.four_models import complete_tabm
+                from src.modeling.tabm_adapter import tabm_settings
                 four_completed=complete_tabm(completed, research_completed, Path("artifacts/four_models").resolve(), tabm_settings(config), args.quick)
                 if not args.quick:
-                    from src.workflow.completion import complete_project
+                    from src.serving.completion import complete_project
                     stability_run=None
                     champion_model=None
                     if args.with_stability_selection:
@@ -132,14 +132,17 @@ def main():
                             champion_model=champion_dir/'champion.joblib'
                     release=complete_project(four_completed,Path('artifacts/completed_project'),Path('configs/business_policy.json'),
                         stability_run=stability_run,champion_model=champion_model)
-                    from src.workflow.limitation_completion import finish_limitations
+                    from src.serving.limitation_completion import finish_limitations
                     finish_limitations(release,Path('artifacts/limitations_completed'),Path('configs/evidence_extension.json'))
+                    subprocess.run([sys.executable,"-X","utf8","scripts/measure_six_dimensions.py","--snapshot-layers","--promote-current"],check=True)
+                    from src.serving.completion import publish_demo_package
+                    publish_demo_package(release,Path('data/serve/current'))
     elif args.command=='finish-limitations':
-        from src.workflow.limitation_completion import finish_limitations
+        from src.serving.limitation_completion import finish_limitations
         release=args.completed_run or Path(json.loads(Path('artifacts/completed_project/latest.json').read_text())['run_dir'])
         with threadpool_limits(limits=2):finish_limitations(release,args.output_dir,args.policy)
     elif args.command=='verify-limitations':
-        from src.workflow.limitation_completion import verify_limitations
+        from src.serving.limitation_completion import verify_limitations
         print(json.dumps(verify_limitations(args.run_dir),indent=2))
     elif args.command=='record-arrivals':
         from src.workflow.arrival_log import record_arrivals
@@ -187,7 +190,7 @@ def main():
         with threadpool_limits(limits=2):
             retrain_release(args.run_dir,args.raw_dir,args.closed_through_week,args.output_dir,args.plan_only,args.if_triggered,args.monitoring_dir)
     elif args.command == "complete-tabm":
-        from src.workflow.four_models import complete_tabm
+        from src.modeling.four_models import complete_tabm
         settings = json.loads(args.config.read_text(encoding="utf-8"))
         baseline = args.baseline_run or Path(json.loads(Path("artifacts/end_to_end/latest.json").read_text(encoding="utf-8"))["run_dir"])
         research = args.research_run
@@ -198,7 +201,7 @@ def main():
         with threadpool_limits(limits=2):
             complete_tabm(baseline.resolve(), research.resolve() if research else None, args.output_dir.resolve(), settings, args.quick)
     elif args.command == "verify-four-models":
-        from src.workflow.four_models import verify_four_models
+        from src.modeling.four_models import verify_four_models
         print(json.dumps(verify_four_models(args.run_dir), indent=2))
     elif args.command == "experiment":
         from src.workflow.experiments import run_experiments
@@ -210,7 +213,7 @@ def main():
         from src.workflow.experiments import verify_experiments
         print(json.dumps(verify_experiments(args.run_dir), indent=2))
     elif args.command == "verify":
-        from src.workflow.verify import verify
+        from src.serving.verify import verify
         print(json.dumps(verify(args.run_dir), indent=2))
     elif args.command == "predict":
         from src.workflow.serving import history_from_transactions, predict_next

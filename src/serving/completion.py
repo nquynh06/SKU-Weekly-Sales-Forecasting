@@ -233,10 +233,14 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
             ('arrivals',KEYS+['available_at_utc','arrival_log_uri']),
             ('annotations',KEYS+['decision_1','decision_2','reviewer_1','reviewer_2'])]:
             csv_write(pd.DataFrame(columns=columns),output/'evidence_templates'/f'{name}.csv')
-        json_write(output/'reports/acctempo_status.json',{'status':'NOT_APPLICABLE_TO_MAIN_SALES_REGRESSION',
-            'value':None,'implementation':'quality.acc_tempo; supplied measured multiclass evidence only',
-            'reference':'https://doi.org/10.1016/j.ipm.2026.105175',
-            'reason':'No replacement of required multiclass performance or six sanity factors by regression metrics or fabricated annotations'})
+        json_write(output/'reports/acctempo_status.json',{'status':'MEASURE_SEPARATELY_ON_ADAPTED_MULTICLASS_TASK',
+            'main_sales_regression':{'status':'NOT_APPLICABLE_TO_REGRESSION','value':None,
+                'reason':'AccTEMPO S_perf requires multiclass Macro-F1, Balanced Accuracy, MCC and Cohen kappa; regression losses are not substitutes.'},
+            'adapted_accTempo':{'status':'GENERATED_BY_FINISH_LIMITATIONS_STAGE',
+                'task':'early three-tier sales classification; reported separately from H=1 sales regression',
+                'artifact':'artifacts/limitations_completed/<matching_run>/reports/acctempo_assessment.json',
+                'evidence':'auxiliary/validation_AccTEMPO_M1.csv; auxiliary/test_AccTEMPO_M1.csv; auxiliary/layers/layer_acctempo_m1.csv'},
+            'reference':'https://doi.org/10.1016/j.ipm.2026.105175'})
         if backtest:
             print('[5/7] Two-origin H=1 sensitivity with fixed candidate budgets',flush=True)
             from src.workflow.backtest import rolling_origin_check
@@ -282,3 +286,40 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
     except BaseException as exc:
         m.update(status='failed',error=f'{type(exc).__name__}: {exc}');json_write(output/'manifest.json',m)
         raise
+
+
+def publish_demo_package(release_run, output_dir):
+    """Atomically publish stable BI tables and the verified serving champion for demos."""
+    release_run=Path(release_run).resolve();output_dir=Path(output_dir).resolve()
+    verification_path=release_run/'verification.json'
+    if not verification_path.is_file() or json.loads(verification_path.read_text(encoding='utf-8')).get('status')!='passed':
+        raise ValueError('Refusing to publish an unverified serving release')
+    release=json.loads((release_run/'manifest.json').read_text(encoding='utf-8'))
+    run_id=release['run_id']
+    staged=output_dir.with_name(f'.{output_dir.name}.{run_id}.staged')
+    backup=output_dir.with_name(f'.{output_dir.name}.{run_id}.previous')
+    if staged.exists():shutil.rmtree(staged)
+    if backup.exists():shutil.rmtree(backup)
+    tables=staged/'tables';model=staged/'model'
+    tables.mkdir(parents=True);model.mkdir(parents=True)
+    for path in (release_run/'serve').glob('*.csv'):
+        shutil.copy2(path,tables/path.name)
+    shutil.copy2(release_run/'serve/warehouse.sqlite',tables/'warehouse.sqlite')
+    shutil.copy2(release_run/'models/champion.json',model/'champion.json')
+    locked=json.loads((release_run/'models/champion.json').read_text(encoding='utf-8'))
+    shutil.copy2(release_run/'models'/locked['path'],model/locked['path'])
+    json_write(staged/'manifest.json',{
+        'status':'ready','release_run_id':run_id,'selected_family':release['selected_family'],
+        'selection_rule':locked['selected_on'],'baseline_run_id':Path(release['baseline_run']).name,
+        'release_artifact':f"artifacts/completed_project/{run_id}",'table_files':sorted(p.name for p in tables.glob('*.csv')),
+        'model_file':locked['path'],'verification':'passed'})
+    try:
+        if output_dir.exists():output_dir.rename(backup)
+        staged.rename(output_dir)
+    except Exception:
+        if backup.exists() and not output_dir.exists():backup.rename(output_dir)
+        raise
+    finally:
+        if staged.exists():shutil.rmtree(staged)
+    if backup.exists():shutil.rmtree(backup)
+    return output_dir

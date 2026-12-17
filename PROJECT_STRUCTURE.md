@@ -13,15 +13,23 @@ Run the integrated seven-component workflow from the repository root:
 | Stage | Code | Inputs / outputs |
 |---|---|---|
 | Data sources | `data/raw/` | The 27 immutable source CSVs. |
-| Ingest / Bronze | `src/ingest/` | Reads, fingerprints, and stores raw source snapshots. Per-run Delta tables: `artifacts/end_to_end/<run>/lakehouse/bronze/`. |
-| Process / Silver | `src/process/`, `src/data/`, `src/quality/` | Canonical sales, SKU-week labels, split and data quality checks. Per-run outputs: `artifacts/end_to_end/<run>/silver/`, `.../splits/`, `.../lakehouse/silver/`. |
-| Enrich / Gold | `src/enrich/` | Causal recovery, peer/inventory context, and value-added features. Per-run Delta outputs: `artifacts/end_to_end/<run>/lakehouse/gold/`; research outputs: `artifacts/missing_weeks/<run>/`. |
+| Ingest / Bronze | `src/ingest/` | Reads, fingerprints, and stores raw source snapshots. Per-run Delta tables: `artifacts/end_to_end/<run>/lakehouse/bronze/`. Stable selected dataset: `data/bronze/current/tables/`; immutable dataset versions: `data/bronze/versions/<version>/`. |
+| Process / Silver | `src/process/`, `src/data/`, `src/quality/` | Canonical sales, SKU-week labels, split and data quality checks. Per-run outputs: `artifacts/end_to_end/<run>/silver/`, `.../splits/`, `.../lakehouse/silver/`. Stable selected dataset: `data/silver/current/`; immutable versions: `data/silver/versions/<version>/`. |
+| Enrich / Gold | `src/enrich/` | Causal recovery, peer/inventory context, and value-added features. Per-run Delta outputs: `artifacts/end_to_end/<run>/lakehouse/gold/`; stable selected feature dataset: `data/enrich/current/recovered_features.parquet`; immutable versions: `data/enrich/versions/<version>/`. |
 | Model | `src/modeling/` | Shared feature contract, MA4/RF/HGB/TabM comparison, HGB training and model metrics. Per-run artifacts: `artifacts/end_to_end/<run>/models/` and `artifacts/four_models/<run>/`. |
 | Serve | `src/serving/` | Saved-model inference, release verification, and BI star tables. |
 | Monitor | `src/monitoring/` | Data and model drift, quality alerts and retraining decisions. |
 | Orchestration | `src/pipeline/` (including CLI), `src/workflow/__main__.py` (thin entry shim) | Thin stage coordination and stable command entry point `python -m src.workflow`. |
 
-The storage layers are run-scoped so each snapshot is reproducible and does not overwrite prior evidence. `data/bronze/`, `data/silver/`, and `data/enrich/` explain those layer boundaries; the authoritative Delta data is inside each run under `artifacts/`. `data/silver/legacy_lab/` contains older static clean tables and split files, not inputs to the current champion release. `data/raw/` is the only checked-in project source-data location.
+Every pipeline run remains immutable in `artifacts/`. At successful completion, the main pipeline publishes verified layer copies to `data/{bronze,silver,enrich}/current/` for convenient use; `data/enrich` is the Gold feature layer. It also publishes the stable demo BI tables and serving champion under `data/serve/current/`. `versions/<run_id>/` preserves each run's exact layer inputs, while the report-only assessment command does not change `current` unless `--promote-current` is explicitly requested. Previous artifacts are not inputs to a fresh main pipeline run. `data/silver/legacy_lab/` contains older static clean tables and split files, not inputs to the current champion release. `data/raw/` is the source snapshot used by the pipeline.
+
+The full workflow runs the fixed six-dimension assessment automatically after completion. To rerun the assessment without retraining:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts\measure_six_dimensions.py --snapshot-layers
+$assessment = (Get-Content artifacts/quality_assessment/latest.json | ConvertFrom-Json).run_dir
+Get-Content "$assessment\REPORT.md" -Encoding utf8
+```
 
 ## Model choice and current evidence
 
