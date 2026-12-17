@@ -8,6 +8,18 @@
 
 The current report folders contain 255 files and occupy about 189 MiB before LFS deduplication. The excluded artifact and data folders are not uploaded.
 
+## Main pipeline isolation
+
+The main command is one self-contained run from `data/raw/`:
+
+```powershell
+python -X utf8 -m src.workflow run --with-stability-selection
+```
+
+It requires the source CSVs, repository code/configuration, and installed Python dependencies. It creates a fresh timestamped run and generates the Bronze/Silver/Gold, comparison, stability-selection, release, and quality-measurement outputs needed by later stages. A stage may read a `latest.json` pointer written by an earlier stage in this same invocation; the main command does not need pointers, models, or datasets from a previous run. Existing report files are outputs for review and are not training/model inputs.
+
+`.gitignore` affects only Git's change detection and upload selection. It does not prevent Python from creating or reading ignored files. The main pipeline therefore keeps run data and models locally during execution, while the report allowlist is available for sharing. A fresh clone can run the single command after restoring the raw CSVs; it does not need the previous run history.
+
 ## Clone and verify
 
 Install Git LFS before cloning so large reports are downloaded with the checkout:
