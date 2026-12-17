@@ -10,7 +10,11 @@ import pandas as pd
 import streamlit as st
 
 from config import ACCENT, MODELS_DIR, SEMANTIC_WARN
-from services.forecasting import LoadedProductionModel, install_uploaded_hgb_model
+from services.forecasting import (
+    LoadedProductionModel,
+    install_uploaded_hgb_model,
+    load_official_report_benchmark,
+)
 from ui.components import render_card_head, render_kpi_card, render_status_banner
 from ui.styles import configure_altair
 
@@ -209,3 +213,26 @@ def render_monitoring_tab(
             )
         else:
             st.info("Chưa có dữ liệu đối chiếu theo ngành hàng.")
+
+    bench_df, bench_meta = load_official_report_benchmark()
+    if not bench_df.empty:
+        st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            origin_str = bench_meta.get("origin", "") if bench_meta else ""
+            rel_str = bench_meta.get("release_id", "") if bench_meta else ""
+            render_card_head(
+                "Đối chiếu độ đo trên tập kiểm thử với báo cáo đồ án",
+                f"Kết quả kiểm thử chính thức từ release {rel_str} (mốc origin {origin_str}) — mô hình HGB đạt sai số thấp nhất và ổn định nhất",
+            )
+            st.dataframe(
+                bench_df,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Số mẫu kiểm thử": st.column_config.NumberColumn(format="%,d"),
+                    "MAE (sp)": st.column_config.NumberColumn(format="%.3f"),
+                    "RMSE (sp)": st.column_config.NumberColumn(format="%.3f"),
+                    "WAPE (%)": st.column_config.NumberColumn(format="%.2f%%"),
+                    "Độ lệch (Bias)": st.column_config.NumberColumn(format="%+.3f"),
+                },
+            )

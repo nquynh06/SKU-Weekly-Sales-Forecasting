@@ -16,10 +16,11 @@ MODELS_DIR = APP_DIR / "models"
 SQL_DDL_PATH = APP_DIR / "sql" / "create_dw_sqlserver.sql"
 
 # ---------------------------------------------------------------------------
-# SINGLE ACTIVE PRODUCTION MODEL (Edit these 2 lines to swap model later)
+# REPRODUCIBILITY & SINGLE ACTIVE PRODUCTION MODEL
 # ---------------------------------------------------------------------------
-ACTIVE_MODEL_FILENAME = "hist_gradient_boosting_d0.joblib"
-ACTIVE_MODEL_DISPLAY_NAME = "Bộ dự báo HGB"
+RANDOM_SEED = 317
+ACTIVE_MODEL_FILENAME = "hgb_btech_tuned.joblib"
+ACTIVE_MODEL_DISPLAY_NAME = "Bộ dự báo HGB (Tuned)"
 
 # ---------------------------------------------------------------------------
 # MICROSOFT SQL SERVER CONNECTION (Reads from env vars with local defaults)

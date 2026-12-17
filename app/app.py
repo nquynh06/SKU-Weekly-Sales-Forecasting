@@ -131,8 +131,20 @@ def main() -> None:
                 max_value=4.0,
                 value=2.0,
                 step=0.5,
-                help="Số tuần hàng muốn luôn có sẵn trong kho để hệ thống tính lượng nên nhập thêm",
+                help="Điều chỉnh mức dự trữ để xem ngay sự đánh đổi giữa chi phí nhập hàng và doanh thu bảo vệ",
             )
+            anomaly_threshold_pct = st.slider(
+                "Ngưỡng cảnh báo biến động (%)",
+                min_value=15,
+                max_value=50,
+                value=25,
+                step=5,
+                help="Mức tăng hoặc giảm so với trung bình 4 tuần gần nhất để gắn cờ bất thường",
+            )
+            if st.button("Chạy mô hình dự báo", type="primary", use_container_width=True):
+                load_dw_forecast_inputs.clear()
+                st.session_state["last_run_notice"] = "Đã chạy lại mô hình HGB đã huấn luyện sẵn trên dữ liệu kho hiện tại."
+                st.rerun()
 
             filter_opts = get_filter_options(sql_cfg)
             st.markdown('<div class="sidebar-section">Bộ lọc dữ liệu</div>', unsafe_allow_html=True)
@@ -172,6 +184,7 @@ def main() -> None:
         else:
             horizon_weeks = 1
             target_cover_weeks = 2.0
+            anomaly_threshold_pct = 25
             filter_opts = {"subcategories": [], "brands": [], "channels": []}
             sel_subcategories = []
             sel_brands = []
@@ -248,6 +261,7 @@ def main() -> None:
         inventory_sku_df=inv_sku_df if dw_status.has_inventory else None,
         target_cover_weeks=target_cover_weeks,
         horizon_weeks=horizon_weeks,
+        anomaly_threshold_pct=float(anomaly_threshold_pct),
         max_date_str=dw_status.date_max or None,
     )
     perf = compute_model_performance(
@@ -304,6 +318,7 @@ def main() -> None:
             forecast_week_str=forecast_week_str,
             horizon_weeks=horizon_weeks,
             target_cover_weeks=target_cover_weeks,
+            anomaly_threshold_pct=float(anomaly_threshold_pct),
         )
 
     with tab_analytics:
