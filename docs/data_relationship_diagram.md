@@ -2,6 +2,18 @@
 
 Sơ đồ dưới đây gom 27 file CSV thành các nhóm nghiệp vụ. Mục tiêu là giúp hiểu dữ liệu đi qua đâu, không khẳng định các CSV đã có ràng buộc khóa ngoại ở mức database.
 
+## Phân loại dữ liệu
+
+| Loại | Có trong dự án | Ví dụ và cách dùng |
+|---|---|---|
+| **Structured (có cấu trúc)** | **Có — đây là loại dữ liệu nguồn chính.** Bộ đầu vào gồm 27 file CSV dạng bảng, có hàng, cột và tên trường. | `SalesOrders`, `SalesOrderLines`, `ProductVariants`, `Products`, `InventoryMovements`, cùng các bảng danh mục, thanh toán, khách hàng, mua hàng và kho. Pipeline kiểm tra schema/khóa, làm sạch, nối và tổng hợp các bảng này để tạo panel SKU–tuần. Một số cột có giá trị văn bản tự do vẫn là thuộc tính trong bảng có cấu trúc; không vì vậy mà cả CSV trở thành dữ liệu phi cấu trúc. |
+| **Semi-structured (bán cấu trúc)** | **Có ở phần cấu hình và metadata chạy, không phải nguồn nhãn bán hàng.** | Tệp JSON như `configs/*.json` lưu cấu hình; `manifest.json` của một số lần chạy lưu thông tin lần chạy, phiên bản và dấu vết đầu vào/đầu ra. JSON có cấu trúc key-value nhưng schema linh hoạt hơn bảng quan hệ. Các tệp này điều khiển/ghi nhận pipeline, không được xem là giao dịch bán hàng hay nhãn huấn luyện. |
+| **Unstructured (phi cấu trúc)** | **Không có trong đầu vào của pipeline dự báo hiện hành.** | Pipeline không nhận ảnh, âm thanh, video hay tài liệu tự do làm dữ liệu nguồn để huấn luyện/dự báo. README, báo cáo, notebook, hình biểu đồ và sơ đồ trong repository là tài liệu hoặc sản phẩm phân tích, không phải dữ liệu giao dịch đầu vào. |
+
+**Kết luận phạm vi:** Dữ liệu nghiệp vụ dùng cho phân tích và dự báo là dữ liệu có cấu trúc từ 27 CSV. JSON chỉ phục vụ cấu hình/lineage; hiện không có nhánh khai phá dữ liệu phi cấu trúc. Xem thêm [báo cáo EDA và mô tả dữ liệu](eda_data_report.md).
+
+**Kế hoạch tiền xử lý:** Bảng đầy đủ theo mẫu **Phát hiện → Hành động → Lý do**, gồm trùng lặp, khóa/ngày lỗi, trạng thái đơn, Quantity, giá trị thiếu, ngoại lệ, phạm vi thời gian và nhãn SKU–tuần, nằm trong [preprocessing_plan.md](preprocessing_plan.md).
+
 ## 1. Sơ đồ tổng thể
 
 ```mermaid

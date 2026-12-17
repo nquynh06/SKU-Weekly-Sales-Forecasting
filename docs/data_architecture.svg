@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="760" viewBox="0 0 1680 760" role="img" aria-labelledby="title description">
+  <title id="title">Kiến trúc dữ liệu và BI cho dự án dự báo SKU-tuần</title>
+  <desc id="description">Sơ đồ bảy thành phần từ 27 CSV nguồn đến người dùng nghiệp vụ qua pipeline batch dùng Delta Lake.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#edf3fb"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#17324d" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M1 1 L10 6 L1 11 Z" fill="#62748a"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #18324b; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #52677d; }
+      .card-title { font-size: 18px; font-weight: 700; }
+      .card-body { font-size: 14px; fill: #40566d; }
+      .card-path { font-size: 12px; fill: #61758a; }
+      .badge { font-size: 13px; font-weight: 700; fill: #fff; text-anchor: middle; }
+      .callout-title { font-size: 17px; font-weight: 700; fill: #fff; }
+      .callout-body { font-size: 14px; fill: #e8f1fb; }
+    </style>
+  </defs>
+
+  <rect width="1680" height="760" rx="26" fill="url(#background)"/>
+  <text x="64" y="64" class="title">Kiến trúc dữ liệu và BI — SKU Weekly Sales Forecasting</text>
+  <text x="64" y="96" class="subtitle">Luồng batch từ bộ 27 CSV nguồn đến dự báo SKU-tuần, BI và quyết định nghiệp vụ</text>
+
+  <g fill="none" stroke="#62748a" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M232 333 H252"/>
+    <path d="M466 333 H486"/>
+    <path d="M700 333 H720"/>
+    <path d="M934 333 H954"/>
+    <path d="M1168 333 H1188"/>
+    <path d="M1402 333 H1422"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="28" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="262" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="496" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="730" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="964" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="1198" y="160" width="204" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+    <rect x="1432" y="160" width="220" height="346" rx="18" fill="#fff" stroke="#cad8e7"/>
+  </g>
+
+  <g>
+    <rect x="28" y="160" width="204" height="12" rx="6" fill="#3b82f6"/>
+    <rect x="262" y="160" width="204" height="12" rx="6" fill="#0ea5a4"/>
+    <rect x="496" y="160" width="204" height="12" rx="6" fill="#6366f1"/>
+    <rect x="730" y="160" width="204" height="12" rx="6" fill="#8b5cf6"/>
+    <rect x="964" y="160" width="204" height="12" rx="6" fill="#f59e0b"/>
+    <rect x="1198" y="160" width="204" height="12" rx="6" fill="#ef6a5b"/>
+    <rect x="1432" y="160" width="220" height="12" rx="6" fill="#16866f"/>
+  </g>
+
+  <g>
+    <circle cx="57" cy="207" r="16" fill="#3b82f6"/><text x="57" y="212" class="badge">1</text>
+    <text x="82" y="213" class="card-title">Data sources</text>
+    <text x="48" y="256" class="card-body">
+      <tspan x="48" dy="0">• 27 CSV nguồn</tspan>
+      <tspan x="48" dy="25">• Giao dịch bán hàng</tspan>
+      <tspan x="48" dy="25">• Danh mục SKU</tspan>
+      <tspan x="48" dy="25">• Dữ liệu liên quan</tspan>
+      <tspan x="48" dy="38" font-weight="700">Đầu vào cố định</tspan>
+      <tspan x="48" dy="22">cho mỗi lần chạy</tspan>
+    </text>
+    <text x="48" y="472" class="card-path">data/raw/</text>
+
+    <circle cx="291" cy="207" r="16" fill="#0ea5a4"/><text x="291" y="212" class="badge">2</text>
+    <text x="316" y="213" class="card-title">Ingest</text>
+    <text x="282" y="256" class="card-body">
+      <tspan x="282" dy="0">• Python + pandas</tspan>
+      <tspan x="282" dy="25">• Kiểm tra đầu vào</tspan>
+      <tspan x="282" dy="25">• Manifest lần chạy</tspan>
+      <tspan x="282" dy="25">• SHA-256 checksums</tspan>
+      <tspan x="282" dy="38" font-weight="700">Truy nguyên nguồn</tspan>
+      <tspan x="282" dy="22">và nhận diện thay đổi</tspan>
+    </text>
+    <text x="282" y="472" class="card-path">src/ingest/</text>
+
+    <circle cx="525" cy="207" r="16" fill="#6366f1"/><text x="525" y="212" class="badge">3</text>
+    <text x="550" y="213" class="card-title">Store</text>
+    <text x="516" y="256" class="card-body">
+      <tspan x="516" dy="0">• Delta Lake</tspan>
+      <tspan x="516" dy="25">• Bronze / Silver</tspan>
+      <tspan x="516" dy="25">• Gold / Enrich</tspan>
+      <tspan x="516" dy="25">• Parquet + _delta_log</tspan>
+      <tspan x="516" dy="38" font-weight="700">Version theo run</tspan>
+      <tspan x="516" dy="22">có thể kiểm tra lại</tspan>
+    </text>
+    <text x="516" y="472" class="card-path">data/*/versions/</text>
+
+    <circle cx="759" cy="207" r="16" fill="#8b5cf6"/><text x="759" y="212" class="badge">4</text>
+    <text x="784" y="213" class="card-title">Process</text>
+    <text x="750" y="256" class="card-body">
+      <tspan x="750" dy="0">• Làm sạch, đối soát</tspan>
+      <tspan x="750" dy="25">• Đánh giá chất lượng</tspan>
+      <tspan x="750" dy="25">• Nhãn và lịch SKU-tuần</tspan>
+      <tspan x="750" dy="25">• Chia theo thời gian</tspan>
+      <tspan x="750" dy="38" font-weight="700">Train / Validation /</tspan>
+      <tspan x="750" dy="22">Test; giữ nhãn unknown</tspan>
+    </text>
+    <text x="750" y="472" class="card-path">src/process/, src/quality/</text>
+
+    <circle cx="993" cy="207" r="16" fill="#f59e0b"/><text x="993" y="212" class="badge">5</text>
+    <text x="1018" y="213" class="card-title">Enrich</text>
+    <text x="984" y="256" class="card-body">
+      <tspan x="984" dy="0">• Đặc trưng lịch sử</tspan>
+      <tspan x="984" dy="25">• Peer và tồn kho</tspan>
+      <tspan x="984" dy="25">• MiniBatchKMeans</tspan>
+      <tspan x="984" dy="25">• IsolationForest</tspan>
+      <tspan x="984" dy="38" font-weight="700">Tạo feature nhân quả;</tspan>
+      <tspan x="984" dy="22">không sửa ground truth</tspan>
+    </text>
+    <text x="984" y="472" class="card-path">src/enrich/</text>
+
+    <circle cx="1227" cy="207" r="16" fill="#ef6a5b"/><text x="1227" y="212" class="badge">6</text>
+    <text x="1252" y="213" class="card-title">Serve</text>
+    <text x="1218" y="256" class="card-body">
+      <tspan x="1218" dy="0">• HGB đã lưu</tspan>
+      <tspan x="1218" dy="25">• BI star schema</tspan>
+      <tspan x="1218" dy="25">• SQLite warehouse</tspan>
+      <tspan x="1218" dy="25">• Forecast và KPI</tspan>
+      <tspan x="1218" dy="38" font-weight="700">Fact: sales, forecast,</tspan>
+      <tspan x="1218" dy="22">SKU-week labels</tspan>
+    </text>
+    <text x="1218" y="472" class="card-path">src/serving/ · data/serve/</text>
+
+    <circle cx="1461" cy="207" r="16" fill="#16866f"/><text x="1461" y="212" class="badge">7</text>
+    <text x="1486" y="213" class="card-title">Business users</text>
+    <text x="1452" y="256" class="card-body">
+      <tspan x="1452" dy="0">• Bán hàng / kế hoạch</tspan>
+      <tspan x="1452" dy="25">• Quản lý kho</tspan>
+      <tspan x="1452" dy="25">• Chất lượng dữ liệu</tspan>
+      <tspan x="1452" dy="38" font-weight="700">Xem dự báo SKU-tuần,</tspan>
+      <tspan x="1452" dy="22">KPI và cảnh báo</tspan>
+      <tspan x="1452" dy="38">Hỗ trợ quyết định;</tspan>
+      <tspan x="1452" dy="22">không tự đặt hàng</tspan>
+    </text>
+    <text x="1452" y="472" class="card-path">Streamlit dashboard</text>
+  </g>
+
+  <rect x="64" y="568" width="1552" height="124" rx="18" fill="#163a5a"/>
+  <text x="94" y="608" class="callout-title">Lựa chọn: Delta Lake</text>
+  <text x="94" y="638" class="callout-body">
+    <tspan x="94" dy="0">Phù hợp nguồn CSV chạy batch; hỗ trợ version, transaction log và truy nguyên Bronze/Silver/Gold cho ML và BI.</tspan>
+    <tspan x="94" dy="25">Chưa cần Lambda (không có hai nhánh batch + streaming) hoặc Kappa (không có event stream). Pipeline hiện chạy trên một máy.</tspan>
+  </text>
+</svg>

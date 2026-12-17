@@ -16,11 +16,6 @@ venv/
 # Environment variables
 .env
 
-# Model artifacts
-*.pkl
-*.joblib
-*.h5
-
 # IDE
 .vscode/
 .idea/
@@ -28,15 +23,27 @@ venv/
 
 # Environment variables
 .env
-# Model artifacts (Part 9)
+# Model artifacts
+*.pkl
+*.joblib
+*.h5
+
+# Local model copies used by the legacy app
 app/models/*.joblib
 app/models/*.pkl
 
 # Local RF datasets, predictions, run manifests and trusted model bundles
 reports/random_forest/
 
-# Lab data artifacts: keep source code and reports, not large local datasets
+# Raw source and processed layer snapshots remain local pipeline inputs/outputs.
 /data/raw/
+/data/bronze/current/
+/data/bronze/versions/
+/data/silver/current/
+/data/silver/versions/
+/data/enrich/current/
+/data/enrich/versions/
+/data/serve/current/
 /data/silver/legacy_lab/InventoryMovements_cleaned.csv
 /data/silver/legacy_lab/clean_sales_transactions.csv
 /data/silver/legacy_lab/joined_sales_data.csv
@@ -44,5 +51,11 @@ reports/random_forest/
 # Optional: ignore notebook-generated Excel workbooks
 /reports/*.xlsx
 .matplotlib/
-/artifacts/
 .pytest_cache/
+
+# Keep report-only run evidence in Git; omit run data, models, manifests,
+# pointers and caches so sharing reports cannot alter pipeline inputs.
+/artifacts/**
+!/artifacts/**/
+!/artifacts/**/reports/
+!/artifacts/**/reports/**

@@ -26,6 +26,12 @@ if not runs:
     st.stop()
 run_dir = st.sidebar.selectbox("Lần chạy", runs, format_func=lambda p: p.name)
 manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+demo_root = ROOT / "data/serve/current"
+demo_meta_path = demo_root / "manifest.json"
+demo_meta = json.loads(demo_meta_path.read_text(encoding="utf-8")) if demo_meta_path.is_file() else {}
+use_demo_package = demo_meta.get("status") == "ready" and demo_meta.get("baseline_run_id") == manifest["run_id"]
+if use_demo_package:
+    st.success(f"Demo package ready: {demo_meta['selected_family']} release {demo_meta['release_run_id']}.")
 st.caption(f"Run {manifest['run_id']} · {manifest['mode']} · mô hình chọn trên Validation: {manifest['champion']}")
 if manifest["mode"] == "smoke":
     st.warning("Đây là lần chạy smoke với ít cấu hình; dùng lần chạy full cho báo cáo.")
@@ -41,11 +47,16 @@ def load(name):
     return read_csv(str(run_dir), name)
 
 
+def load_served(name):
+    stable = demo_root / "tables" / name
+    return pd.read_csv(stable, dtype={"SKU_ID": "string"}) if use_demo_package and stable.is_file() else load(f"serve/{name}")
+
+
 tabs = st.tabs(["KPI kinh doanh", "Chất lượng dữ liệu", "Thực nghiệm", "Phân cụm & ngoại lai", "Giám sát", "Dự báo H=1", "Minh chứng", "Thí nghiệm tuần thiếu"])
 with tabs[0]:
-    fact = load("serve/fact_weekly_sales.csv")
-    sku = load("serve/dim_sku.csv")
-    channels = load("serve/dim_channel.csv")
+    fact = load_served("fact_weekly_sales.csv")
+    sku = load_served("dim_sku.csv")
+    channels = load_served("dim_channel.csv")
     fact = fact.merge(sku[["SKU_ID", "BrandName", "CategoryName"]], on="SKU_ID", validate="many_to_one")
     fact = fact.merge(channels, on="SalesChannelID", validate="many_to_one")
     fact["WeekStart"] = pd.to_datetime(fact.WeekStart)
@@ -103,7 +114,31 @@ with tabs[1]:
         series = history.loc[history.check.eq(history_check)].pivot_table(index="run_id", columns="layer", values="score")
         if not series.empty:
             st.line_chart(series)
-    st.json(json.loads((run_dir / "reports/acctempo_status.json").read_text(encoding="utf-8")))
+    acctempo_status=json.loads((run_dir / "reports/acctempo_status.json").read_text(encoding="utf-8"))
+    st.caption("AccTEMPO không áp trực tiếp cho hồi quy lượng bán. Kiểm tra artifact bổ sung đã đo trên tác vụ phân loại sớm cùng baseline để xem kết quả phù hợp với định nghĩa của phương pháp.")
+    matching_acctempo=[]
+    for extension in sorted((ROOT/'artifacts/limitations_completed').glob('*'),reverse=True):
+        manifest_path=extension/'manifest.json'
+        summary_path=extension/'reports/acctempo_assessment.json'
+        if not manifest_path.exists() or not summary_path.exists():
+            continue
+        extension_manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
+        if extension_manifest.get('status')=='completed' and Path(extension_manifest.get('baseline_run','')).resolve()==run_dir.resolve():
+            matching_acctempo.append(extension)
+    if matching_acctempo:
+        assessment=matching_acctempo[0]
+        st.success(f"AccTEMPO đã đo cho tác vụ phân loại ba mức, gắn với release {json.loads((assessment/'reports/acctempo_assessment.json').read_text(encoding='utf-8'))['completed_project_release_run_id']}.")
+        st.dataframe(pd.read_csv(assessment/'auxiliary/validation_AccTEMPO_M1.csv'),hide_index=True)
+        st.dataframe(pd.read_csv(assessment/'auxiliary/test_AccTEMPO_M1.csv'),hide_index=True)
+        layer_file=assessment/'auxiliary/layers/layer_acctempo_m1.csv'
+        if layer_file.exists():
+            st.dataframe(pd.read_csv(layer_file),hide_index=True)
+        st.caption("M1/M2/M3 và các thành phần được ghi trong artifact bổ sung. Đây là adaptation ba lớp doanh số, không phải điểm AccTEMPO của hồi quy H=1; Test chỉ báo cáo, không chọn mô hình/layer.")
+        with st.expander('Định nghĩa, công thức và provenance AccTEMPO'):
+            st.json(json.loads((assessment/'reports/acctempo_assessment.json').read_text(encoding='utf-8')))
+            st.json(acctempo_status)
+    else:
+        st.json(acctempo_status)
 with tabs[2]:
     comparison = load("models/comparison.csv")
     st.caption("MAE chính; RMSE và WAPE bổ sung. Xếp hạng trên common: giao SKU–tuần có dự báo của tất cả cấu hình trong run. Own dùng để kiểm tra độ phủ.")
@@ -155,7 +190,7 @@ with tabs[4]:
     st.caption(f"PSI > {thresholds['psi']}; tỷ lệ thiếu > {thresholds['missing_rate']:.0%}; MAE tuần > {thresholds['mae_ratio']}×MAE Validation: yêu cầu rà soát. Báo động không chứng minh nguyên nhân và không tự thay mô hình.")
 with tabs[5]:
     st.write("Dự báo một tuần sau tuần cuối trong lịch sử, dùng mô hình đã lưu và cùng phép biến đổi lúc huấn luyện.")
-    next_forecast = load("serve/next_week_forecast.csv")
+    next_forecast = load_served("next_week_forecast.csv")
     st.caption(f"Dự báo mặc định cho tuần {next_forecast.WeekStart.iloc[0]}; đây là tuần kế tiếp của snapshot, không phải tuần hiện tại.")
     input_mode = st.radio("Nguồn dự báo", ["Lịch sử SKU–tuần", "Giao dịch gốc"], horizontal=True)
     uploaded = None
@@ -174,8 +209,9 @@ with tabs[5]:
     st.caption("Nếu tuần thiếu trong CSV, lịch được bổ sung với nhãn thiếu. Không gửi dữ liệu cá nhân.")
     if st.button("Chạy dự báo từ mô hình đã lưu"):
         try:
-            locked = json.loads((run_dir / "models/champion.json").read_text(encoding="utf-8"))
-            bundle = joblib.load(run_dir / "models" / locked["path"])
+            model_dir = demo_root / "model" if use_demo_package else run_dir / "models"
+            locked = json.loads((model_dir / "champion.json").read_text(encoding="utf-8"))
+            bundle = joblib.load(model_dir / locked["path"])
             if input_mode == "Giao dịch gốc":
                 if raw_orders is None or raw_lines is None:
                     raise ValueError("Cần tải lên cả SalesOrders.csv và SalesOrderLines.csv")
@@ -186,7 +222,10 @@ with tabs[5]:
                 st.dataframe(cleaning, hide_index=True)
                 st.info(f"Đã cách ly {len(rejected):,} dòng giao dịch; xem quy tắc tiền xử lý trong tài liệu.")
             else:
-                history = pd.read_csv(uploaded if uploaded else run_dir / "splits/ground_truth.csv", dtype={"SKU_ID": "string"}, parse_dates=["WeekStart"])
+                default_history = ROOT / "data/silver/current/sku_week.csv"
+                if not default_history.is_file():
+                    default_history = run_dir / "splits/ground_truth.csv"
+                history = pd.read_csv(uploaded if uploaded else default_history, dtype={"SKU_ID": "string"}, parse_dates=["WeekStart"])
             with threadpool_limits(limits=bundle["config"]["threads"]):
                 st.session_state["forecast_result"] = (str(run_dir), predict_next(history, bundle))
         except (ValueError, KeyError, pd.errors.ParserError) as exc:
@@ -247,6 +286,9 @@ with tabs[7]:
         st.subheader('RECOVERED: dữ liệu mới và đánh giá nghiệp vụ')
         template_zip = ROOT / "demo/input_templates/RECOVERED_HGB_7_source_templates.zip"
         st.download_button("Download input templates for the current HGB champion (ZIP)", template_zip.read_bytes(), "RECOVERED_HGB_7_source_templates.zip", "application/zip")
+        sample_zip = ROOT / "demo/input_data/RECOVERED_HGB_7_source_demo.zip"
+        if sample_zip.is_file():
+            st.download_button("Download populated raw-source demo ZIP (7 CSVs)", sample_zip.read_bytes(), sample_zip.name, "application/zip")
         completed=st.selectbox('Phiên bản phục vụ RECOVERED',completed_runs,format_func=lambda p:p.name)
         release=json.loads((completed/'manifest.json').read_text(encoding='utf-8'))
         selection=json.loads((completed/'reports/model_selection.json').read_text(encoding='utf-8')) if (completed/'reports/model_selection.json').exists() else {}
@@ -273,6 +315,7 @@ with tabs[7]:
         st.write('Dự báo RECOVERED từ nguồn mới')
         research_raw=st.text_input('Thư mục dữ liệu bán hàng, danh mục và tồn kho',str(ROOT/'data/raw'),key='research_raw')
         new_sources=st.file_uploader('Thay thế các CSV nguồn nếu có dữ liệu mới',type='csv',accept_multiple_files=True,key='research_sources')
+        source_zip=st.file_uploader('Hoặc tải lên ZIP chứa đủ 7 CSV nguồn',type='zip',key='research_source_zip')
         research_history=st.file_uploader('Lịch sử SKU–tuần mới (tùy chọn)',type='csv',key='research_history')
         research_closed=st.date_input('Tuần đã chốt cho dự báo RECOVERED',value=pd.Timestamp('2025-12-22').date(),key='research_closed')
         st.caption('Cần SalesOrders, SalesOrderLines, Products, ProductVariants, Subcategories, InventoryMovements và InventoryBalances. Có thể đổi thư mục nguồn hoặc tải CSV thay thế; các phép biến đổi đã học được giữ cố định.')
@@ -284,10 +327,32 @@ with tabs[7]:
                 request=ROOT/'artifacts/research_requests'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
                 staged=request/'source';staged.mkdir(parents=True)
                 allowed={name+'.csv' for name in ['SalesOrders','SalesOrderLines','Products','ProductVariants','Subcategories','InventoryMovements','InventoryBalances']}
+                if source_zip and new_sources:raise ValueError('Chọn một ZIP hoặc các CSV riêng, không tải cả hai kiểu cùng lúc')
+                zip_overrides={}
+                if source_zip:
+                    import io,zipfile
+                    try:
+                        with zipfile.ZipFile(io.BytesIO(source_zip.getvalue())) as archive:
+                            for member in archive.infolist():
+                                if member.is_dir():continue
+                                normalized=member.filename.replace('\\','/')
+                                parts=normalized.split('/')
+                                if normalized.startswith('/') or any(part=='..' for part in parts):
+                                    raise ValueError('ZIP chứa đường dẫn không an toàn')
+                                name=parts[-1]
+                                if not name.lower().endswith('.csv'):continue
+                                if name not in allowed:raise ValueError(f'CSV không được hỗ trợ trong ZIP: {name}')
+                                if name in zip_overrides:raise ValueError(f'ZIP bị trùng tên bảng: {name}')
+                                zip_overrides[name]=archive.read(member)
+                    except zipfile.BadZipFile as exc:
+                        raise ValueError('Tập tải lên không phải ZIP hợp lệ') from exc
+                    missing=allowed-set(zip_overrides)
+                    if missing:raise ValueError('ZIP thiếu bảng: '+', '.join(sorted(missing)))
                 overrides={item.name:item for item in new_sources}
                 if set(overrides)-allowed:raise ValueError('Chỉ tải lên các bảng nguồn được liệt kê')
                 for name in allowed:
-                    if name in overrides:(staged/name).write_bytes(overrides[name].getvalue())
+                    if name in zip_overrides:(staged/name).write_bytes(zip_overrides[name])
+                    elif name in overrides:(staged/name).write_bytes(overrides[name].getvalue())
                     else:shutil.copy2(Path(research_raw)/name,staged/name)
                 history=pd.read_csv(research_history,dtype={'SKU_ID':'string'},parse_dates=['WeekStart']) if research_history else None
                 with threadpool_limits(limits=2):

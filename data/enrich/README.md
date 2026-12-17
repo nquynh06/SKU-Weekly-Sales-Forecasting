@@ -1,3 +1,6 @@
-# Enrich layer
+# Enrich / Gold layer
 
-Enriched and causally recovered Delta snapshots are written per run under artifacts/end_to_end/<run_id>/data/gold/ and artifacts/missing_weeks/<run_id>/. This directory is reserved for portable enrich exports.
+- `current/recovered_features.parquet`: latest successfully completed Gold/Enrich feature table served by the HGB stability champion.
+- `versions/<run_id>/`: immutable Gold/Enrich feature snapshots produced by each full pipeline run.
+
+This project names the Gold feature layer `data/enrich/`. The full run provenance and per-run Delta Gold remain under `artifacts/end_to_end/<run_id>/lakehouse/gold/`; research cases remain under `artifacts/missing_weeks/<run_id>/`.
