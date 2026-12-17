@@ -1,6 +1,8 @@
 # Hoàn tất đối soát, kinh tế SKU và AccTEMPO phụ
 
-Run đã thực thi: `artifacts\limitations_completed\20261215T060127814985Z`. Ngày báo cáo: **15/12/2026**.
+**Đo lại cho release HGB hiện hành:** `artifacts/limitations_completed/20261217T095324922060Z`, gắn đúng release `artifacts/completed_project/20261216T070814719691Z`; xác minh hoàn tất (`72` hàng factor được tính lại, `72` lần replay xác suất, `unknown_labels_unchanged=true`). Xem [báo cáo AccTEMPO gắn release](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.md) và [JSON công thức/provenance](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.json). Bảng chi tiết bên dưới là phép đo trên cùng baseline/four-model inputs trước đó và giữ nguyên các kết quả; run mới xác nhận cùng kết quả với đúng release HGB hiện hành.
+
+Run gốc: `artifacts\limitations_completed\20261215T060127814985Z`. Ngày báo cáo ban đầu: **15/12/2026**.
 Đọc song song [ma trận yêu cầu giảng viên](lecturer_requirements_completion.md): đây là phần bổ sung cho các mục từng ghi giới hạn.
 
 | Phần trước đây còn giới hạn | Đã triển khai ở đâu | Cách làm và kết quả thực |
@@ -10,7 +12,7 @@ Run đã thực thi: `artifacts\limitations_completed\20261215T060127814985Z`. N
 | Timeliness chưa có số | `source_audit.delay_summary` | Đo order→sale movement/payment/shipment/delivery từ timestamp thật. Phân tách số âm, chưa quan sát, median/p90/p95 và các cửa sổ 1/3/7/14 ngày. Đây là operational latency, không gán thành SLA ingest quá khứ. |
 | Kappa chưa có phép đo thực | `source_audit.py`, `auxiliary_classification.py` | Kappa giữa hai kênh nghiệp vụ theo tier Train: 1.000000; kappa dự đoán so nhãn thật của 36 bộ phân loại được đo riêng. Hai loại này không phải đồng thuận của hai người. |
 | Cost chung cho mọi SKU | `source_audit.sku_economics`, `sku_costs.py` | 745 SKU có giá/cost/margin Train hợp lệ và lead time nhận hàng trong Train. Sáu kịch bản; bốn họ mô hình × ba tập đặc trưng, cùng cohort Test có nhãn và định giá được. Lượng quyết định làm tròn lên số nguyên. |
-| AccTEMPO để N/A | `auxiliary_classification.py`, `layered_acctempo.py`, `quality.acc_tempo` | Thực thi task phụ ba lớp: 36 model fits RAW/MEDIAN/MEAN × pha và 36 model fits so sánh Bronze/Silver/Gold; đo bốn chỉ số hiệu năng và đủ sáu sanity factors, dùng cùng nhãn/cohort khi so lớp dữ liệu. Tác vụ phân loại không thay thế hồi quy. |
+| AccTEMPO status trong release gây hiểu nhầm | `src/modeling/auxiliary_classification.py`, `src/modeling/layered_acctempo.py`, `src/workflow/quality.py`; `artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.json` | Đo lại và gắn đúng release HGB hiện hành: task phụ ba lớp có 36 model fits RAW/MEDIAN/MEAN × pha và 36 model fits Bronze/Silver/Gold; đủ bốn chỉ số performance, sáu sanity factors, M1/M2/M3 và replay. `NOT_APPLICABLE_TO_REGRESSION` chỉ áp dụng cho hồi quy doanh số; dashboard giờ hiển thị assessment phân loại riêng thay vì để người xem thấy mỗi N/A. |
 | Chưa thu thập arrival cho tương lai | `arrival_log.py`, lệnh `record-arrivals` | Nhật ký SQLite first-observed có hash nguồn và timestamp UTC thật, giữ timestamp cũ khi chạy lặp. Đợt nạp lịch sử ban đầu là backfill và bị loại khỏi SLA prospective. Chưa có tuần mới sau khi khởi động collector thì mẫu prospective bằng 0. |
 
 ## Thời gian nghiệp vụ và lỗi cần điều tra
@@ -68,6 +70,8 @@ Mức giảm chi phí kịch bản trung tâm của RECOVERED so với RAW, cùn
 Đây là kết quả trên cohort được định giá và nhãn biết, không suy rộng thành lợi nhuận toàn danh mục. AccTEMPO phụ bên dưới lại chọn RAW, nên không có kết luận rằng mọi cách bù/làm giàu đều tốt hơn trên mọi tác vụ.
 
 ## AccTEMPO phụ và cách đọc
+
+**Số đo gắn với HGB release hiện hành:** Validation M1 cho RAW/MEDIAN/MEAN lần lượt **0,7030/0,6609/0,6520**; trên cùng task so layer Bronze/Silver/Gold là **0,7022/0,7030/0,6870**. Test chỉ báo cáo: RAW/MEDIAN/MEAN **0,6970/0,6562/0,6482**; Bronze/Silver/Gold **0,6967/0,6970/0,6797**. Đây là score của tác vụ phân loại phụ, không phải score của hồi quy HGB. Test không tham gia lựa chọn; Validation chọn RAW cho biến thể imputations và Silver cho so sánh layer.
 
 Lớp LOW/MID/HIGH là tercile của lượng bán quan sát **Train**. Tuần không có nhãn vẫn NA và bị loại khỏi supervised scoring; không trở thành lớp LOW/zero.
 Cohort cố định theo lịch có ít nhất 13 tuần trước nhãn; mỗi pha chỉ mở 3/6/9/11 bước lịch sử cũ nhất trong cửa sổ 13 tuần. Vì vậy bằng chứng cuối mỗi pha cách nhãn 11/8/5/3 tuần. Không phải bốn tập Test khác nhau.

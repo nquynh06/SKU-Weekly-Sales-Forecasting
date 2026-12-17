@@ -103,7 +103,31 @@ with tabs[1]:
         series = history.loc[history.check.eq(history_check)].pivot_table(index="run_id", columns="layer", values="score")
         if not series.empty:
             st.line_chart(series)
-    st.json(json.loads((run_dir / "reports/acctempo_status.json").read_text(encoding="utf-8")))
+    acctempo_status=json.loads((run_dir / "reports/acctempo_status.json").read_text(encoding="utf-8"))
+    st.caption("AccTEMPO không áp trực tiếp cho hồi quy lượng bán. Kiểm tra artifact bổ sung đã đo trên tác vụ phân loại sớm cùng baseline để xem kết quả phù hợp với định nghĩa của phương pháp.")
+    matching_acctempo=[]
+    for extension in sorted((ROOT/'artifacts/limitations_completed').glob('*'),reverse=True):
+        manifest_path=extension/'manifest.json'
+        summary_path=extension/'reports/acctempo_assessment.json'
+        if not manifest_path.exists() or not summary_path.exists():
+            continue
+        extension_manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
+        if extension_manifest.get('status')=='completed' and Path(extension_manifest.get('baseline_run','')).resolve()==run_dir.resolve():
+            matching_acctempo.append(extension)
+    if matching_acctempo:
+        assessment=matching_acctempo[0]
+        st.success(f"AccTEMPO đã đo cho tác vụ phân loại ba mức, gắn với release {json.loads((assessment/'reports/acctempo_assessment.json').read_text(encoding='utf-8'))['completed_project_release_run_id']}.")
+        st.dataframe(pd.read_csv(assessment/'auxiliary/validation_AccTEMPO_M1.csv'),hide_index=True)
+        st.dataframe(pd.read_csv(assessment/'auxiliary/test_AccTEMPO_M1.csv'),hide_index=True)
+        layer_file=assessment/'auxiliary/layers/layer_acctempo_m1.csv'
+        if layer_file.exists():
+            st.dataframe(pd.read_csv(layer_file),hide_index=True)
+        st.caption("M1/M2/M3 và các thành phần được ghi trong artifact bổ sung. Đây là adaptation ba lớp doanh số, không phải điểm AccTEMPO của hồi quy H=1; Test chỉ báo cáo, không chọn mô hình/layer.")
+        with st.expander('Định nghĩa, công thức và provenance AccTEMPO'):
+            st.json(json.loads((assessment/'reports/acctempo_assessment.json').read_text(encoding='utf-8')))
+            st.json(acctempo_status)
+    else:
+        st.json(acctempo_status)
 with tabs[2]:
     comparison = load("models/comparison.csv")
     st.caption("MAE chính; RMSE và WAPE bổ sung. Xếp hạng trên common: giao SKU–tuần có dự báo của tất cả cấu hình trong run. Own dùng để kiểm tra độ phủ.")

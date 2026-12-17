@@ -191,7 +191,7 @@ class RecurrentProbe:
 
 def run_auxiliary(panel,config,policy,output):
     from pathlib import Path
-    from .contracts import fingerprint
+    from src.workflow.contracts import fingerprint
     output=Path(output);output.mkdir(parents=True,exist_ok=True);(output/'models').mkdir()
     options=policy['auxiliary'];data=panel.sort_values(KEYS).reset_index(drop=True).copy()
     if options['class_quantiles']!=[1/3,2/3]:raise ValueError('Auxiliary task requires fixed Train terciles')
