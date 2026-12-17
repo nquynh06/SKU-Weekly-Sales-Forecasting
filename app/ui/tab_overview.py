@@ -12,6 +12,7 @@ import streamlit as st
 from config import ACCENT, SEMANTIC_NEG, SEMANTIC_POS, SEMANTIC_WARN
 from db.queries import WarehouseStatus
 from services.exporter import build_excel_workbook
+from services.forecasting import build_policy_tradeoff_table
 from ui.components import fmt_int, fmt_money_compact, fmt_qty, render_card_head, render_kpi_card
 from ui.styles import configure_altair
 
@@ -25,6 +26,7 @@ def render_overview_tab(
     forecast_week_str: str,
     horizon_weeks: int,
     target_cover_weeks: float,
+    anomaly_threshold_pct: float = 25.0,
 ) -> None:
     if fc_view.empty:
         st.info("Không có sản phẩm nào khớp với bộ lọc hiện tại. Hãy nới lỏng bộ lọc ở thanh bên trái.")
@@ -138,7 +140,9 @@ def render_overview_tab(
                 rop_line_val = None
             else:
                 series_df = (
-                    hist_panel[hist_panel["SKU_ID"].astype(str) == selected_scope][["WeekStart", "Actual_Quantity"]]
+                    hist_panel[
+                        (hist_panel["SKU_ID"].astype(str) == selected_scope) & hist_panel["Actual_Quantity"].notna()
+                    ][["WeekStart", "Actual_Quantity"]]
                     .rename(columns={"Actual_Quantity": "Quantity"})
                     .sort_values("WeekStart")
                     .tail(20)
@@ -244,7 +248,7 @@ def render_overview_tab(
         with st.container(border=True):
             render_card_head(
                 "Cảnh báo biến động bất thường",
-                "So sánh dự báo tuần tới với trung bình 4 tuần gần nhất (ngưỡng ±25%)",
+                f"So sánh dự báo tuần tới với trung bình 4 tuần gần nhất (ngưỡng ±{anomaly_threshold_pct:.0f}%)",
             )
             anom_mode = st.selectbox(
                 "Nhóm biến động",
@@ -260,7 +264,7 @@ def render_overview_tab(
 
             if anom_top.empty:
                 st.markdown(
-                    '<div class="prio-meta" style="padding:16px 0;">Không có mã sản phẩm nào biến động bất thường vượt ngưỡng ±25% trong phạm vi lọc.</div>',
+                    f'<div class="prio-meta" style="padding:16px 0;">Không có mã sản phẩm nào biến động bất thường vượt ngưỡng ±{anomaly_threshold_pct:.0f}% trong phạm vi lọc.</div>',
                     unsafe_allow_html=True,
                 )
             else:
@@ -272,6 +276,7 @@ def render_overview_tab(
                     bar_col = SEMANTIC_WARN if is_surge else SEMANTIC_NEG
                     pct_bar = min(100.0, max(12.0, abs(float(r.Anomaly_Delta_Pct))))
                     pname = str(getattr(r, "product_name", r.SKU_ID))
+                    reason_txt = str(getattr(r, "Main_Reason", ""))
                     name_line = (
                         f'<div class="prio-name">{html.escape(pname)}</div>'
                         if pname and pname != str(r.SKU_ID)
@@ -283,7 +288,7 @@ def render_overview_tab(
                         f'<div class="prio-sku"><span class="dot {dot_cls}"></span>'
                         f'<span>{html.escape(str(r.SKU_ID))}</span></div>'
                         f'{name_line}'
-                        f'<div class="prio-meta">Dự báo {fmt_qty(r.Predicted_Quantity)} sp · TB 4 tuần {fmt_qty(r.Rolling_4W_Avg)} sp</div>'
+                        f'<div class="prio-meta">{html.escape(reason_txt)}</div>'
                         '</div>'
                         f'<div class="prio-po {po_cls}">{float(r.Anomaly_Delta_Pct):+.1f}%</div>'
                         '<div class="prio-bar-track">'
@@ -340,9 +345,9 @@ def render_overview_tab(
             tbl_dict.update(
                 {
                     "So với TB 4 tuần": tbl["Anomaly_Delta_Pct"],
-                    "Mức biến động": tbl["Anomaly_Status"],
                     "Tồn kho hiện tại": tbl["Available_Stock"],
                     "Gợi ý nhập thêm": tbl["Suggested_PO_Qty"],
+                    "Lý do chính": tbl["Main_Reason"],
                     "Đề xuất hành động": tbl["Action_Note"],
                 }
             )
@@ -397,6 +402,7 @@ def render_overview_tab(
                     "Ton_Kho_Hien_Tai": fc_view["Available_Stock"],
                     "Goi_Y_Nhap_Them": fc_view["Suggested_PO_Qty"],
                     "Tinh_Trang_Kho": fc_view["Risk_Status"],
+                    "Ly_Do_Chinh": fc_view["Main_Reason"],
                     "De_Xuat_Hanh_Dong": fc_view["Action_Note"],
                 }
             )
@@ -438,4 +444,25 @@ def render_overview_tab(
                 mime="text/csv",
                 type="secondary",
                 use_container_width=True,
+            )
+
+    if dw_status.has_inventory:
+        st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            render_card_head(
+                "Bảng đánh đổi giá trị nghiệp vụ theo mức dự trữ mục tiêu (1 – 4 tuần)",
+                "So sánh trực tiếp chi phí vốn nhập hàng với doanh thu bảo vệ và lợi nhuận gộp kỳ vọng khi thay đổi chính sách tồn kho",
+            )
+            tradeoff_df = build_policy_tradeoff_table(fc_view)
+            st.dataframe(
+                tradeoff_df,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Mặt hàng cần nhập": st.column_config.NumberColumn(format="%d"),
+                    "Tổng SL nhập (sp)": st.column_config.NumberColumn(format="%,.0f"),
+                    "Chi phí vốn nhập": st.column_config.NumberColumn(format="%,.0f"),
+                    "Doanh thu bảo vệ": st.column_config.NumberColumn(format="%,.0f"),
+                    "Lợi nhuận gộp kỳ vọng": st.column_config.NumberColumn(format="%,.0f"),
+                },
             )

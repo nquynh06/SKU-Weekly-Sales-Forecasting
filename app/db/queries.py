@@ -17,7 +17,7 @@ from db.connection import query_df
 BRAND_SQL_EXPR = (
     "CASE WHEN CHARINDEX(N' ', LTRIM(s.product_name)) > 1 "
     "THEN LEFT(LTRIM(s.product_name), CHARINDEX(N' ', LTRIM(s.product_name)) - 1) "
-    "ELSE N'Khác' END"
+    "ELSE N'Other' END"
 )
 
 
@@ -40,10 +40,10 @@ class WarehouseStatus:
 def _extract_brand_name(product_name: str, sku_id: str) -> str:
     txt = str(product_name or "").strip()
     if not txt or txt == str(sku_id).strip():
-        return "Khác"
+        return "Other"
     first = txt.split()[0]
     if first.upper().startswith("SKU"):
-        return "Khác"
+        return "Other"
     return first
 
 
@@ -136,7 +136,7 @@ def get_sku_master(cfg: SQLServerConfig) -> pd.DataFrame:
         SELECT
             sku_id AS SKU_ID,
             COALESCE(NULLIF(product_name, N''), sku_id) AS product_name,
-            COALESCE(NULLIF(subcategory_name, N''), N'Chưa phân loại') AS subcategory_name,
+            COALESCE(NULLIF(subcategory_name, N''), N'Unknown') AS subcategory_name,
             unit_price AS avg_selling_price,
             unit_cost AS avg_unit_cost,
             CASE WHEN unit_price > 0

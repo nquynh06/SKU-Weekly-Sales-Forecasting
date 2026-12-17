@@ -32,6 +32,7 @@ from config import ACTIVE_MODEL_DISPLAY_NAME, ACTIVE_MODEL_FILENAME, APP_DIR
 
 PROJECT_ROOT = APP_DIR.parent
 COMPLETED_RELEASES_DIR = PROJECT_ROOT / "artifacts" / "completed_project"
+DATA_SERVE_MODEL_DIR = PROJECT_ROOT / "data" / "serve" / "current" / "model"
 STAGED_BRONZE_DIR = APP_DIR / "upload_ready" / "_staged_bronze"
 RECOVERED_RUN_OUTPUT_DIR = APP_DIR / "upload_ready" / "_recovered_hgb_cache"
 
@@ -94,6 +95,92 @@ def find_latest_completed_release() -> Optional[Path]:
     return None
 
 
+def load_official_report_benchmark() -> Tuple[pd.DataFrame, Optional[Dict[str, Any]]]:
+    """
+    Read the official multi-model benchmark table (`rolling_origin_check.csv`) and
+    `model_selection.json` from the latest pulled `artifacts/completed_project/*/reports/`.
+    """
+    if not COMPLETED_RELEASES_DIR.exists():
+        return pd.DataFrame(), None
+
+    for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
+        rep_dir = folder / "reports"
+        chk_csv = rep_dir / "rolling_origin_check.csv"
+        sel_json = rep_dir / "model_selection.json"
+        if chk_csv.is_file():
+            try:
+                raw = pd.read_csv(chk_csv)
+                latest_origin = raw["origin"].max()
+                sub = raw[raw["origin"] == latest_origin].copy()
+                bench = pd.DataFrame(
+                    {
+                        "Mô hình": sub["model"].astype(str),
+                        "Số mẫu kiểm thử": pd.to_numeric(sub["n"], errors="coerce").fillna(0).astype(int),
+                        "MAE (sp)": pd.to_numeric(sub["mae"], errors="coerce").round(3),
+                        "RMSE (sp)": pd.to_numeric(sub["rmse"], errors="coerce").round(3),
+                        "WAPE (%)": pd.to_numeric(sub["wape_pct"], errors="coerce").round(2),
+                        "Độ lệch (Bias)": pd.to_numeric(sub["bias"], errors="coerce").round(3),
+                    }
+                ).sort_values("MAE (sp)", ascending=True).reset_index(drop=True)
+                meta = json.loads(sel_json.read_text(encoding="utf-8")) if sel_json.is_file() else {}
+                meta["release_id"] = folder.name
+                meta["origin"] = str(latest_origin)
+                return bench, meta
+            except Exception:
+                continue
+    return pd.DataFrame(), None
+
+
+def build_policy_tradeoff_table(fc_view: pd.DataFrame) -> pd.DataFrame:
+    """
+    Build the business trade-off table across target inventory cover levels (1..4 weeks)
+    so decision-makers immediately see capital cost vs protected revenue & gross profit.
+    """
+    if fc_view.empty:
+        return pd.DataFrame()
+
+    rows = []
+    for cover_w in (1.0, 2.0, 3.0, 4.0):
+        need_cnt = 0
+        tot_po = 0.0
+        tot_cost = 0.0
+        protected_rev = 0.0
+        projected_gp = 0.0
+        for r in fc_view.itertuples(index=False):
+            pred = float(r.Predicted_Quantity)
+            avail = None if pd.isna(r.Available_Stock) else float(r.Available_Stock)
+            rop = 0.0 if pd.isna(r.Reorder_Point) else float(r.Reorder_Point)
+            safety = 0.0 if pd.isna(r.Safety_Stock) else float(r.Safety_Stock)
+            price = float(r.avg_selling_price)
+            ucost = float(r.effective_unit_cost)
+            margin_unit = max(0.0, price - ucost)
+
+            if avail is None:
+                continue
+            cover = (avail / pred) if pred > 0.05 else 99.0
+            target_stock = max(rop + pred, safety + cover_w * pred)
+            need = (avail < pred) or (avail < rop) or (cover < cover_w)
+            po_qty = float(math.ceil(max(0.0, target_stock - avail))) if (need and pred > 0) else 0.0
+            if po_qty > 0:
+                need_cnt += 1
+            tot_po += po_qty
+            tot_cost += po_qty * ucost
+            post_stock = avail + po_qty
+            sold_w = min(pred * cover_w, post_stock)
+            protected_rev += sold_w * price
+            projected_gp += sold_w * margin_unit
+
+        rows.append(
+            {
+                "Mức dự trữ": f"{cover_w:.0f} tuần",
+                "Mặt hàng cần nhập": need_cnt,
+                "Tổng SL nhập (sp)": round(tot_po, 0),
+                "Chi phí vốn nhập": round(tot_cost, 0),
+                "Doanh thu bảo vệ": round(protected_rev, 0),
+                "Lợi nhuận gộp kỳ vọng": round(projected_gp, 0),
+            }
+        )
+    return pd.DataFrame(rows)
 def _unwrap_estimator(artifact: Any) -> Any:
     if isinstance(artifact, dict):
         for key in ("model", "estimator", "regressor", "pipeline"):
@@ -325,16 +412,28 @@ def _run_recovered_hgb_parity(
     return out, parity_mode, err_note
 
 
-def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame) -> pd.DataFrame:
+def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame, max_date_str: Optional[str] = None) -> pd.DataFrame:
     """
     Build strictly causal (no time leakage) SKU-Week historical panel + next-week target rows
-    directly from SQL Server `fact_sales` joined with `dim_date`.
+    aligned with `src/serving/serving.py`:
+      - Truncates any incomplete trailing week (only uses full Mon-Sun closed weeks).
+      - Leaves missing weeks without transactions as NaN (`unverified_no_sale`) — NEVER fabricates zero labels.
     """
     if weekly_sales.empty:
         return pd.DataFrame()
 
     df = weekly_sales.copy()
     df["WeekStart"] = pd.to_datetime(df["WeekStart"])
+
+    # Drop partial trailing week (e.g. Dec 29-31 when data ends Wednesday 2025-12-31)
+    if max_date_str:
+        max_dt = pd.Timestamp(max_date_str)
+        last_mon = max_dt - pd.Timedelta(days=max_dt.dayofweek)
+        if max_dt.dayofweek < 6:
+            closed_mon = last_mon - pd.Timedelta(days=7)
+            if (df["WeekStart"] <= closed_mon).any():
+                df = df[df["WeekStart"] <= closed_mon].copy()
+
     global_max_week = df["WeekStart"].max()
 
     panels: List[pd.DataFrame] = []
@@ -346,8 +445,7 @@ def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame) -> pd.DataFrame:
             on=["SKU_ID", "WeekStart"],
             how="left",
         )
-        merged["Actual_Quantity"] = merged["Actual_Quantity"].fillna(0.0)
-        merged["Actual_Revenue"] = merged["Actual_Revenue"].fillna(0.0)
+        # Preserve NaN for unverified no-sale weeks (matches business_data_contract.md)
         merged["Row_Type"] = "HISTORICAL"
         merged["active_age"] = np.arange(len(merged), dtype=float)
         panels.append(merged)
@@ -414,7 +512,7 @@ def _forecast_recursive_horizon(
     sku_histories: Dict[str, List[float]] = {}
     sku_base_age: Dict[str, float] = {}
     for sku, grp in hist_df.groupby("SKU_ID", sort=False):
-        vals = grp["Actual_Quantity"].fillna(0.0).to_numpy(dtype=float)
+        vals = grp["Actual_Quantity"].to_numpy(dtype=float)
         sku_histories[str(sku)] = list(vals[-8:])
         sku_base_age[str(sku)] = float(grp["active_age"].iloc[-1])
 
@@ -442,14 +540,18 @@ def _forecast_recursive_horizon(
         for sku in skus:
             h = sku_histories[sku]
             n = len(h)
-            w4 = h[-4:] if n > 0 else [0.0]
-            w8 = h[-8:] if n > 0 else [0.0]
+            w4 = [v for v in h[-4:] if np.isfinite(v)]
+            w8 = [v for v in h[-8:] if np.isfinite(v)]
             l1 = h[-1] if n >= 1 else np.nan
             l2 = h[-2] if n >= 2 else np.nan
             l3 = h[-3] if n >= 3 else np.nan
             l4 = h[-4] if n >= 4 else np.nan
             l8 = h[-8] if n >= 8 else np.nan
-            slope4 = ((-1.5 * l4 - 0.5 * l3 + 0.5 * l2 + 1.5 * l1) / 5.0) if n >= 4 else 0.0
+            slope4 = (
+                ((-1.5 * l4 - 0.5 * l3 + 0.5 * l2 + 1.5 * l1) / 5.0)
+                if (n >= 4 and all(np.isfinite(v) for v in (l1, l2, l3, l4)))
+                else np.nan
+            )
             feat_rows.append(
                 {
                     "lag_1": l1,
@@ -457,8 +559,8 @@ def _forecast_recursive_horizon(
                     "lag_3": l3,
                     "lag_4": l4,
                     "lag_8": l8,
-                    "rolling_mean_4": float(np.mean(w4)),
-                    "rolling_mean_8": float(np.mean(w8)),
+                    "rolling_mean_4": float(np.mean(w4)) if w4 else np.nan,
+                    "rolling_mean_8": float(np.mean(w8)) if w8 else np.nan,
                     "rolling_std_4": float(np.std(w4, ddof=1)) if len(w4) >= 2 else 0.0,
                     "trend_slope_4": slope4,
                     "month": month_v,
@@ -512,6 +614,7 @@ def run_enterprise_forecast(
     inventory_sku_df: Optional[pd.DataFrame] = None,
     target_cover_weeks: float = 2.0,
     horizon_weeks: int = 1,
+    anomaly_threshold_pct: float = 25.0,
     max_date_str: Optional[str] = None,
     explicit_closed_week: Optional[str] = None,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
@@ -581,7 +684,8 @@ def run_enterprise_forecast(
     )
     out["WoW_Change_Pct"] = np.round(wow_pct, 1)
 
-    # UC-04: Anomaly detection vs Rolling 4-Week Average (+/- 25%)
+    # UC-04: Anomaly detection vs Rolling 4-Week Average (configurable slider threshold)
+    thr = max(5.0, float(anomaly_threshold_pct))
     anom_pct = np.divide(
         (preds - r4) * 100.0,
         r4,
@@ -590,9 +694,9 @@ def run_enterprise_forecast(
     )
     out["Anomaly_Delta_Pct"] = np.round(anom_pct, 1)
     out["Anomaly_Status"] = np.where(
-        (r4 >= 1.0) & (anom_pct >= ANOMALY_SURGE_PCT),
+        (r4 >= 1.0) & (anom_pct >= thr),
         "Tăng đột biến",
-        np.where((r4 >= 1.0) & (anom_pct <= ANOMALY_DROP_PCT), "Sụt giảm mạnh", "Ổn định"),
+        np.where((r4 >= 1.0) & (anom_pct <= -thr), "Sụt giảm mạnh", "Ổn định"),
     )
 
     if sku_master_df is not None and not sku_master_df.empty:
@@ -652,9 +756,12 @@ def run_enterprise_forecast(
     risk_list: List[str] = []
     rev_risk_list: List[float] = []
     action_list: List[str] = []
+    reason_list: List[str] = []
 
     for row in out.itertuples(index=False):
         pred = float(row.Predicted_Quantity)
+        r4_val = float(row.Rolling_4W_Avg)
+        delta_pct = float(row.Anomaly_Delta_Pct)
         avail = None if pd.isna(row.Available_Stock) else float(row.Available_Stock)
         rop = 0.0 if pd.isna(row.Reorder_Point) else float(row.Reorder_Point)
         safety = 0.0 if pd.isna(row.Safety_Stock) else float(row.Safety_Stock)
@@ -668,10 +775,13 @@ def run_enterprise_forecast(
             risk_list.append("Chưa có số liệu kho")
             if anom_st == "Tăng đột biến":
                 action_list.append("Chuẩn bị nguồn hàng tăng cường")
+                reason_list.append(f"Nhu cầu dự kiến tăng {delta_pct:+.0f}% so với TB 4 tuần ({r4_val:.1f} → {pred:.1f} sp)")
             elif anom_st == "Sụt giảm mạnh":
                 action_list.append("Rà soát giá bán và sức mua")
+                reason_list.append(f"Nhu cầu dự kiến giảm {delta_pct:.0f}% so với TB 4 tuần ({r4_val:.1f} → {pred:.1f} sp)")
             else:
                 action_list.append("Theo dõi bình thường")
+                reason_list.append(f"Sức bán ổn định quanh TB 4 tuần ({r4_val:.1f} sp)")
             continue
 
         cover = round(avail / pred, 2) if pred > 0.05 else (99.0 if avail > 0 else 0.0)
@@ -688,20 +798,27 @@ def run_enterprise_forecast(
         if pred > 0 and (avail < pred or cover < 1.0):
             risk_list.append("Sắp hết hàng")
             action_list.append("Đặt nhập khẩn cấp ngay trong tuần")
+            extra = f"; nhu cầu tăng {delta_pct:+.0f}% so với TB 4 tuần" if anom_st == "Tăng đột biến" else ""
+            reason_list.append(f"Tồn kho {avail:.0f} sp thấp hơn dự kiến bán ({pred:.1f} sp), chỉ đủ bán {cover:.1f} tuần{extra}")
         elif pred > 0 and (avail < rop or cover < target_cover_weeks):
             risk_list.append("Nên nhập thêm")
             action_list.append("Lên đơn bổ sung theo mức dự trữ")
+            reason_list.append(f"Tồn kho {avail:.0f} sp chỉ đủ bán {cover:.1f} tuần (dưới mục tiêu {target_cover_weeks:.1f} tuần)")
         elif cover > 8.0 and avail > 0:
             risk_list.append("Tồn kho nhiều")
             action_list.append("Ưu tiên đẩy bán / chạy khuyến mãi")
+            reason_list.append(f"Tồn kho {avail:.0f} sp đủ bán {min(cover, 99.0):.0f} tuần; có nguy cơ tồn đọng vốn")
         else:
             risk_list.append("An toàn")
             if anom_st == "Tăng đột biến":
                 action_list.append("Theo dõi sát sức bán tăng đột biến")
+                reason_list.append(f"Dự báo tăng {delta_pct:+.0f}% so với TB 4 tuần ({r4_val:.1f} → {pred:.1f} sp); tồn kho tạm đủ")
             elif anom_st == "Sụt giảm mạnh":
                 action_list.append("Kiểm tra nguyên nhân giảm sức mua")
+                reason_list.append(f"Dự báo giảm {delta_pct:.0f}% so với TB 4 tuần ({r4_val:.1f} → {pred:.1f} sp)")
             else:
                 action_list.append("Duy trì kế hoạch hiện tại")
+                reason_list.append(f"Sức bán ổn định ({pred:.1f} sp/tuần); tồn kho đủ bán {cover:.1f} tuần")
 
     out["Stock_Cover_Weeks"] = cover_list
     out["Suggested_PO_Qty"] = po_list
@@ -713,6 +830,7 @@ def run_enterprise_forecast(
     out["Revenue_At_Risk"] = rev_risk_list
     out["Risk_Status"] = risk_list
     out["Action_Note"] = action_list
+    out["Main_Reason"] = reason_list
 
     risk_order = {
         "Sắp hết hàng": 0,
@@ -786,7 +904,9 @@ def compute_model_performance(
                 eval_df = None
 
     if eval_df is None:
-        hist = panel[(panel["Row_Type"] == "HISTORICAL") & panel["lag_1"].notna()].copy()
+        hist = panel[
+            (panel["Row_Type"] == "HISTORICAL") & panel["Actual_Quantity"].notna() & panel["lag_1"].notna()
+        ].copy()
         if hist.empty or prod_model.artifact is None:
             empty_m = _calc_metrics(np.array([]), np.array([]))
             return {

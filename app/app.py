@@ -78,12 +78,12 @@ def get_production_model(override_filename: Optional[str] = None) -> LoadedProdu
 
 @st.cache_data(ttl=300)
 def load_dw_forecast_inputs(
-    server: str, database: str, sales_rows_key: int
+    server: str, database: str, sales_rows_key: int, max_date_str: Optional[str] = None
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Read persistent weekly sales, SKU master, and inventory directly from SQL Server."""
     cfg = SQLServerConfig(server=server, database=database)
     weekly_df = get_weekly_sales_from_dw(cfg)
-    panel_df = build_feature_panel_from_weekly(weekly_df)
+    panel_df = build_feature_panel_from_weekly(weekly_df, max_date_str=max_date_str)
     sku_master = get_sku_master(cfg)
     inv_sku = get_inventory_by_sku(cfg)
     return panel_df, sku_master, inv_sku
@@ -131,8 +131,20 @@ def main() -> None:
                 max_value=4.0,
                 value=2.0,
                 step=0.5,
-                help="Số tuần hàng muốn luôn có sẵn trong kho để hệ thống tính lượng nên nhập thêm",
+                help="Điều chỉnh mức dự trữ để xem ngay sự đánh đổi giữa chi phí nhập hàng và doanh thu bảo vệ",
             )
+            anomaly_threshold_pct = st.slider(
+                "Ngưỡng cảnh báo biến động (%)",
+                min_value=15,
+                max_value=50,
+                value=25,
+                step=5,
+                help="Mức tăng hoặc giảm so với trung bình 4 tuần gần nhất để gắn cờ bất thường",
+            )
+            if st.button("Chạy mô hình dự báo", type="primary", use_container_width=True):
+                load_dw_forecast_inputs.clear()
+                st.session_state["last_run_notice"] = "Đã chạy lại mô hình HGB đã huấn luyện sẵn trên dữ liệu kho hiện tại."
+                st.rerun()
 
             filter_opts = get_filter_options(sql_cfg)
             st.markdown('<div class="sidebar-section">Bộ lọc dữ liệu</div>', unsafe_allow_html=True)
@@ -172,6 +184,7 @@ def main() -> None:
         else:
             horizon_weeks = 1
             target_cover_weeks = 2.0
+            anomaly_threshold_pct = 25
             filter_opts = {"subcategories": [], "brands": [], "channels": []}
             sel_subcategories = []
             sel_brands = []
@@ -209,7 +222,10 @@ def main() -> None:
                 with st.spinner("Đang kiểm tra, làm sạch và lưu dữ liệu vào hệ thống..."):
                     full_bundle = parse_uploaded_items(uploaded_items)
                     if not full_bundle.has_required_sales:
-                        st.error("Thiếu tệp bán hàng bắt buộc: " + ", ".join(full_bundle.missing_required_labels()))
+                        if full_bundle.warnings:
+                            st.error(" · ".join(full_bundle.warnings[:3]))
+                        else:
+                            st.error("Thiếu tệp bán hàng bắt buộc: " + ", ".join(full_bundle.missing_required_labels()))
                     else:
                         dq_counts = load_bronze_bundle_into_warehouse(full_bundle, sql_cfg)
                         st.session_state["last_dq_summary"] = dq_counts
@@ -232,6 +248,7 @@ def main() -> None:
         server=sql_cfg.server,
         database=sql_cfg.database,
         sales_rows_key=dw_status.sales_rows,
+        max_date_str=dw_status.date_max or None,
     )
     if panel_df.empty:
         render_empty_warehouse_state(prod_model.display_name, dw_status.database)
@@ -244,6 +261,7 @@ def main() -> None:
         inventory_sku_df=inv_sku_df if dw_status.has_inventory else None,
         target_cover_weeks=target_cover_weeks,
         horizon_weeks=horizon_weeks,
+        anomaly_threshold_pct=float(anomaly_threshold_pct),
         max_date_str=dw_status.date_max or None,
     )
     perf = compute_model_performance(
@@ -300,6 +318,7 @@ def main() -> None:
             forecast_week_str=forecast_week_str,
             horizon_weeks=horizon_weeks,
             target_cover_weeks=target_cover_weeks,
+            anomaly_threshold_pct=float(anomaly_threshold_pct),
         )
 
     with tab_analytics:

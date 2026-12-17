@@ -52,7 +52,8 @@ header[data-testid="stHeader"] { background: transparent; height: 1.5rem; }
 section[data-testid="stSidebar"] {
     background-color: var(--card);
     border-right: 1px solid var(--hairline);
-    width: 280px !important;
+    min-width: 296px !important;
+    width: 296px !important;
 }
 section[data-testid="stSidebar"] > div:first-child {
     padding-top: 20px;
@@ -72,14 +73,19 @@ div[data-testid="stSlider"] div[data-testid="stSliderThumbValue"] {
     color: var(--accent) !important;
     font-family: 'IBM Plex Mono', monospace !important;
 }
-span[data-baseweb="tag"] {
+[data-baseweb="tag"],
+span[data-baseweb="tag"],
+section[data-testid="stSidebar"] [data-baseweb="tag"] {
     background-color: var(--raised) !important;
     color: var(--text-1) !important;
     border: 1px solid var(--hairline-strong) !important;
     border-radius: 6px !important;
     font-size: 12px !important;
 }
-span[data-baseweb="tag"] svg { fill: var(--text-3) !important; }
+[data-baseweb="tag"] span,
+span[data-baseweb="tag"] span { color: var(--text-1) !important; }
+[data-baseweb="tag"] svg,
+span[data-baseweb="tag"] svg { fill: var(--text-3) !important; color: var(--text-3) !important; }
 
 /* Brand header */
 .brand-row {

@@ -44,7 +44,7 @@ BEGIN
         sku_key           INT            IDENTITY(1,1) NOT NULL PRIMARY KEY,
         sku_id            NVARCHAR(64)   NOT NULL UNIQUE,
         product_name      NVARCHAR(200)  NOT NULL DEFAULT N'',
-        subcategory_name  NVARCHAR(128)  NOT NULL DEFAULT N'Chưa phân loại',
+        subcategory_name  NVARCHAR(128)  NOT NULL DEFAULT N'Unknown',
         unit_price        DECIMAL(18,2)  NOT NULL DEFAULT 0,
         unit_cost         DECIMAL(18,2)  NOT NULL DEFAULT 0,
         available_stock   DECIMAL(18,2)  NULL,

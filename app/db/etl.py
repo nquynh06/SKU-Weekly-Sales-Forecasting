@@ -1,26 +1,20 @@
 """
-Explicit 7-Table Bronze ETL Pipeline (RECOVERED HGB Source Contract)
---------------------------------------------------------------------
-Accepts multiple raw source CSV files (or a .zip archive containing them):
-  Required (2):
-    1. SalesOrders.csv
-    2. SalesOrderLines.csv
-  Catalog & Inventory Enrichment (5):
-    3. Products.csv
-    4. ProductVariants.csv
-    5. Subcategories.csv
-    6. InventoryBalances.csv
-    7. InventoryMovements.csv
-
-Performs silent Bronze -> Silver cleaning, aligns with project rules
-(Completed orders only, Monday-Sunday weekly grain, __UNKNOWN__ for online
-orders without physical location, 100% source-grounded columns with no ABC/XYZ),
-and loads the clean 1-Fact + 5-Dimension Weekly Star Schema into SQL Server.
+7-Table Bronze ETL Pipeline — 100% Aligned with HGB Core Preprocessing
+----------------------------------------------------------------------
+Uses the EXACT same transaction-cleaning contract as `src/data/clean_transactions.py`
+and `src/serving/serving.py`:
+  - Drops exact duplicate rows BEFORE joining (SalesOrders & SalesOrderLines).
+  - Quarantines conflicting duplicate IDs (duplicated(keep=False)) on SalesOrderID & SalesOrderLineID.
+  - Parses OrderDate with format='mixed'; normalizes OrderStatus (complete/completed only).
+  - Excludes missing keys, invalid dates, Quantity <= 0; retains valid lines with zero price or missing cost.
+  - Preserves pure original English data values in SQL Server DW_RetailSales (no Vietnamese text injected).
+  - Stages untouched raw CSV bytes into `_staged_bronze/` so `predict_research` runs bit-for-bit identically.
 """
 
 from __future__ import annotations
 
 import io
+import sys
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +25,13 @@ import pandas as pd
 
 from config import APP_DIR, SQLServerConfig
 from db.connection import bulk_insert, ensure_database_and_schema, get_connection
+
+PROJECT_ROOT = APP_DIR.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.data.clean_transactions import clean_transactions as core_clean_transactions
+from src.data.clean_transactions import duplicate_drop, normalize_id
 
 BRONZE_TABLE_SPECS: List[Tuple[str, str, bool]] = [
     ("sales_orders", "SalesOrders.csv", True),
@@ -46,13 +47,12 @@ CANONICAL_BRONZE_FILENAMES: Dict[str, str] = {key: fname for key, fname, _ in BR
 
 RAW_STAGING_DIR: Path = APP_DIR / "upload_ready" / "_staged_bronze"
 
-COMPLETED_STATUSES = {"complete", "completed"}
-
-CHANNEL_LABELS = {
-    "CHN0000001": "Cửa hàng bán lẻ",
-    "CHN0000002": "Thương mại điện tử",
-    "CHN0000003": "Kênh doanh nghiệp (B2B)",
-    "CHN_DIRECT": "Kênh mặc định",
+# Authentic English channel names from SalesChannels.csv (fallback when SalesChannels.csv not uploaded)
+DEFAULT_CHANNEL_NAMES = {
+    "CHN0000001": "Physical Store",
+    "CHN0000002": "Website",
+    "CHN0000003": "Mobile App",
+    "CHN_DIRECT": "Direct",
 }
 
 
@@ -84,8 +84,23 @@ class BronzeSourceBundle:
         return missing
 
 
+def _read_csv_bytes(raw_bytes: bytes, headers_only: bool) -> pd.DataFrame:
+    """Match `src/data/clean_transactions.py` utf-8-sig / cp1252 string-preserving CSV reader."""
+    read_kwargs = {"nrows": 1} if headers_only else {"dtype": "string", "low_memory": False}
+    for enc in ("utf-8-sig", "cp1252", "latin1"):
+        try:
+            df = pd.read_csv(io.BytesIO(raw_bytes), encoding=enc, **read_kwargs)
+            df.columns = df.columns.str.strip()
+            return df
+        except UnicodeDecodeError:
+            continue
+    df = pd.read_csv(io.BytesIO(raw_bytes), **read_kwargs)
+    df.columns = df.columns.str.strip()
+    return df
+
+
 def _identify_bronze_table(filename: str, columns: List[str]) -> Optional[str]:
-    """Identify which of the 7 Bronze templates (or pre-joined sales) a CSV represents."""
+    """Identify which of the 7 Bronze templates (or optional lookup tables) a CSV represents."""
     cols = {c.strip() for c in columns}
     fname = filename.lower().replace("_cleaned", "").replace("-", "").replace("_", "")
 
@@ -105,6 +120,12 @@ def _identify_bronze_table(filename: str, columns: List[str]) -> Optional[str]:
         return "product_variants"
     if {"SubcategoryID", "SubcategoryName"}.issubset(cols):
         return "subcategories"
+    if {"SalesChannelID", "ChannelName"}.issubset(cols):
+        return "sales_channels"
+    if {"LocationID", "LocationName"}.issubset(cols):
+        return "locations"
+    if {"PromotionID", "PromotionName"}.issubset(cols):
+        return "promotions"
     if {"OrderDate", "SKU_ID", "Quantity"}.issubset(cols) or {"WeekStart", "SKU_ID", "WeeklyQuantity"}.issubset(cols):
         return "prejoined_sales"
 
@@ -116,6 +137,9 @@ def _identify_bronze_table(filename: str, columns: List[str]) -> Optional[str]:
         "subcategories.csv": "subcategories",
         "inventorybalances.csv": "inventory_balances",
         "inventorymovements.csv": "inventory_movements",
+        "saleschannels.csv": "sales_channels",
+        "locations.csv": "locations",
+        "promotions.csv": "promotions",
     }
     base = fname.split("/")[-1].split("\\")[-1]
     return name_map.get(base)
@@ -152,8 +176,7 @@ def _parse_uploaded_items(items: List[Tuple[str, bytes]], headers_only: bool) ->
 
     for cname, cbytes in csv_blobs:
         try:
-            read_kwargs = {"nrows": 1} if headers_only else {"low_memory": False}
-            df = pd.read_csv(io.BytesIO(cbytes), **read_kwargs)
+            df = _read_csv_bytes(cbytes, headers_only=headers_only)
         except Exception as exc:
             bundle.warnings.append(f"Lỗi đọc tệp `{cname}`: {exc}")
             continue
@@ -177,9 +200,8 @@ def _parse_uploaded_items(items: List[Tuple[str, bytes]], headers_only: bool) ->
 
 def stage_bronze_files_for_recovered_hgb(bundle: BronzeSourceBundle) -> Optional[Path]:
     """
-    Save the uploaded canonical 7 Bronze CSV files into `app/upload_ready/_staged_bronze/`
-    so the official RECOVERED HGB serving pipeline (`predict_research`) can run on them
-    for 100% bit-for-bit forecast parity with `app/workflow_dashboard.py`.
+    Save untouched raw CSV bytes into `app/upload_ready/_staged_bronze/` so
+    `src.workflow.research_serving.predict_research` runs on exact source inputs.
     """
     if not bundle.raw_bytes:
         return None
@@ -193,21 +215,36 @@ def stage_bronze_files_for_recovered_hgb(bundle: BronzeSourceBundle) -> Optional
     return RAW_STAGING_DIR
 
 
-def _normalize_sales_columns(df: pd.DataFrame) -> pd.DataFrame:
-    rename_candidates = {
-        "SalesOrderID": "OrderID",
-        "ProductVariantID": "SKU_ID",
-        "SKU": "SKU_ID",
-        "OrderQty": "Quantity",
-        "WeeklyQuantity": "Quantity",
-        "WeekStart": "OrderDate",
-        "LineTotal": "Revenue",
+def _load_optional_english_lookup(
+    bundle: BronzeSourceBundle, bundle_key: str, filename_stem: str, id_col: str, name_col: str
+) -> Dict[str, str]:
+    """
+    Resolve authentic English dimension names (Channels, Locations, Promotions):
+      1. Uploaded CSV if included in the bundle.
+      2. Local repo reference table (`data/raw/<stem>.csv` or `data/silver/legacy_lab/<stem>_cleaned.csv`).
+    """
+    df = bundle.tables.get(bundle_key)
+    if df is None:
+        candidates = [
+            PROJECT_ROOT / "data" / "raw" / f"{filename_stem}.csv",
+            PROJECT_ROOT / "data" / "silver" / "legacy_lab" / f"{filename_stem}_cleaned.csv",
+        ]
+        for path in candidates:
+            if path.is_file():
+                try:
+                    df = pd.read_csv(path, dtype="string", encoding="utf-8-sig", low_memory=False)
+                    df.columns = df.columns.str.strip()
+                    break
+                except Exception:
+                    df = None
+    if df is None or df.empty or not {id_col, name_col}.issubset(df.columns):
+        return {}
+    clean = df[[id_col, name_col]].drop_duplicates(subset=[id_col], keep="first").dropna(subset=[id_col])
+    return {
+        str(k).strip(): str(v).strip()
+        for k, v in zip(clean[id_col], clean[name_col])
+        if pd.notna(v) and str(v).strip()
     }
-    out = df.copy()
-    for src, dst in rename_candidates.items():
-        if src in out.columns and dst not in out.columns:
-            out = out.rename(columns={src: dst})
-    return out
 
 
 def _normalize_inventory_balances(df: Optional[pd.DataFrame]) -> Optional[pd.DataFrame]:
@@ -233,35 +270,18 @@ def _normalize_inventory_balances(df: Optional[pd.DataFrame]) -> Optional[pd.Dat
             out[col] = 0.0
         out[col] = pd.to_numeric(out[col], errors="coerce").fillna(0.0)
     out["SKU_ID"] = out["SKU_ID"].astype(str).str.strip()
-    out["LocationID"] = out["LocationID"].fillna("__UNKNOWN__").astype(str).str.strip().replace("", "__UNKNOWN__")
+    out["LocationID"] = (
+        out["LocationID"].fillna("__UNKNOWN__").astype(str).str.strip().replace({"": "__UNKNOWN__", "nan": "__UNKNOWN__"})
+    )
     return out
 
 
-def _build_joined_sales_from_bronze(bundle: BronzeSourceBundle) -> pd.DataFrame:
-    """Join SalesOrderLines (many) -> SalesOrders (one) with deduplication."""
-    if "sales_orders" in bundle.tables and "sales_order_lines" in bundle.tables:
-        orders = bundle.tables["sales_orders"].drop_duplicates().copy()
-        lines = bundle.tables["sales_order_lines"].drop_duplicates().copy()
-
-        orders["SalesOrderID"] = orders["SalesOrderID"].astype(str).str.strip()
-        orders = orders.drop_duplicates(subset=["SalesOrderID"], keep="first")
-
-        lines["SalesOrderID"] = lines["SalesOrderID"].astype(str).str.strip()
-        order_cols = [
-            c
-            for c in ["SalesOrderID", "OrderDate", "SalesChannelID", "SalesLocationID", "OrderStatus"]
-            if c in orders.columns
-        ]
-        return lines.merge(orders[order_cols], on="SalesOrderID", how="inner")
-
-    if "prejoined_sales" in bundle.tables:
-        return bundle.tables["prejoined_sales"].copy()
-
-    raise ValueError("Thiếu tệp bắt buộc: cần có SalesOrders.csv và SalesOrderLines.csv.")
-
-
 def _build_catalog_lookup(bundle: BronzeSourceBundle) -> pd.DataFrame:
-    """Join ProductVariants -> Products -> Subcategories for product_name & subcategory_name."""
+    """
+    Exact catalog join mirroring `src/enrich/research_features.py`:
+    ProductVariants (SKU_ID) -> Products (ProductID) -> Subcategories (SubcategoryID).
+    Preserves pure English ModelName, ColorName, and SubcategoryName (fallback: 'Unknown').
+    """
     pv = bundle.tables.get("product_variants")
     prod = bundle.tables.get("products")
     sub = bundle.tables.get("subcategories")
@@ -269,22 +289,25 @@ def _build_catalog_lookup(bundle: BronzeSourceBundle) -> pd.DataFrame:
     if pv is None or pv.empty or "SKU_ID" not in pv.columns:
         return pd.DataFrame(columns=["SKU_ID", "product_name", "subcategory_name"])
 
-    cat = pv.drop_duplicates(subset=["SKU_ID"], keep="first").copy()
-    cat["SKU_ID"] = cat["SKU_ID"].astype(str).str.strip()
+    cat = pv.drop_duplicates().copy()
+    cat["SKU_ID"] = normalize_id(cat["SKU_ID"])
+    cat = cat[cat["SKU_ID"].notna()].drop_duplicates(subset=["SKU_ID"], keep="first")
 
     if prod is not None and not prod.empty and "ProductID" in cat.columns and "ProductID" in prod.columns:
-        prod_clean = prod.drop_duplicates(subset=["ProductID"], keep="first").copy()
-        prod_clean["ProductID"] = prod_clean["ProductID"].astype(str).str.strip()
-        cat["ProductID"] = cat["ProductID"].astype(str).str.strip()
+        prod_clean = prod.drop_duplicates().copy()
+        prod_clean["ProductID"] = normalize_id(prod_clean["ProductID"])
+        prod_clean = prod_clean[prod_clean["ProductID"].notna()].drop_duplicates(subset=["ProductID"], keep="first")
+        cat["ProductID"] = normalize_id(cat["ProductID"])
         keep_p = [c for c in ["ProductID", "ModelName", "SubcategoryID"] if c in prod_clean.columns]
-        cat = cat.merge(prod_clean[keep_p], on="ProductID", how="left")
+        cat = cat.merge(prod_clean[keep_p], on="ProductID", how="left", validate="many_to_one")
 
     if sub is not None and not sub.empty and "SubcategoryID" in cat.columns and "SubcategoryID" in sub.columns:
-        sub_clean = sub.drop_duplicates(subset=["SubcategoryID"], keep="first").copy()
-        sub_clean["SubcategoryID"] = sub_clean["SubcategoryID"].astype(str).str.strip()
-        cat["SubcategoryID"] = cat["SubcategoryID"].astype(str).str.strip()
+        sub_clean = sub.drop_duplicates().copy()
+        sub_clean["SubcategoryID"] = normalize_id(sub_clean["SubcategoryID"])
+        sub_clean = sub_clean[sub_clean["SubcategoryID"].notna()].drop_duplicates(subset=["SubcategoryID"], keep="first")
+        cat["SubcategoryID"] = normalize_id(cat["SubcategoryID"])
         keep_s = [c for c in ["SubcategoryID", "SubcategoryName"] if c in sub_clean.columns]
-        cat = cat.merge(sub_clean[keep_s], on="SubcategoryID", how="left")
+        cat = cat.merge(sub_clean[keep_s], on="SubcategoryID", how="left", validate="many_to_one")
 
     base_name = (
         cat["ModelName"].fillna("").astype(str).str.strip()
@@ -299,61 +322,116 @@ def _build_catalog_lookup(bundle: BronzeSourceBundle) -> pd.DataFrame:
     full_name = np.where(
         (base_name != "") & (color != ""),
         base_name + " (" + color + ")",
-        np.where(base_name != "", base_name, cat["SKU_ID"]),
+        np.where(base_name != "", base_name, cat["SKU_ID"].astype(str)),
     )
     sub_name = (
-        cat["SubcategoryName"].fillna("Chưa phân loại").astype(str).str.strip().replace("", "Chưa phân loại")
+        cat["SubcategoryName"].fillna("Unknown").astype(str).str.strip().replace("", "Unknown")
         if "SubcategoryName" in cat.columns
-        else "Chưa phân loại"
+        else "Unknown"
     )
-    return pd.DataFrame({"SKU_ID": cat["SKU_ID"], "product_name": full_name, "subcategory_name": sub_name})
-
-
-def _clean_sales_staging(raw_df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, int]]:
-    """Silent DQ Gate (UC-06.1): deduplicate, filter non-completed orders, validate dates & quantities."""
-    df = _normalize_sales_columns(raw_df)
-    raw_rows = len(df)
-
-    df = df.drop_duplicates().copy()
-    dedup_removed = raw_rows - len(df)
-
-    cancelled_removed = 0
-    if "OrderStatus" in df.columns:
-        before_st = len(df)
-        status_norm = df["OrderStatus"].astype(str).str.strip().str.lower()
-        if status_norm.isin(COMPLETED_STATUSES).any():
-            df = df[status_norm.isin(COMPLETED_STATUSES)].copy()
-        else:
-            df = df[~status_norm.isin({"cancelled", "canceled", "cancel"})].copy()
-        cancelled_removed = before_st - len(df)
-
-    if "label_status" in df.columns:
-        df = df[df["label_status"].astype(str).str.lower() != "unverified_no_sale"].copy()
-
-    before_date = len(df)
-    df["OrderDate"] = pd.to_datetime(df["OrderDate"], errors="coerce")
-    df = df[df["OrderDate"].notna()].copy()
-
-    # Guard against stray future/invalid dates in B-Tech 2023-2025 snapshot
-    in_btech_scope = (df["OrderDate"] >= pd.Timestamp("2023-01-01")) & (
-        df["OrderDate"] <= pd.Timestamp("2025-12-31")
+    return pd.DataFrame(
+        {"SKU_ID": cat["SKU_ID"].astype(str), "product_name": full_name, "subcategory_name": sub_name}
     )
-    if len(df) > 0 and (in_btech_scope.mean() >= 0.90):
-        df = df[in_btech_scope].copy()
-    invalid_date_removed = before_date - len(df)
 
-    before_qty = len(df)
-    df["Quantity"] = pd.to_numeric(df["Quantity"], errors="coerce")
-    df = df[df["Quantity"].notna() & np.isfinite(df["Quantity"]) & (df["Quantity"] > 0) & df["SKU_ID"].notna()].copy()
+
+def _clean_with_core_hgb_contract(bundle: BronzeSourceBundle) -> Tuple[pd.DataFrame, Dict[str, int]]:
+    """
+    Clean sales transactions using the EXACT `src.data.clean_transactions.clean_transactions`
+    implementation so gross units, order counts, duplicate removal, and conflicting-key
+    quarantine match the externally trained HGB pipeline 100% identically.
+    """
+    if "sales_orders" in bundle.tables and "sales_order_lines" in bundle.tables:
+        orders_raw = bundle.tables["sales_orders"].copy()
+        lines_raw = bundle.tables["sales_order_lines"].copy()
+        for tbl in (orders_raw, lines_raw):
+            if "_SourceRow" not in tbl.columns:
+                tbl.insert(0, "_SourceRow", np.arange(2, len(tbl) + 2))
+
+        valid, excluded, _report = core_clean_transactions(orders_raw, lines_raw)
+
+        # Attach SalesChannelID & SalesLocationID from conflict-free orders (exact match to src/serving/serving.py)
+        orders_dedup, _ = duplicate_drop(orders_raw)
+        orders_dedup["SalesOrderID"] = normalize_id(orders_dedup["SalesOrderID"])
+        conflict_mask = orders_dedup["SalesOrderID"].notna() & orders_dedup["SalesOrderID"].duplicated(keep=False)
+        orders_clean = orders_dedup.loc[~conflict_mask & orders_dedup["SalesOrderID"].notna()].copy()
+
+        meta_cols = ["SalesOrderID"] + [
+            c for c in ("SalesChannelID", "SalesLocationID") if c in orders_clean.columns
+        ]
+        df = valid.merge(orders_clean[meta_cols], on="SalesOrderID", how="left", validate="many_to_one")
+
+        reason_counts = excluded["_ExcludeReason"].value_counts().to_dict() if not excluded.empty else {}
+        dq_summary = {
+            "raw_rows": int(len(lines_raw)),
+            "clean_rows": int(len(df)),
+            "dedup_removed": int(reason_counts.get("exact_duplicate_sales_line", 0)),
+            "cancelled_removed": int(
+                reason_counts.get("cancelled_order", 0) + reason_counts.get("unknown_order_status", 0)
+            ),
+            "invalid_date_removed": int(
+                reason_counts.get("invalid_order_date", 0)
+                + reason_counts.get("missing_parent_sales_order", 0)
+                + reason_counts.get("conflicting_sales_order_id", 0)
+                + reason_counts.get("conflicting_sales_order_line_id", 0)
+            ),
+            "invalid_qty_removed": int(
+                reason_counts.get("invalid_quantity", 0)
+                + reason_counts.get("missing_sku_id", 0)
+                + reason_counts.get("missing_sales_order_id", 0)
+                + reason_counts.get("missing_sales_order_line_id", 0)
+            ),
+        }
+    elif "prejoined_sales" in bundle.tables:
+        df = bundle.tables["prejoined_sales"].copy()
+        rename_map = {
+            "OrderID": "SalesOrderID",
+            "ProductVariantID": "SKU_ID",
+            "SKU": "SKU_ID",
+            "OrderQty": "Quantity",
+            "WeeklyQuantity": "Quantity",
+            "WeekStart": "OrderDate",
+            "LineTotal": "Revenue",
+        }
+        for src, dst in rename_map.items():
+            if src in df.columns and dst not in df.columns:
+                df = df.rename(columns={src: dst})
+        raw_rows = len(df)
+        df = df.drop_duplicates().copy()
+        dedup_removed = raw_rows - len(df)
+        cancelled_removed = 0
+        if "OrderStatus" in df.columns:
+            b4 = len(df)
+            st = df["OrderStatus"].astype(str).str.strip().str.lower()
+            df = df[st.isin({"complete", "completed"})].copy()
+            cancelled_removed = b4 - len(df)
+        b4_d = len(df)
+        df["OrderDate"] = pd.to_datetime(df["OrderDate"], errors="coerce", format="mixed")
+        df = df[df["OrderDate"].notna()].copy()
+        inv_d = b4_d - len(df)
+        b4_q = len(df)
+        df["Quantity"] = pd.to_numeric(df["Quantity"], errors="coerce")
+        df = df[df["Quantity"].notna() & np.isfinite(df["Quantity"]) & (df["Quantity"] > 0)].copy()
+        df["SKU_ID"] = normalize_id(df["SKU_ID"])
+        df = df[df["SKU_ID"].notna()].copy()
+        inv_q = b4_q - len(df)
+        if "SalesOrderID" not in df.columns:
+            df["SalesOrderID"] = [f"ORD_{i + 1:07d}" for i in range(len(df))]
+        dq_summary = {
+            "raw_rows": int(raw_rows),
+            "clean_rows": int(len(df)),
+            "dedup_removed": int(dedup_removed),
+            "cancelled_removed": int(cancelled_removed),
+            "invalid_date_removed": int(inv_d),
+            "invalid_qty_removed": int(inv_q),
+        }
+    else:
+        raise ValueError("Missing required files: SalesOrders.csv and SalesOrderLines.csv.")
+
+    # Standardize keys & numeric financial fields (keeping zero-price / missing-cost lines intact)
+    df["OrderID"] = df["SalesOrderID"].astype(str).str.strip()
     df["SKU_ID"] = df["SKU_ID"].astype(str).str.strip()
-    df = df[df["SKU_ID"] != ""].copy()
-    invalid_qty_removed = before_qty - len(df)
+    df["Quantity"] = pd.to_numeric(df["Quantity"], errors="coerce").astype(float)
 
-    if "OrderID" not in df.columns:
-        df["OrderID"] = [f"ORD_{i + 1:07d}" for i in range(len(df))]
-    df["OrderID"] = df["OrderID"].astype(str).str.strip()
-
-    # Online orders without physical store map to __UNKNOWN__ (matching src/serving/serving.py)
     if "SalesLocationID" not in df.columns:
         df["SalesLocationID"] = "__UNKNOWN__"
     df["SalesLocationID"] = (
@@ -361,19 +439,27 @@ def _clean_sales_staging(raw_df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, 
         .fillna("__UNKNOWN__")
         .astype(str)
         .str.strip()
-        .replace({"": "__UNKNOWN__", "nan": "__UNKNOWN__", "None": "__UNKNOWN__"})
+        .replace({"": "__UNKNOWN__", "nan": "__UNKNOWN__", "None": "__UNKNOWN__", "<NA>": "__UNKNOWN__"})
     )
 
     if "SalesChannelID" not in df.columns:
         df["SalesChannelID"] = "CHN_DIRECT"
     df["SalesChannelID"] = (
-        df["SalesChannelID"].fillna("CHN_DIRECT").astype(str).str.strip().replace({"": "CHN_DIRECT", "nan": "CHN_DIRECT"})
+        df["SalesChannelID"]
+        .fillna("CHN_DIRECT")
+        .astype(str)
+        .str.strip()
+        .replace({"": "CHN_DIRECT", "nan": "CHN_DIRECT", "<NA>": "CHN_DIRECT"})
     )
 
     if "PromotionID" not in df.columns:
         df["PromotionID"] = "NO_PROMO"
     df["PromotionID"] = (
-        df["PromotionID"].fillna("NO_PROMO").astype(str).str.strip().replace({"": "NO_PROMO", "nan": "NO_PROMO"})
+        df["PromotionID"]
+        .fillna("NO_PROMO")
+        .astype(str)
+        .str.strip()
+        .replace({"": "NO_PROMO", "nan": "NO_PROMO", "<NA>": "NO_PROMO"})
     )
 
     for num_col in ["RegularUnitPrice", "ActualSellingPrice", "UnitCostAtSale", "Revenue"]:
@@ -384,60 +470,42 @@ def _clean_sales_staging(raw_df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, 
 
     if df["ActualSellingPrice"].isna().all() and df["Revenue"].notna().any():
         df["ActualSellingPrice"] = (df["Revenue"] / df["Quantity"]).fillna(0.0)
-    df["ActualSellingPrice"] = df["ActualSellingPrice"].fillna(0.0).clip(lower=0.0)
-    df["RegularUnitPrice"] = df["RegularUnitPrice"].fillna(df["ActualSellingPrice"]).clip(lower=0.0)
-    df["UnitCostAtSale"] = df["UnitCostAtSale"].fillna(0.0).clip(lower=0.0)
+    # Match src/serving/serving.py: revenue counts valid nonnegative ActualSellingPrice
+    valid_price = df["ActualSellingPrice"].where(df["ActualSellingPrice"].ge(0)).fillna(0.0)
+    valid_reg = df["RegularUnitPrice"].where(df["RegularUnitPrice"].ge(0)).fillna(valid_price)
+    valid_cost = df["UnitCostAtSale"].where(df["UnitCostAtSale"].ge(0)).fillna(0.0)
 
-    df["Revenue"] = (df["Quantity"] * df["ActualSellingPrice"]).round(2)
-    df["GrossProfit"] = (df["Revenue"] - df["Quantity"] * df["UnitCostAtSale"]).round(2)
-    df["DiscountAmount"] = (
-        (df["RegularUnitPrice"] - df["ActualSellingPrice"]).clip(lower=0.0) * df["Quantity"]
-    ).round(2)
+    df["ActualSellingPrice"] = valid_price
+    df["RegularUnitPrice"] = valid_reg
+    df["UnitCostAtSale"] = valid_cost
+    df["Revenue"] = (df["Quantity"] * valid_price).round(2)
+    df["GrossProfit"] = (df["Revenue"] - df["Quantity"] * valid_cost).round(2)
+    df["DiscountAmount"] = ((valid_reg - valid_price).clip(lower=0.0) * df["Quantity"]).round(2)
 
-    # Canonical date and Monday-Sunday week start
-    order_day = df["OrderDate"].dt.normalize()
-    df["OrderDay"] = order_day
-    df["WeekStart"] = order_day - pd.to_timedelta(order_day.dt.dayofweek, unit="D")
-    dq_summary = {
-        "raw_rows": int(raw_rows),
-        "clean_rows": int(len(df)),
-        "dedup_removed": int(dedup_removed),
-        "cancelled_removed": int(cancelled_removed),
-        "invalid_date_removed": int(invalid_date_removed),
-        "invalid_qty_removed": int(invalid_qty_removed),
-    }
+    df["OrderDay"] = pd.to_datetime(df["OrderDate"]).dt.normalize()
+    df["WeekStart"] = df["OrderDay"] - pd.to_timedelta(df["OrderDay"].dt.dayofweek, unit="D")
     return df.reset_index(drop=True), dq_summary
-
-
-def _format_location_name(loc_id: str) -> str:
-    if loc_id == "__UNKNOWN__":
-        return "Đơn online / Không gắn kho"
-    digits = "".join(ch for ch in loc_id if ch.isdigit())
-    if digits:
-        return f"Điểm bán {int(digits):02d}"
-    return loc_id
-
-
-def _format_promo_name(promo_id: str) -> str:
-    if promo_id == "NO_PROMO":
-        return "Giá niêm yết (Không KM)"
-    digits = "".join(ch for ch in promo_id if ch.isdigit())
-    if digits:
-        return f"Chiến dịch KM #{int(digits):02d}"
-    return promo_id
 
 
 def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServerConfig) -> Dict[str, int]:
     """
-    Run silent ETL across the 7 Bronze source tables and load the clean
-    1-Fact (`fact_weekly_sales`) + 5-Dimension Star Schema into SQL Server (`DW_RetailSales`).
+    Run HGB-aligned ETL across the 7 Bronze source tables and load the clean
+    1-Fact (`fact_sales`) + 5-Dimension Star Schema into SQL Server (`DW_RetailSales`)
+    with 100% authentic English source values.
     """
     stage_bronze_files_for_recovered_hgb(bundle)
 
-    raw_sales = _build_joined_sales_from_bronze(bundle)
-    cleaned, dq_summary = _clean_sales_staging(raw_sales)
+    cleaned, dq_summary = _clean_with_core_hgb_contract(bundle)
     inv_df = _normalize_inventory_balances(bundle.tables.get("inventory_balances"))
     catalog_df = _build_catalog_lookup(bundle)
+
+    # Authentic English dimension name lookups (from uploaded CSVs or local repo tables)
+    channel_names = {
+        **DEFAULT_CHANNEL_NAMES,
+        **_load_optional_english_lookup(bundle, "sales_channels", "SalesChannels", "SalesChannelID", "ChannelName"),
+    }
+    location_names = _load_optional_english_lookup(bundle, "locations", "Locations", "LocationID", "LocationName")
+    promo_names = _load_optional_english_lookup(bundle, "promotions", "Promotions", "PromotionID", "PromotionName")
 
     ensure_database_and_schema(cfg)
 
@@ -450,6 +518,7 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
         if cleaned.empty:
             conn.commit()
             return {
+                **dq_summary,
                 "fact_sales": 0,
                 "dim_date": 0,
                 "dim_sku": 0,
@@ -458,7 +527,7 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
                 "dim_promotion": 0,
             }
 
-        # 1. dbo.dim_date (6 cols — daily + week_start + month + quarter + year)
+        # 1. dbo.dim_date (6 cols)
         unique_dates = pd.Series(sorted(cleaned["OrderDay"].unique()))
         week_starts = unique_dates - pd.to_timedelta(unique_dates.dt.dayofweek, unit="D")
         dim_date_df = pd.DataFrame(
@@ -473,7 +542,7 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
         )
         bulk_insert(conn, "dim_date", list(dim_date_df.columns), dim_date_df)
 
-        # 2. dbo.dim_sku (9 cols — 100% source-grounded, no ABC/XYZ)
+        # 2. dbo.dim_sku (9 cols — 100% English source values)
         sku_sales = (
             cleaned.groupby("SKU_ID", as_index=False)
             .agg(
@@ -511,11 +580,11 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
             sku_sales = sku_sales.merge(catalog_df, on="SKU_ID", how="left")
         else:
             sku_sales["product_name"] = sku_sales["SKU_ID"]
-            sku_sales["subcategory_name"] = "Chưa phân loại"
+            sku_sales["subcategory_name"] = "Unknown"
 
         sku_sales["product_name"] = sku_sales["product_name"].fillna(sku_sales["SKU_ID"]).astype(str).str.slice(0, 200)
         sku_sales["subcategory_name"] = (
-            sku_sales["subcategory_name"].fillna("Chưa phân loại").astype(str).str.slice(0, 128)
+            sku_sales["subcategory_name"].fillna("Unknown").astype(str).str.slice(0, 128)
         )
 
         dim_sku_df = pd.DataFrame(
@@ -532,7 +601,7 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
         )
         bulk_insert(conn, "dim_sku", list(dim_sku_df.columns), dim_sku_df)
 
-        # 3. dbo.dim_location (5 cols)
+        # 3. dbo.dim_location (5 cols — authentic English location names + __UNKNOWN__)
         all_locs = set(cleaned["SalesLocationID"].unique())
         if inv_df is not None:
             all_locs.update(inv_df["LocationID"].unique())
@@ -550,12 +619,17 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
         )
         loc_rows = []
         for loc_id in sorted(all_locs):
+            loc_name = (
+                "Unknown / no physical location"
+                if loc_id == "__UNKNOWN__"
+                else location_names.get(loc_id, loc_id)
+            )
             if not inv_by_loc.empty and loc_id in inv_by_loc.index:
                 r = inv_by_loc.loc[loc_id]
                 loc_rows.append(
                     {
                         "location_id": loc_id,
-                        "location_name": _format_location_name(loc_id),
+                        "location_name": loc_name,
                         "total_stock_units": round(float(r["total_stock_units"]), 2),
                         "inventory_value": round(float(r["inventory_value"]), 2),
                     }
@@ -564,7 +638,7 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
                 loc_rows.append(
                     {
                         "location_id": loc_id,
-                        "location_name": _format_location_name(loc_id),
+                        "location_name": loc_name,
                         "total_stock_units": 0.0,
                         "inventory_value": 0.0,
                     }
@@ -572,21 +646,21 @@ def load_bronze_bundle_into_warehouse(bundle: BronzeSourceBundle, cfg: SQLServer
         dim_loc_df = pd.DataFrame(loc_rows)
         bulk_insert(conn, "dim_location", list(dim_loc_df.columns), dim_loc_df)
 
-        # 4. dbo.dim_channel (3 cols)
+        # 4. dbo.dim_channel (3 cols — authentic English channel names)
         dim_chn_df = pd.DataFrame(
             [
-                {"channel_id": cid, "channel_name": CHANNEL_LABELS.get(cid, f"Kênh {cid}")}
+                {"channel_id": cid, "channel_name": channel_names.get(cid, cid)}
                 for cid in sorted(cleaned["SalesChannelID"].unique())
             ]
         )
         bulk_insert(conn, "dim_channel", list(dim_chn_df.columns), dim_chn_df)
 
-        # 5. dbo.dim_promotion (4 cols)
+        # 5. dbo.dim_promotion (4 cols — authentic English promotion names)
         dim_promo_df = pd.DataFrame(
             [
                 {
                     "promotion_id": pid,
-                    "promotion_name": _format_promo_name(pid),
+                    "promotion_name": "No Promotion" if pid == "NO_PROMO" else promo_names.get(pid, pid),
                     "is_promoted": 0 if pid == "NO_PROMO" else 1,
                 }
                 for pid in sorted(cleaned["PromotionID"].unique())
