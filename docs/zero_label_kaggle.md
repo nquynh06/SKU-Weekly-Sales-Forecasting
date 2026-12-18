@@ -2,7 +2,7 @@
 
 ## An toàn tài khoản
 
-Token từng gửi trong chat phải được **revoke** tại <https://www.kaggle.com/settings/api>. Không dùng lại token đó. Tạo token mới, lưu cục bộ tại `/home/hexx/.kaggle/access_token`, quyền file `600`; không đặt token trong repo, notebook, dataset hoặc tin nhắn. Gói này không đọc, lưu hay upload token.
+Token từng gửi trong chat cần được **revoke** tại <https://www.kaggle.com/settings/api> và thay bằng token mới. Credential local nằm tại `/home/hexx/.kaggle/access_token`, quyền file `600`; không đặt token trong repo, notebook hoặc dataset. Gói chuyển máy không đọc, lưu hay upload token. Notebook không cần token để chạy sau khi job đã submit.
 
 ## Gói chuyển máy
 
@@ -42,7 +42,7 @@ Chọn output mới mỗi lần. Khi tiến trình local đang chạy, gói ch�
 
 ## Upload bằng API sau khi đã thay token an toàn
 
-Cần Kaggle CLI riêng ngoài môi trường ML, username Kaggle xác thực và metadata tạo với `--owner`. Không có CLI Kaggle trong dependencies ML; không cài vào môi trường ML chỉ để upload. Cài công cụ qua `uv tool install kaggle` nếu máy có `uv`.
+Cần Kaggle CLI riêng ngoài môi trường ML, username Kaggle xác thực và metadata tạo với `--owner`. Không có CLI Kaggle trong dependencies ML; không cài vào môi trường ML chỉ để upload. Bản CLI `kaggle==2.2.5` hiện cần bổ sung `six` do lỗi dependency của CLI: dùng `uv tool install --with six kaggle` nếu máy có `uv`.
 
 - `kaggle datasets create -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/dataset`: mặc định private; **không** thêm `--public`.
 - Sau khi dataset xử lý thành công: `kaggle kernels push -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/kernel` để submit server execution.
@@ -52,4 +52,25 @@ Không tự push kết quả từ notebook sang GitHub: notebook không chứa G
 
 ## Kiểm tra gói thực tế
 
-Gói local hiện có kích thước khoảng 4,6 MB. Đã giải nén sang thư mục tạm tách biệt, xác minh toàn bộ checksum, nạp checkpoint và chạy feature builder với **117.260 dòng / 190 đặc trưng**. Bộ test đạt **65 passed, 1 skipped**; bao gồm privacy allowlist, metadata private, cú pháp notebook và resume ranking. Đây là kiểm tra local, không phải xác nhận đã chạy thành công trên máy chủ Kaggle. Chưa upload hoặc tạo job khi chưa có token mới được lưu an toàn.
+Gói local ban đầu khoảng 4,6 MB; bản upload có thêm candidate cache, khoảng 5 MB. Đã giải nén sang thư mục tạm tách biệt, xác minh toàn bộ checksum, nạp checkpoint và chạy feature builder với **117.260 dòng / 190 đặc trưng**. Bộ test đạt **65 passed, 1 skipped**; bao gồm privacy allowlist, metadata private, cú pháp notebook và resume ranking. Đây là kiểm tra local, không phải xác nhận ranking cloud đã hoàn thành.
+
+## Handoff Kaggle đã xác nhận — 18/12/2026
+
+- Notebook: <https://www.kaggle.com/code/hexx123/sku-zero-label-paired-ranking>, version 1, ID `153070071`.
+- Dataset: <https://www.kaggle.com/datasets/hexx123/sku-zero-label-ranking-input>, version 1, ID `14551675`.
+- API xác nhận dataset `ready`, dataset và notebook đều **private**, CPU, Internet bật, server status **RUNNING** tại thời điểm handoff.
+- Đã dừng lượt training local, bảo toàn checkpoint. Gói upload tiếp tục từ `select_1`, `score_2_select_2`; checkpoint local mới hơn có thêm `score_3_select_3` nhưng không tự ghép vào job cloud đang chạy.
+- Log cloud chưa trả nội dung khi kiểm tra; `RUNNING` xác nhận server job đang hoạt động, chưa chứng minh sáu origin đã fit xong. Không gọi job đã hoàn thành cho đến khi kiểm tra output.
+- Có thể tắt máy local sau handoff; Kaggle giữ job độc lập. Không cần giữ VS Code, trình duyệt hay token local đang mở.
+- Bằng chứng report-only: `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/reports/cloud_handoff.json`.
+
+Kiểm tra/lấy output sau đó:
+
+```bash
+/home/hexx/.local/bin/kaggle kernels status hexx123/sku-zero-label-paired-ranking
+/home/hexx/.local/bin/kaggle kernels logs hexx123/sku-zero-label-paired-ranking
+/home/hexx/.local/bin/kaggle kernels output hexx123/sku-zero-label-paired-ranking \
+  -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/downloaded
+```
+
+Kết quả chưa tự cập nhật GitHub. Sau khi hoàn tất, tải về và review `EXECUTION_STATUS.json`, manifest, ranking/CI; chỉ push report vào nhánh `experiment/zero-label-ground-truth-20261218`.
