@@ -96,3 +96,41 @@ def test_full_ranking_protocol_and_resume_with_tiny_models(tmp_path, monkeypatch
     assert len(pd.read_csv(output / "reports/four_model_common_metrics.csv")) == 64
     assert not json.loads((output / "reports/selection_before_test.json").read_text())["test_used_for_selection"]
     pd.testing.assert_frame_equal(summary, experiment.rank(base, research, output, scenario))
+
+
+def test_kaggle_package_is_private_minimal_and_runnable(tmp_path):
+    import hashlib
+    import json
+    import zipfile
+    import joblib
+    from scripts.package_zero_label_kaggle import package
+
+    base, research, run = [tmp_path / name for name in ("base", "research", "run")]
+    for folder in (base / "splits", base / "source_snapshot", research, run / "reports"):
+        folder.mkdir(parents=True)
+    for name in ("ground_truth", "train", "validation", "test"):
+        (base / "splits" / f"{name}.csv").write_text("SKU_ID,WeekStart,WeeklyQuantity\nS,2024-01-01,3\n")
+    for name in ("Products", "ProductVariants", "Subcategories", "Customers"):
+        (base / "source_snapshot" / f"{name}.csv").write_text("test\n")
+    (research / "inventory_weekly_features.csv").write_text("test\n")
+    (run / "label_panel.parquet").write_bytes(b"test")
+    for name in ("ground_truth_verification.json", "source_27_table_audit.csv", "label_counts.csv"):
+        (run / "reports" / name).write_text("test\n")
+    (run / "reports/ranking_manifest.json").write_text("old absolute paths must not migrate")
+    joblib.dump(([], [], [], [], {}, ["select_1"]), run / "ranking_checkpoint.joblib")
+    output = tmp_path / "package"
+    manifest = package(base, research, run, output, "test-owner")
+    assert manifest["completed_origins"] == ["select_1"]
+    with zipfile.ZipFile(output / "dataset/zero-label-bundle.zip") as archive:
+        names = archive.namelist()
+        assert not any("Customers" in name or "ranking_manifest" in name or "access_token" in name for name in names)
+        assert "run/ranking_checkpoint.joblib" in names
+        for name, expected in manifest["sha256"].items():
+            assert hashlib.sha256(archive.read(name)).hexdigest() == expected
+    metadata = json.loads((output / "kernel/kernel-metadata.json").read_text())
+    assert metadata["is_private"] and not metadata["enable_gpu"]
+    assert metadata["dataset_sources"] == ["test-owner/sku-zero-label-ranking-input"]
+    notebook = json.loads((output / "kernel/zero-label-ranking.ipynb").read_text())
+    for cell in notebook["cells"]:
+        if cell["cell_type"] == "code":
+            compile("".join(cell["source"]), "kaggle-cell", "exec")

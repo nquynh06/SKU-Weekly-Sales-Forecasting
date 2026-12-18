@@ -1,0 +1,55 @@
+# Chạy ranking zero-label trên Kaggle private
+
+## An toàn tài khoản
+
+Token từng gửi trong chat phải được **revoke** tại <https://www.kaggle.com/settings/api>. Không dùng lại token đó. Tạo token mới, lưu cục bộ tại `/home/hexx/.kaggle/access_token`, quyền file `600`; không đặt token trong repo, notebook, dataset hoặc tin nhắn. Gói này không đọc, lưu hay upload token.
+
+## Gói chuyển máy
+
+Script `/home/hexx/SKU-Weekly-Sales-Forecasting/scripts/package_zero_label_kaggle.py` tạo:
+
+- `dataset/zero-label-bundle.zip`: code, nhãn strict/scenario, inventory features, ba bảng danh mục, checkpoint và cache candidate hoàn tất.
+- `kernel/zero-label-ranking.ipynb`: notebook xác minh checksum, cài đúng phiên bản đã chạy, tiếp tục CPU ranking.
+- `bundle-manifest.json`: provenance, phiên bản thư viện, checksum, origin đã hoàn tất.
+- Khi truyền `--owner`: metadata dataset/notebook cho Kaggle CLI, notebook luôn `is_private=true`, GPU tắt. Dataset dùng license `unknown`, không tự cấp giấy phép mở cho nguồn.
+
+Không kèm bảng Customers, Payments, SalesOrders, SalesOrderLines, token hoặc toàn bộ 27 bảng nguồn. Ground truth đã được audit trước đó; Kaggle chỉ tiếp tục ranking. Bảng nguồn gốc 27 CSV không có trên Kaggle nên không được gọi đây là audit lại 27 bảng trên cloud.
+
+CPU và ngân sách model giữ nguyên. Không bật GPU giữa chừng rồi ghép với checkpoint CPU. Không chuyển manifest chứa đường dẫn tuyệt đối của máy local; lượt chạy Kaggle tạo manifest mới. `joblib` chỉ nạp checkpoint do chính dự án tạo, không nạp file không tin cậy.
+
+## Upload thủ công, không cần API
+
+1. Tạo **New Dataset** tại <https://www.kaggle.com/datasets>, upload `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/dataset/zero-label-bundle.zip`. Chọn **Private**, không Publish.
+2. Tạo notebook, import `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/kernel/zero-label-ranking.ipynb`; **Add Input** dataset private vừa tạo.
+3. Chọn CPU, bật Internet để cài dependency. Kiểm tra quota/thời lượng session của tài khoản.
+4. Chọn **Save Version → Save & Run All**. Sau khi Kaggle báo job đã được nhận/đang chạy trên máy chủ, có thể tắt máy local. Không chỉ chạy interactive rồi đóng trang.
+5. Đọc `EXECUTION_STATUS.json` trong Output. Chỉ khi `ranking_completed=true` và manifest `status=completed` mới có kết quả đầy đủ. Tải `zero-label-results.zip`, `ranking.log`.
+
+Notebook dừng sau ngân sách 10 giờ để còn thời gian xuất output; giới hạn Kaggle thực tế có thể khác theo quota. Notebook chạy xong **không nhất thiết ranking đã xong**: nếu hết thời gian hoặc model lỗi, output ghi incomplete và giữ checkpoint đã hoàn tất. Kaggle kill cứng trước khi lưu output có thể mất phần chưa được lưu. Không cam kết chạy nền vô hạn.
+
+## Đóng gói lại
+
+Chọn output mới mỗi lần. Khi tiến trình local đang chạy, gói chụp checkpoint/candidate đã lưu nguyên tử; không copy file `.tmp` hoặc model đang fit.
+
+```bash
+/home/hexx/SKU-Weekly-Sales-Forecasting/.venv/bin/python \
+  /home/hexx/SKU-Weekly-Sales-Forecasting/scripts/package_zero_label_kaggle.py \
+  --baseline /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/end_to_end/20261217T144356196677Z \
+  --research /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/missing_weeks/20261217T151513973861Z \
+  --run /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/zero_label_experiment/20261218 \
+  --output /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218
+```
+
+## Upload bằng API sau khi đã thay token an toàn
+
+Cần Kaggle CLI riêng ngoài môi trường ML, username Kaggle xác thực và metadata tạo với `--owner`. Không có CLI Kaggle trong dependencies ML; không cài vào môi trường ML chỉ để upload. Cài công cụ qua `uv tool install kaggle` nếu máy có `uv`.
+
+- `kaggle datasets create -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/dataset`: mặc định private; **không** thêm `--public`.
+- Sau khi dataset xử lý thành công: `kaggle kernels push -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/kernel` để submit server execution.
+- Kiểm tra status của kernel bằng ID trong metadata; chỉ báo đã chuyển chạy thành công khi API xác nhận job.
+
+Không tự push kết quả từ notebook sang GitHub: notebook không chứa GitHub credential. Khi tải kết quả về, review/checksum rồi commit riêng report lên nhánh thực nghiệm; không cập nhật main, serving hoặc champion.
+
+## Kiểm tra gói thực tế
+
+Gói local hiện có kích thước khoảng 4,6 MB. Đã giải nén sang thư mục tạm tách biệt, xác minh toàn bộ checksum, nạp checkpoint và chạy feature builder với **117.260 dòng / 190 đặc trưng**. Bộ test đạt **65 passed, 1 skipped**; bao gồm privacy allowlist, metadata private, cú pháp notebook và resume ranking. Đây là kiểm tra local, không phải xác nhận đã chạy thành công trên máy chủ Kaggle. Chưa upload hoặc tạo job khi chưa có token mới được lưu an toàn.
