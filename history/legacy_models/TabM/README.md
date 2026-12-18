@@ -2,9 +2,9 @@
 
 Mặc định `python history/legacy_models/TabM/run_tabm.py` chạy `python -m src.workflow complete-tabm`:
 TabM nhận cùng bảng đặc trưng, nhãn và split với RF/HGB; MA4 dùng cùng lịch SKU–tuần.
-Xem [hướng dẫn chạy và hợp đồng đầu vào](../../docs/tabm_shared_pipeline.md),
-[kết quả bốn mô hình](../../docs/four_models_results.md) và
-[notebook kiểm chứng](../../notebooks/06_four_models_shared_input.ipynb).
+Xem [hướng dẫn chạy và hợp đồng đầu vào](../../../docs/archive/tabm_shared_pipeline.md),
+[kết quả bốn mô hình](../../../docs/archive/four_models_results.md) và
+[notebook kiểm chứng](../../../notebooks/06_four_models_shared_input.ipynb).
 
 Phần dưới mô tả **pipeline standalone cũ**, chỉ chạy khi truyền `--legacy-standalone`.
 Kiến trúc tự viết và split riêng của pipeline cũ không dùng trong benchmark chung.
@@ -13,7 +13,7 @@ Kiến trúc tự viết và split riêng của pipeline cũ không dùng trong 
 
 Pipeline độc lập cho mô hình mạng nơ-ron học sâu dữ liệu bảng **TabM (ICLR 2025 — CORE A\*)** thuộc đồ án **DS317 – Nhóm 5** (`sku-weekly-sales-forecasting`).
 
-Tài liệu kiến trúc & workflow đầy đủ: xem [`../../docs/tabm_pipeline_workflow.md`](../../docs/tabm_pipeline_workflow.md).
+Tài liệu kiến trúc & workflow đầy đủ: xem [`../../../docs/archive/tabm_pipeline_workflow.md`](../../../docs/archive/tabm_pipeline_workflow.md).
 
 ---
 
@@ -90,7 +90,7 @@ git checkout -b TabM
 # Kiểm tra: .gitignore đã tự chặn file CSV trong input_data/ và các file trong outputs/
 git status
 
-git add history/legacy_models/TabM/ docs/tabm_pipeline_workflow.md
+git add history/legacy_models/TabM/ docs/archive/tabm_pipeline_workflow.md
 git commit -m "feat(tabm): add standalone TabM (ICLR 2025) weekly SKU forecasting pipeline and workflow docs"
 git push -u origin TabM
 ```

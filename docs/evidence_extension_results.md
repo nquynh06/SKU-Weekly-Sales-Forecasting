@@ -1,5 +1,7 @@
 # Hoàn tất đối soát, kinh tế SKU và AccTEMPO phụ
 
+> Báo cáo evidence phụ gắn với release HGB hiện hành. Các bảng RAW/MEDIAN/MEAN và Bronze/Silver/Gold bên dưới là kết quả nghiên cứu bổ sung, không thay đổi champion. `run --with-experiments` là lệnh thuộc workflow cũ, không dùng làm hướng dẫn pipeline chính. Hai luồng hiện hành nằm trong [README](../README.md).
+
 **Đo lại cho release HGB hiện hành:** `artifacts/limitations_completed/20261217T095324922060Z`, gắn đúng release `artifacts/completed_project/20261216T070814719691Z`; xác minh hoàn tất (`72` hàng factor được tính lại, `72` lần replay xác suất, `unknown_labels_unchanged=true`). Xem [báo cáo AccTEMPO gắn release](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.md) và [JSON công thức/provenance](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.json). Bảng chi tiết bên dưới là phép đo trên cùng baseline/four-model inputs trước đó và giữ nguyên các kết quả; run mới xác nhận cùng kết quả với đúng release HGB hiện hành.
 
 Run gốc: `artifacts\limitations_completed\20261215T060127814985Z`. Ngày báo cáo ban đầu: **15/12/2026**.
@@ -113,7 +115,7 @@ Validation chọn **SILVER** theo M1; Test: Bronze **0.6967**, Silver **0.6970**
 | Mục tiêu | Kết quả Validation | Quyết định |
 |---|---|---|
 | Phân loại phụ/đánh giá tác động layer | Silver đứng đầu AccTEMPO M1 (0.7030); Gold 0.6870. | Không dùng AccTEMPO làm bằng chứng rằng Gold/imputation luôn tốt hơn. Với classification use case riêng, Silver là lựa chọn theo Validation. |
-| Dự báo lượng bán H=1 | TabM MAE: RAW 2.7026; ENRICHED 2.5495; RECOVERED 2.4427. | Giữ Gold/RECOVERED trong pipeline hồi quy vì Validation MAE giảm theo các bước giàu dữ liệu; champion TabM được chọn trên Validation. AccTEMPO là phép đo bổ sung, không thay MAE/WAPE. |
+| Dự báo lượng bán H=1 | TabM MAE: RAW 2.7026; ENRICHED 2.5495; RECOVERED 2.4427. | Giữ Gold/RECOVERED trong pipeline hồi quy vì Validation MAE giảm theo các bước giàu dữ liệu; TabM Validation là kết quả thí nghiệm phụ lịch sử. Champion hiện hành là HGB theo stability ranking sáu origin. AccTEMPO là phép đo bổ sung, không thay MAE/WAPE. |
 
 Như vậy, AccTEMPO ảnh hưởng cách diễn giải và quyết định: nó phát hiện Gold chưa có lợi cho phân loại phụ, trong khi phép đo hồi quy Validation ủng hộ RECOVERED cho mục tiêu bán hàng. Không gộp hai điểm thành một thước đo chung.
 
@@ -155,28 +157,8 @@ Kiến trúc cố định hidden=24, AdamW, tối đa 8 epoch, patience=3; ngân
 
 Phần mềm cho các mục trên đã triển khai và chạy đo. Ba khẳng định vẫn cần dữ kiện thật: truth độc lập ngoài hệ thống, arrival log quá khứ và hai người gán nhãn độc lập. Có importer/schema để đo khi có; không đặt tên source matching thành xác nhận chuyên gia. 48.943 tuần thiếu không được đổi thành zero. Tham chiếu nghiệp vụ giúp ra quy tắc, không tạo ra bằng chứng lịch sử.
 
-## Chạy lại
+## Kiểm chứng hồ sơ đã lưu
 
 Kiểm chứng run: **232 hash output**, **72 lượt phát lại xác suất từ checkpoint**, **72 dòng metric** và **144 dòng cost** được tính lại. Chi tiết kiểm tra notebook/dashboard/receipt: `artifacts/limitation_checks/20261215T060127814985Z/validation.json`. Bộ workflow có 62 kiểm thử đạt; notebook 08 chạy đủ 7 ô code; dashboard raw replay khớp 902 SKU của cả bốn họ.
 
-```powershell
-.venv/Scripts/python.exe -m src.workflow finish-limitations
-$extension = (Get-Content artifacts/limitations_completed/latest.json | ConvertFrom-Json).run_dir
-.venv/Scripts/python.exe -m src.workflow verify-limitations --run-dir $extension
-.venv/Scripts/python.exe -m streamlit run app/workflow_dashboard.py
-```
-
-Toàn bộ từ raw, gồm bốn họ dự báo, RECOVERED serving và bổ sung này:
-
-```powershell
-.venv/Scripts/python.exe -m src.workflow run --with-experiments
-```
-
-Ghi nhận arrival thực từ bây giờ (chạy lặp sau mỗi snapshot mới):
-
-```powershell
-$release = (Get-Content artifacts/completed_project/latest.json | ConvertFrom-Json).run_dir
-.venv/Scripts/python.exe -m src.workflow record-arrivals --history "$release/context/history.parquet" --closed-through-week 2025-12-22
-```
-
-Khi có lịch sử mới, thay đường dẫn `--history` và tuần chốt. Timestamp collector là lần đầu hệ thống này nhìn thấy dữ liệu, không cam kết thời điểm đầu tiên ở hệ thống doanh nghiệp.
+Đây là log kiểm chứng của lần chạy giới hạn lịch sử, không phải hướng dẫn vận hành. Để chạy pipeline hiện hành, dùng hai luồng trong [README](../README.md). Các phép đo arrival prospective cần snapshot mới có timestamp quan sát thực; không dùng mốc ngày cố định trong run cũ làm SLA hiện tại.

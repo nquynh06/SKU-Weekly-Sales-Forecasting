@@ -1,6 +1,6 @@
 # Tuần thiếu dữ liệu, zero sales và hướng nghiên cứu cho đồ án
 
-**Cập nhật sau triển khai:** các phương pháp đã được bổ sung và thực nghiệm trong workflow nghiên cứu. Xem [thiết kế và lệnh chạy](missing_weeks_experiments.md), [kết quả đo đầy đủ](missing_weeks_results.md) và `notebooks/05_missing_weeks_experiments.ipynb`. Nội dung dưới đây ghi lại trạng thái trước cải tiến và các giới hạn bằng chứng vẫn cần giữ khi diễn giải kết quả.
+**Tài liệu rà soát nghiên cứu lịch sử.** Các phương pháp đã được thử nghiệm theo workflow cũ; xem [thiết kế lưu trữ](missing_weeks_experiments.md), [kết quả lịch sử](missing_weeks_results.md) và `notebooks/05_missing_weeks_experiments.ipynb`. Nội dung dưới đây ghi nhận trạng thái/giới hạn tại thời điểm rà soát, không chứa lệnh chạy pipeline hiện hành. Dùng [README](../../README.md) cho pipeline chính.
 
 Rà soát ngày 14/12/2026. Các bài dưới đây mới được đối chiếu trong lượt rà soát này; không phải các phương pháp đã được tái hiện trong run `20261214T153827117411Z`. Những kết quả MAE/WAPE trước đó thuộc pipeline RF/HGB hiện có.
 

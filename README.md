@@ -1,4 +1,4 @@
-﻿# SKU Weekly Sales Forecasting
+# SKU Weekly Sales Forecasting
 
 This repository contains an end-to-end SKU-week sales forecasting and data-quality project. The current integrated workflow uses the shared four-model comparison and the stability-selected HGB release. See [the project structure](PROJECT_STRUCTURE.md) and [lecturer requirement completion map](docs/lecturer_requirements_completion.md).
 
@@ -42,7 +42,7 @@ Không chọn **Lambda** vì dự án chưa có yêu cầu duy trì đồng th�
 
 ![Sơ đồ star schema BI với đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg)
 
-Mở [sơ đồ SVG đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg) để phóng to. Sơ đồ mô tả schema của completion release: star giao dịch chính `fact_weekly_sales` cùng hai fact bổ sung và `dim_business_segment` dùng cho view nghiệp vụ; toàn bộ thành phần được xuất thành bảng CSV/SQLite/Delta. Đây là **fact constellation** khi nhìn cả ba fact, còn `fact_weekly_sales` là star chính. Xem thêm [sơ đồ quan hệ tóm tắt](docs/bi_star_schema.svg) và [quan hệ chi tiết các bảng nguồn](docs/data_relationship_diagram.md) để tra các quan hệ ứng viên giữa 27 CSV.
+Mở [sơ đồ SVG đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg) để phóng to. Sơ đồ mô tả schema của completion release: star giao dịch chính `fact_weekly_sales` cùng hai fact bổ sung và `dim_business_segment` dùng cho view nghiệp vụ; toàn bộ thành phần được xuất thành bảng CSV/SQLite/Delta. Đây là **fact constellation** khi nhìn cả ba fact, còn `fact_weekly_sales` là star chính. Xem [quan hệ chi tiết các bảng nguồn](docs/data_relationship_diagram.md) để tra các quan hệ ứng viên giữa 27 CSV.
 
 #### Grain, khóa và quan hệ trong sơ đồ
 
@@ -79,63 +79,70 @@ Tab **KPI kinh doanh** của `app/workflow_dashboard.py` trình bày năm KPI d�
 
 Các ngưỡng KPI chưa được tự đặt thành tiêu chuẩn nghiệp vụ nếu thiếu quyết định của chủ dữ liệu. Công thức và cách hiển thị này được triển khai tại [serving.py](src/serving/serving.py) và tab KPI trong [workflow_dashboard.py](app/workflow_dashboard.py).
 
-## Run end-to-end
+## Chạy pipeline: hai luồng được hỗ trợ
 
-Restore the 27 source CSVs under `data/raw/`, install dependencies, and run from the repository root:
+Khôi phục đúng **27 CSV raw** của cùng một snapshot vào `data/raw/`. Các model, artifact lịch sử và output xử lý không phải input bắt buộc. Cài dependency một lần:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-stability-selection
+.\.venv\Scripts\python.exe -m pip install -r requirements-workflow.lock.txt
+```
+
+### Luồng 1 — chạy đầy đủ từ raw, huấn luyện và xếp hạng lại
+
+Chạy từ thư mục gốc repo:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow run
 .\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
 ```
 
-The first command runs source ingestion, Bronze/Silver/Gold Delta layers, quality checks, feature preparation, train-only SKU-scale augmentation for supervised models, the comparable MA4/RF/HGB/TabM modeling path, temporal stability selection, final HGB release, serving outputs and BI tables. Artifacts are timestamped under `artifacts/`; prior runs remain available. The dashboard reads completed run outputs.
+Đây là luồng cần dùng trên clone mới để xử lý dữ liệu và tạo release. Nó chạy ingest → Bronze/Silver/Gold → đo sáu chiều CLDL trên 27 bảng nguồn và ba lớp dữ liệu → preprocessing/enrichment → augmentation chỉ trên Train → so sánh MA4/RF/HGB/TabM trên hợp đồng đầu vào chung → stability ranking sáu rolling origin → refit champion HGB → tạo BI. Stability selection được bật mặc định; không cần thêm `--with-stability-selection`. Kết quả theo run lưu dưới `artifacts/`; dữ liệu lớp ổn định được tạo ở `data/bronze/current/`, `data/silver/current/`, `data/enrich/current/` và BI ở `data/serve/current/`. `--quick` chỉ dành smoke run, không phát hành champion.
 
-## Instructor demo: ingest → process → predict → explain
+### Luồng 2 — dùng release/model đã có để dựng hoặc kiểm chứng BI, không train lại
 
-For the live demonstration of the lecturer's flow, first prepare the verified serving release by running the full pipeline above once. Then open the dashboard and select **Dự báo H=1 → Giao dịch gốc**. This is a frozen-model inference demo; it does not retrain the model during the demo.
+Chỉ dùng khi máy đã có release cùng các artifact và snapshot nguồn mà release tham chiếu:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow complete-project
+$release = (Get-Content artifacts/completed_project/latest.json | ConvertFrom-Json).run_dir
+.\.venv\Scripts\python.exe -X utf8 -m src.workflow verify-project --run-dir "$release"
+.\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
+```
+
+Luồng này tái sử dụng champion đã chọn; không train, tune hay rank lại. Clone mới chỉ có code và 27 CSV raw chưa có các artifact cần thiết, nên phải chạy **Luồng 1** trước. Chạy Streamlit riêng chỉ mở các đầu ra BI sẵn có, không tự dựng dữ liệu hoặc model bị thiếu.
+
+**Champion hiện hành:** HGB Stability sau augmentation Train-only, được chọn theo mean MAE qua sáu origin (5/6 lần thắng; mean MAE 2,5048, SD 0,0562). TabM vẫn được benchmark trên đầu vào chung nhưng không phải champion release hiện hành. Test đã được xem trong phân tích trước, nên kết quả Test chỉ là hồi cứu.
+
+Luồng 1 tự lưu báo cáo phép đo sáu chiều cho Bronze, Silver, Gold và các bảng Bronze nguồn trong `artifacts/quality_assessment/`; không cần notebook hoặc lệnh đo riêng để hoàn tất pipeline. Accuracy đối chiếu với InventoryMovements liên kết; Timeliness so mốc event của từng lớp với cùng cutoff. Đây là phép so sánh snapshot, không phải xác nhận độc lập hoặc SLA nhận dữ liệu lịch sử. AccTEMPO là phép đo bổ sung cho tác vụ phân loại ba mức, không áp dụng cho hồi quy doanh số và không tham gia xếp hạng champion. Xem [báo cáo evidence](docs/evidence_extension_results.md).
+## Demo nạp dữ liệu → xử lý → dự báo → giải thích
+
+Với clone mới, chạy Luồng 1 để tạo release; nếu release và artifact đã có, có thể dùng Luồng 2. Sau đó mở dashboard, chọn **Dự báo H=1 → Giao dịch gốc**. Đây là demo suy luận bằng model đã lưu; không train lại trong lúc demo.
 
 1. Download the `SalesOrders.csv` and `SalesOrderLines.csv` templates from that dashboard tab, fill them with a closed history that includes at least two completed weeks, and upload both files. Preserve the headers and SKU identifiers. The input must include the business history needed to construct model features, not just the single week being forecast.
 2. Select the Monday of the latest fully closed week. The app applies the same transaction cleaner used in training, shows the cleaning summary and quarantined rows count, aggregates valid completed sales to SKU-week, and keeps no-sale weeks unknown unless verified evidence supports zero.
 3. Select **Chạy dự báo từ mô hình đã lưu**. Inference loads the stability-selected HGB `RECOVERED.joblib` from `data/serve/current/model/` when its release matches the selected run; it uses the saved training feature contract and transforms. The model returns next-week SKU forecasts and an eligibility/reason field. Download the result as `forecast.csv`.
 4. Explain the figures in business terms: predicted observed units by SKU for the next week, and the portfolio sum for planning. The dashboard's **Thực nghiệm** tab shows the offline validation/test metrics and model-selection evidence from the report. These are historical benchmark results, not a fresh accuracy score for uploaded data. A new forecast has no actual label yet; once actual sales arrive, compare them with that forecast to calculate realized MAE/RMSE/WAPE.
 
-For the current seven-source RECOVERED HGB demo, the populated input package is [`demo/input_data/RECOVERED_HGB_7_source_demo.zip`](demo/input_data/RECOVERED_HGB_7_source_demo.zip). In Streamlit, open **Thí nghiệm tuần thiếu → RECOVERED**, upload this ZIP, set the closed-week date to match its snapshot, and run the forecast. The archive contains the seven raw source tables plus a manifest with source hashes. The blank schema-only set remains available under `demo/input_templates/recovered_hgb/`. To rebuild the populated ZIP from another local raw snapshot, run `python scripts/build_recovered_demo_zip.py --raw-dir data/raw`.
+For the seven-source RECOVERED HGB demo, use the blank schemas under `demo/input_templates/recovered_hgb/` and fill them with the source-system history before upload. The populated example ZIP is not included in this checkout. In Streamlit, open **Thí nghiệm tuần thiếu → RECOVERED**, upload the seven CSVs, set the closed-week date to match their snapshot, and run the forecast.
 
-The dashboard also displays its precomputed BI snapshot from `data/serve/current/tables/`. That snapshot is for a convenient overview; an uploaded RECOVERED ZIP produces a separate forecast and does not overwrite the snapshot or pipeline data. For a full ingest/retrain demonstration from all 27 source tables, put those files in `data/raw/` and run the end-to-end command again; that is a pipeline rebuild, not the saved-model inference demo.
+The dashboard also displays its precomputed BI snapshot from `data/serve/current/tables/`. That snapshot is for a convenient overview; an uploaded RECOVERED ZIP produces a separate forecast and does not overwrite the snapshot or pipeline data.
+
+### Monitoring, retraining và evidence
+
+Mỗi lần dự báo có thể lưu chỉ số drift, độ thiếu, lỗi theo tuần và quyết định theo dõi trong output của release. Ngưỡng cảnh báo hiện cấu hình là PSI > 0,25, tỷ lệ thiếu > 20% và MAE tuần > 1,25 lần Validation. Đây là ngưỡng dự án để kích hoạt rà soát, không phải tiêu chuẩn ngành. Retrain chỉ được xem xét khi có snapshot/nhãn mới; gate ứng viên so trên cohort chung (ít nhất 4 tuần, 100 dòng, paired coverage ≥ 80%, MAE giảm ≥ 1%, WAPE ≤ 40%). Không tự động promote champion.
+
+Evidence accuracy độc lập, arrival lịch sử hoặc nhãn người rà soát chỉ được ghi nhận khi có nguồn và provenance tương ứng; thiếu evidence thì vẫn để unavailable. Tùy chọn evidence CSV được mô tả trong [hợp đồng dữ liệu](docs/business_data_contract.md). Không dùng AccTEMPO phân loại phụ làm điểm đánh giá hồi quy doanh số.
 
 ## Shared run history and artifacts
 
-Static run reports are versioned in this repository. Models, run data, pointers, and Bronze/Silver/Enrich datasets stay outside Git and remain independent pipeline outputs. Large report files use Git LFS, so install Git LFS **before cloning** to download the reports:
+Static reports are versioned in this repository. Models, run data, pointers, and Bronze/Silver/Enrich datasets are generated pipeline outputs, not training inputs. Large reports use Git LFS; install it before cloning if you want the archived reports:
 
 ```powershell
 git lfs install
 git clone https://github.com/nquynh06/SKU-Weekly-Sales-Forecasting.git
 ```
 
-For an existing clone, run `git lfs pull` after `git pull`. Reports can be read without running the pipeline. To execute a fresh pipeline, `data/raw/` remains an external input and is intentionally not committed; restore the 27 source CSVs there first. The report-only files are not read as model or training inputs.
-
-After creating a run, publish only its static reports (not snapshots, models, pointers, or processed data):
-
-```powershell
-git add -A -- artifacts
-git commit -m "Record pipeline run artifacts"
-git push
-```
-
-See [artifact storage and collaboration](docs/artifact_storage.md) for the report-only scope and quota notes.
-
-The full `run` command enables stability selection by default; `--with-stability-selection` is retained for clarity and compatibility. It runs the six-origin augmented selection, refits the selected HGB on the shared RECOVERED contract, and creates a new completed-project release. `--quick` is a smoke run and does not create a release. The main CLI is `python -m src.workflow`; see [the stability results after augmentation](docs/data_improvement_decisions.md#stability-selection-after-augmentation).
-
-To measure the same six SKU-week data-quality rules across Bronze, Silver and Gold and save a separate immutable dataset version:
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts\measure_six_dimensions.py --snapshot-layers
-$assessment = (Get-Content artifacts/quality_assessment/latest.json | ConvertFrom-Json).run_dir
-Get-Content "$assessment\REPORT.md" -Encoding utf8
-```
-
-The full end-to-end command runs this assessment automatically after it creates the HGB release and source audit. It also measures applicable quality dimensions for all 27 Bronze source tables. Each assessment is saved under `artifacts/quality_assessment/<run_id>/`; data copies are versioned under `data/{bronze,silver,enrich}/versions/<run_id>/`. After a successful full run, `current/` is promoted to those verified layer outputs; standalone measurement leaves the selected `current/` unchanged unless explicitly promoted. On SKU-week layers, Accuracy is agreement with linked InventoryMovements reference rows, while Timeliness compares each layer's latest known event week with the same required cutoff. These compare layer snapshots; they do not assert an external audit or historical ingestion SLA. Run the command manually to remeasure without retraining.
+For an existing clone, run `git lfs pull` after `git pull`. Reports can be read without running the pipeline. The 27 raw CSVs are external inputs and intentionally are not committed. See [artifact storage and collaboration](docs/artifact_storage.md) for what is report-only and what the pipeline generates locally.
 
 ## Stage layout
 
@@ -150,5 +157,7 @@ The full end-to-end command runs this assessment automatically after it creates 
 - `src/pipeline/`: stage orchestration; `src/workflow/`: CLI and backwards-compatible imports only.
 - `history/`: archived standalone models, old lab data notebooks, static reports and plots.
 - `artifacts/`: timestamped experiment and pipeline outputs grouped by stage/experiment family.
+
+Tài liệu đã gộp lệnh chạy và các hướng dẫn release chính từ `docs/archive/completed_project_guide.md`; bản lưu trữ chỉ giữ để truy vết trong [docs/archive](docs/archive/README.md). Hai luồng ở mục **Chạy pipeline** phía trên là hướng dẫn chạy duy nhất.
 
 Run-scoped Bronze/Silver/Gold Delta data lives under `artifacts/end_to_end/<run_id>/lakehouse/`. See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the path map and compatibility details.

@@ -1,5 +1,7 @@
 # Kết quả bốn mô hình trên cùng đầu vào
 
+> **Báo cáo thí nghiệm lịch sử (14/12/2026).** Phần lệnh tái chạy `complete-tabm` đã được gỡ vì thuộc workflow cũ. Không dùng các con số này để xác định champion hiện hành; xem [báo cáo stability mới](../../artifacts/model_stability_selection/20261216T060441407830Z/REPORT.md) và [README](../../README.md).
+
 Run đầy đủ: `20261214T171503849882Z`. Thời gian huấn luyện và kiểm chứng: 6.5 phút. Dùng thư viện TabM chính thức 0.0.3, Torch 2.10.0 CPU, seed 317; ba cấu hình mỗi bộ đặc trưng, tối đa 40 epoch/cấu hình.
 
 Baseline nguồn: `20261214T153827117411Z`; nghiên cứu nguồn: `20261214T161426850061Z`. RF/HGB được nạp lại từ run nguồn đã xác minh; dự báo Test được replay đối chiếu, không tune lại cây. TabM được huấn luyện đầy đủ, không dùng điểm smoke run.
@@ -66,17 +68,8 @@ Các điểm trên đo lượng bán ở tuần có nhãn quan sát. Chưa thể
 
 ## Kiểm tra và tái lập
 
-Lượt cũ đã chạy 58 tests và 5 subtests; có một warning sMAPE ở test HGB standalone. Lượt full tích hợp mới nhất đã chạy từ 27 CSV qua baseline, nghiên cứu tuần thiếu và TabM; các verification đều passed. Sau đó, RF/HGB/TabM được refit với seed 317/318/319 trên cùng Train+Validation/Test và cùng feature transforms, không dùng Test để chọn cấu hình. Bảng chi tiết và summary nằm trong `artifacts/four_models_stability/20261214T201334311913Z/`; MAE std lớn nhất: RF 0,00211, HGB 0, TabM 0,02089 (RECOVERED). [Error audit](../artifacts/four_models_error_audit/20261214T201451429929Z/) chứa 600 top errors và weekly metrics. Các kết quả này phản ánh Test lịch sử đã xem, không phải đánh giá prospective hay nhiều-origin.
+Lượt cũ đã chạy 58 tests và 5 subtests; có một warning sMAPE ở test HGB standalone. Lượt full tích hợp mới nhất đã chạy từ 27 CSV qua baseline, nghiên cứu tuần thiếu và TabM; các verification đều passed. Sau đó, RF/HGB/TabM được refit với seed 317/318/319 trên cùng Train+Validation/Test và cùng feature transforms, không dùng Test để chọn cấu hình. Bảng chi tiết và summary nằm trong `artifacts/four_models_stability/20261214T201334311913Z/`; MAE std lớn nhất: RF 0,00211, HGB 0, TabM 0,02089 (RECOVERED). [Error audit](../../artifacts/four_models_error_audit/20261214T201451429929Z/) chứa 600 top errors và weekly metrics. Các kết quả này phản ánh Test lịch sử đã xem, không phải đánh giá prospective hay nhiều-origin.
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow complete-tabm
-$tabmRun = (Get-Content artifacts/four_models/latest.json | ConvertFrom-Json).run_dir
-.\.venv\Scripts\python.exe -m src.workflow verify-four-models --run-dir $tabmRun
-
-# Đo độ ổn định seed trên run full đã kiểm chứng
-.\.venv\Scripts\python.exe -X utf8 scripts\run_seed_stability.py --run-dir $tabmRun
-```
-
-[Hướng dẫn đầy đủ và lệnh từ dữ liệu thô](tabm_shared_pipeline.md). [Notebook tính lại metric, fingerprint và dự báo model đã lưu](../notebooks/06_four_models_shared_input.ipynb).
+Notebook [tính lại metric, fingerprint và dự báo model đã lưu](../../notebooks/06_four_models_shared_input.ipynb) dùng artifact lịch sử; kết quả không thay thế release hiện hành.
 
 Notebook đã thực thi 7 cell code, không lỗi. Dashboard đã kiểm tra cả hai cohort; dự báo online TabM RAW/ENRICHED khớp offline trên đủ 902 SKU. Hồ sơ: `artifacts/four_models/posthoc_audits/20261214T171503849882Z/validation_checks.json`.

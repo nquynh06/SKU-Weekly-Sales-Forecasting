@@ -1,14 +1,8 @@
-﻿# Project structure
+# Project structure
 
 ## Main pipeline
 
-Run the integrated seven-component workflow from the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-stability-selection
-```
-
-`src/workflow/` is now the public CLI and compatibility layer. The implementation is separated by stage:
+The root [README](README.md) is the single source for the two supported run flows (full train and BI from an existing release). This document maps implementation by stage; it is not a separate run guide. `src/workflow/` is the public CLI and compatibility layer. The implementation is separated by stage:
 
 | Stage | Code | Inputs / outputs |
 |---|---|---|
@@ -23,17 +17,11 @@ Run the integrated seven-component workflow from the repository root:
 
 Every pipeline run remains immutable in `artifacts/`. At successful completion, the main pipeline publishes verified layer copies to `data/{bronze,silver,enrich}/current/` for convenient use; `data/enrich` is the Gold feature layer. It also publishes the stable demo BI tables and serving champion under `data/serve/current/`. `versions/<run_id>/` preserves each run's exact layer inputs, while the report-only assessment command does not change `current` unless `--promote-current` is explicitly requested. Previous artifacts are not inputs to a fresh main pipeline run. `data/silver/legacy_lab/` contains older static clean tables and split files, not inputs to the current champion release. `data/raw/` is the source snapshot used by the pipeline.
 
-The full workflow runs the fixed six-dimension assessment automatically after completion. To rerun the assessment without retraining:
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts\measure_six_dimensions.py --snapshot-layers
-$assessment = (Get-Content artifacts/quality_assessment/latest.json | ConvertFrom-Json).run_dir
-Get-Content "$assessment\REPORT.md" -Encoding utf8
-```
+The full workflow runs the fixed six-dimension assessment automatically. For commands and outputs, use the root README.
 
 ## Model choice and current evidence
 
-The current completed champion is HGB, selected from equal shared inputs and multi-origin stability results. TabM's earlier sealed release remains under `artifacts/completed_project/` for comparison. Use the selected HGB release and evidence listed in `README.md` and `docs/completed_project_guide.md`.
+The current completed champion is HGB, selected from equal shared inputs and multi-origin stability results. TabM's earlier sealed release remains under `artifacts/completed_project/` for comparison. Use the selected HGB release and evidence listed in `README.md`. Older reports and run notes are grouped under `docs/archive/`.
 
 ## Historical experiments and reports
 

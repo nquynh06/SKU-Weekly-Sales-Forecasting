@@ -1,5 +1,7 @@
 # End-to-end audit against lecturer requirements
 
+> Historical audit; current release supersedes the pre-promotion findings below. The current champion is HGB Stability after train-only augmentation, release artifacts/completed_project/20261216T070814719691Z. The earlier statement that TabM was still served and HGB had not been promoted describes the state at the audit timestamp only. For current run instructions, use the repository README.md.
+
 Audit date: 15 December 2026. This review uses the latest saved runs and their verification reports. It does not rerun model training.
 
 **Current-state correction:** The initial audit text below describes the pre-promotion state. The HGB stability decision has since been connected to a new serving release. Read the [status update at the end of this audit](#status-update-hgb-stability-release) for current champion and verification evidence.
@@ -8,7 +10,7 @@ Audit date: 15 December 2026. This review uses the latest saved runs and their v
 
 The project has a substantially connected batch pipeline from CSV sources through SKU-week data, features, model artifacts, serving outputs, BI tables, and Streamlit. The sealed pipeline reports and saved verification files support that the outputs were linked for the runs listed below.
 
-The project is **not fully consistent at the model-selection/release boundary**. The six-origin stability experiment selects HGB by its pre-Test temporal criterion, while `artifacts/completed_project/20261215T032433879481Z` and the dashboard still serve TabM, selected on the earlier Validation result. These are two different decisions. The stability result has not been promoted into the serving package, and its origin-level scores were recovered from training console output because the first run did not save per-row prequential predictions. The same old Test period had already been examined. Therefore report HGB as the strongest family under that stability protocol, and report TabM as the current frozen release; do not say the HGB stability run is the deployed champion.
+Historical finding at the audit timestamp: the HGB stability selection had not yet been connected. This statement is superseded by the 2026-12-16 HGB Stability release; see the status banner and linked current release.
 
 The four learned-model comparison is aligned: RF, HGB, and TabM use the same 190 named `RESEARCH_RECOVERED` features, key/label rows, eligibility rules, and split hashes. MA4 is deliberately a four-lag statistical baseline, so it has the same calendar and labels but does not consume the 190-column feature matrix. On the common learned-model cohort, the saved run has 10,934 Validation rows and 12,320 Test rows. Labels remain strict: 68,317 observed positive SKU-weeks, 48,943 unknown weeks, and no verified zero labels.
 
@@ -83,7 +85,7 @@ There are two valid but separate statements today:
 1. **Current serving package:** TabM, selected by the sealed four-model Validation run and verified in the online/offline demo.
 2. **Best supported family under the newer stability rule:** HGB, selected by mean MAE over six historical rolling origins, with descriptive evidence quality limitations stated above.
 
-The completion artifact, dashboard and lecturer-completion document still identify TabM as champion. The HGB stability artifact is separate and not loaded by serving. To make the project fully consistent, run a clean, reproducible six-origin experiment with saved per-row predictions, lock the model-selection rule before a future untouched period, and then either keep TabM with a stated Validation selection rule or create a new HGB release through the promotion workflow. Do not alter the sealed existing run or claim a prospective Test win from the reused historical Test.
+At the audit timestamp, the completion artifact and dashboard still served TabM. This finding is superseded by release 20261216T070814719691Z, which serves the stability-selected HGB champion. Retain this paragraph only as the historical state before promotion; do not follow its old proposed action.
 
 ## Main references
 

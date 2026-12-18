@@ -10,15 +10,9 @@ The current report folders contain 255 files and occupy about 189 MiB before LFS
 
 ## Main pipeline isolation
 
-The main command is one self-contained run from `data/raw/`:
+The two supported execution flows and their commands are maintained in the root [README](../README.md). The full run reads the source CSVs, repository code/configuration, and installed Python dependencies; it creates a fresh timestamped run and generates Bronze/Silver/Gold, comparison, stability-selection, release, and quality-measurement outputs. A stage may read a `latest.json` pointer written earlier in the same invocation; a new full run does not need pointers, models, or datasets from a previous run. On successful completion, verified outputs are copied to `data/bronze/current/`, `data/silver/current/`, and `data/enrich/current/` (Gold), and the BI tables plus final serving model are published to `data/serve/current/`. Immutable per-run layer versions remain alongside the current copies. Existing report files are outputs for review and are not training/model inputs.
 
-```powershell
-python -X utf8 -m src.workflow run --with-stability-selection
-```
-
-It requires the source CSVs, repository code/configuration, and installed Python dependencies. It creates a fresh timestamped run and generates the Bronze/Silver/Gold, comparison, stability-selection, release, and quality-measurement outputs needed by later stages. A stage may read a `latest.json` pointer written by an earlier stage in this same invocation; the main command does not need pointers, models, or datasets from a previous run. On successful completion, verified outputs are copied to `data/bronze/current/`, `data/silver/current/`, and `data/enrich/current/` (Gold), and the BI tables plus final serving model are published to `data/serve/current/`. Immutable per-run layer versions remain alongside the current copies. Existing report files are outputs for review and are not training/model inputs.
-
-`.gitignore` affects only Git's change detection and upload selection. It does not prevent Python from creating or reading ignored files. The main pipeline therefore keeps run data and models locally during execution, while the report allowlist is available for sharing. A fresh clone can run the single command after restoring the raw CSVs; it does not need the previous run history.
+`.gitignore` affects only Git's change detection and upload selection. It does not prevent Python from creating or reading ignored files. The main pipeline therefore keeps run data and models locally during execution, while the report allowlist is available for sharing. A fresh clone can run the full flow after restoring the raw CSVs; it does not need the previous run history.
 
 ## Clone and verify
 

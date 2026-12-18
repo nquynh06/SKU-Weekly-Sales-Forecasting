@@ -1,45 +1,10 @@
 # Chạy toàn bộ đồ án SKU–Weekly Sales Forecasting
 
-Workflow mới nằm trong `src/workflow/`, tái sử dụng trực tiếp bộ làm sạch, kiểm toán vòng đời SKU và dựng nhãn của repo. Các pipeline riêng và notebook cũ vẫn có thể chạy độc lập. Dashboard của workflow mới là `app/workflow_dashboard.py`; `app/app.py` là demo cũ với hợp đồng model khác.
+Workflow chính nằm trong `src/workflow/`, tái sử dụng bộ làm sạch, kiểm toán vòng đời SKU và dựng nhãn của repo. Lệnh full hiện hành chạy ingest, xử lý Bronze/Silver/Gold, đo chất lượng, enrichment/augmentation, benchmark và stability ranking để chọn champion HGB, sau đó tạo release/BI. Các pipeline legacy và notebook cũ không tham gia luồng chính. Dashboard chính là `app/workflow_dashboard.py`; `app/app.py` là demo legacy với hợp đồng model khác. Lệnh vận hành chuẩn duy nhất nằm trong [README](../README.md).
 
-## Lệnh chạy trên Windows PowerShell
+## Hướng dẫn chạy
 
-Chạy từ thư mục gốc repo, với một snapshot chứa 27 CSV tại `data/raw/`:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow run
-.\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
-```
-
-Nếu `.venv` đã có thì bỏ dòng tạo môi trường. Không cần kích hoạt môi trường hoặc đổi execution policy. Mở địa chỉ Streamlit in trên terminal, thường là `http://localhost:8501`. Pipeline chạy đầy đủ ba ứng viên RF và ba ứng viên HGB cho mỗi nhóm đặc trưng. `--quick` chỉ là smoke test với ít ứng viên, không dùng cho kết quả cuối. Để ghim các phiên bản lõi đúng với môi trường đã kiểm chứng, thay requirements bằng `requirements-workflow.lock.txt` ở lệnh cài đặt (Python 3.10 được dùng khi kiểm tra).
-
-```powershell
-# Snapshot ở nơi khác
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow run --raw-dir "D:\dataset\btech" --output-dir artifacts/end_to_end
-
-# Lấy đường dẫn lần chạy thành công gần nhất
-$run = (Get-Content artifacts/end_to_end/latest.json | ConvertFrom-Json).run_dir
-
-# Kiểm tra checksum, Delta, nhãn, chia thời gian, mẫu chấm chung và tổng BI
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow verify --run-dir "$run"
-
-# Nạp model đã lưu để dự báo tuần kế tiếp của snapshot
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow predict --run-dir "$run" --output artifacts/forecast.csv
-
-# Dùng lịch sử SKU-tuần mới: SKU_ID,WeekStart,WeeklyQuantity
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow predict --run-dir "$run" --history "D:\dataset\weekly_history.csv" --output artifacts/new_forecast.csv
-
-# Demo giao dịch gốc: cùng bộ làm sạch, tổng hợp và transformer lúc train
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow predict --run-dir "$run" --raw-dir data/raw --closed-through-week 2025-12-22 --output artifacts/raw_demo_forecast.csv
-
-# Kiểm thử các hợp đồng quan trọng
-.\.venv\Scripts\python.exe -m pytest tests/test_workflow.py history/legacy_models/MA4/tests -q
-
-# Notebook đọc kết quả đã chạy; không tự huấn luyện lại
-.\.venv\Scripts\python.exe -m jupyter notebook notebooks/04_end_to_end_measurement.ipynb
-```
+README gốc là nơi duy nhất liệt kê các lệnh chạy được hỗ trợ: [Luồng 1: huấn luyện và xếp hạng từ raw](../README.md) và [Luồng 2: dùng release có sẵn cho BI](../README.md). Tài liệu này mô tả hợp đồng dữ liệu và cách diễn giải, không phải runbook riêng.
 
 Lịch sử mới phải bắt đầu vào thứ Hai, khóa SKU–tuần duy nhất, Quantity không âm. Tuần trống được thêm vào lịch với nhãn thiếu. Cần ít nhất hai tuần lịch sử đã đóng; mô hình chỉ dự báo SKU có ít nhất một lượng bán đã biết trong 13 tuần trước. Tuần dự báo phải sau mốc dữ liệu model đã fit. Đây là H=1 cuốn chiếu: quan sát tuần trước có thể trở thành lịch sử cho tuần sau. Không phải dự báo cùng lúc toàn bộ 20 tuần từ một mốc.
 
@@ -96,7 +61,7 @@ flowchart LR
 
 Delta phù hợp nguồn batch, snapshot có thể tái lập, cần truy nguyên phiên bản và dùng chung bảng cho ML/BI. Dùng Delta Lake thật bằng `deltalake`/delta-rs, có Parquet và `_delta_log`; không mô phỏng Delta bằng CSV. Không chọn Lambda vì chưa có nhu cầu hai nhánh stream/batch; không chọn Kappa vì nguồn không phải event stream. Thực thi một máy bằng pandas + scikit-learn, lưu trữ Delta; chưa chứng minh hiệu năng hệ phân tán hay triển khai streaming. Mỗi run tạo một snapshot độc lập; version Delta và bảng của run được ghi trong `reports/delta_tables.csv`.
 
-Nhánh RECOVERED đã được khép qua `complete-project` với Delta Gold/Serve, model đóng gói, inference từ nguồn mới, monitoring theo nhóm và kịch bản nghiệp vụ. Xem [hướng dẫn hoàn thiện](completed_project_guide.md), [nguồn quy ước nghiệp vụ](business_standards_sources.md) và [bảng năm tiêu chí bổ sung](additional_algorithm_criteria.md).
+Nhánh RECOVERED đã được khép qua `complete-project` với Delta Gold/Serve, model đóng gói, inference từ nguồn mới, monitoring theo nhóm và kịch bản nghiệp vụ. Hai luồng chạy hiện hành được hướng dẫn trong [README tổng](../README.md); xem thêm [nguồn quy ước nghiệp vụ](business_standards_sources.md) và [bảng năm tiêu chí bổ sung](additional_algorithm_criteria.md).
 
 ## Đối chiếu yêu cầu giảng viên
 
@@ -105,7 +70,7 @@ Nhánh RECOVERED đã được khép qua `complete-project` với Delta Gold/Ser
 | Hiểu nguồn, phân loại, từ điển | `reports/source_inventory.csv`, `reports/data_dictionary.csv`, snapshot và SHA256 cho toàn bộ nguồn; mô tả trường được suy luận từ tên, cần data owner xác nhận nghĩa mơ hồ/đơn vị |
 | EDA ≥5 biểu đồ, nhận định nghiệp vụ | 10 hình PNG trong `figures/`; nhận định trong `figures/interpretations.csv` |
 | Kế hoạch phát hiện → hành động → lý do | Bảng xử lý dưới đây; `reports/excluded_sales_lines.csv`, báo cáo vòng đời và cleaning |
-| Sáu khía cạnh ở đúng grain | Pipeline lưu `quality_measurements.csv`; chạy thêm `scripts/measure_six_dimensions.py` để đo cùng sáu rule SKU–tuần trên Bronze/Silver/Gold và đo applicable rules cho 27 Bronze source tables. Report immutable: `artifacts/quality_assessment/<run_id>/REPORT.md`; NA dimension có status/lý do thay vì bỏ dòng. Accuracy là mức khớp với InventoryMovements liên kết; Timeliness là freshness theo tuần event tới cutoff chung. Đây là so sánh lớp dữ liệu, không phải audit ngoài hay SLA arrival lịch sử. |
+| Sáu khía cạnh ở đúng grain | Pipeline tự lưu `quality_measurements.csv`; cùng sáu rule được đo trên SKU–tuần Bronze/Silver/Gold và các rule áp dụng được cho 27 bảng Bronze nguồn. Report immutable: `artifacts/quality_assessment/<run_id>/REPORT.md`; NA dimension có status/lý do thay vì bỏ dòng. Accuracy là mức khớp với InventoryMovements liên kết; Timeliness là freshness theo tuần event tới cutoff chung. Đây là so sánh lớp dữ liệu, không phải audit ngoài hay SLA arrival lịch sử. |
 | Đo trước/sau cùng thước đo | `quality_before_after.csv`: cùng rule, bảng và grain giao dịch; công bố cả mẫu số trước/sau |
 | Theo phiên bản và thời gian | `quality_history.csv` ở thư mục cha, `quality_by_week.csv` về độ phủ nhãn và `quality_dimensions_by_week.csv` theo tuần × layer × dimension; Delta version và manifest theo run |
 | Phân cụm + ngoại lai | MiniBatchKMeans chọn K bằng silhouette Train; IsolationForest fit Train; `clustering_search.csv`, `cluster_profiles.csv`, `outliers.csv` và hình phân cụm |
@@ -161,7 +126,7 @@ Với e=ŷ−y: MAE=mean(|e|), RMSE=sqrt(mean(e²)), WAPE=100×Σ|e|/Σ|y|, bias
 | MiniBatchKMeans | O(I·batch·K·F), silhouette sample ≤2000 | Unsupervised clustering | Tối thiểu hóa khoảng cách tới tâm | Mở rộng tốt, profile rõ | Giả định cụm gần cầu, nhạy scale và K |
 | IsolationForest | O(T·ψ log ψ), subsample mặc định | Unsupervised anomaly detection | Điểm cô lập bằng cây ngẫu nhiên | Giữ được peak và chỉ gắn cờ | Contamination là giả định, không chứng minh lỗi dữ liệu |
 
-Không dùng semi-supervised, reinforcement hay transfer learning vì không có thành phần tương ứng trong triển khai. TabM hiện dùng thư viện chính thức, chung đầu vào với RF/HGB và đã tích hợp vào pipeline mặc định. Mã standalone cũ chỉ chạy khi yêu cầu rõ `--legacy-standalone`. Xem [hướng dẫn TabM](tabm_shared_pipeline.md) và [kết quả bốn mô hình](four_models_results.md); việc dùng kiến trúc từ nghiên cứu không bảo đảm vượt mô hình cây trên dữ liệu này.
+Không dùng semi-supervised, reinforcement hay transfer learning vì không có thành phần tương ứng trong triển khai. TabM hiện dùng thư viện chính thức, chung đầu vào với RF/HGB và đã tích hợp vào pipeline mặc định. Mã standalone cũ chỉ chạy khi yêu cầu rõ `--legacy-standalone`. Xem [ghi nhận lịch sử TabM](archive/tabm_shared_pipeline.md) và [kết quả lịch sử bốn mô hình](archive/four_models_results.md); việc dùng kiến trúc từ nghiên cứu không bảo đảm vượt mô hình cây trên dữ liệu này.
 
 ## Star schema và KPI
 
@@ -207,6 +172,6 @@ Chính sách đề xuất: review hàng tuần, tái huấn luyện định kỳ
 
 ## Hồ sơ đầu ra
 
-Phần nghiên cứu bổ sung cho tuần thiếu chạy bằng `python -m src.workflow experiment`, hoặc dùng `python -m src.workflow run --with-experiments` để chạy từ nguồn thô. Xem [thiết kế thí nghiệm](missing_weeks_experiments.md) và [kết quả đã đo](missing_weeks_results.md). Dashboard có thêm tab **Thí nghiệm tuần thiếu**, và notebook 05 tính lại các kết quả từ artifact.
+Kết quả thí nghiệm tuần thiếu trong [thiết kế lưu trữ](archive/missing_weeks_experiments.md) và [báo cáo](archive/missing_weeks_results.md) là hồ sơ lịch sử, không phải lệnh bổ sung cần chạy cùng pipeline chính. Hai luồng vận hành hiện hành được mô tả trong [README](../README.md); dashboard và BI được tạo trong release đó.
 
 `artifacts/end_to_end/<run_id>/` có snapshot gốc, Delta, split, models, serve, reports, figures, manifest và verification. `latest.json` là con trỏ run thành công gần nhất. Chỉ các báo cáo tĩnh dưới `artifacts/**/reports/` được chia sẻ qua Git LFS; model, snapshot, con trỏ run và dữ liệu Bronze/Silver/Enrich không được commit. Vì vậy báo cáo có thể đọc sau clone, còn muốn chạy dashboard/inference hoặc tái tạo kết quả thì cần khôi phục `data/raw/` và chạy pipeline. Xem [chính sách lưu báo cáo](artifact_storage.md). Checksum giúp phát hiện thay đổi đầu ra; chạy lại trên snapshot giống nhau với cùng thư viện/seed giữ được logic thí nghiệm, không cam kết bitwise PNG/model trên mọi nền tảng. Notebook đọc kết quả run và xuất bảng đo bổ sung để dùng báo cáo.

@@ -90,6 +90,20 @@ Kết quả nhạy cảm cũ ở mục dưới **không phải** lượt chạy 
 4. Cả hai lần fit dùng cùng seeds/cấu hình stability và cùng quy tắc refit. Không chọn siêu tham số hay champion bằng Test. Nếu muốn đánh giá ổn định theo thời gian, lặp đối chứng strict/scenario tại đủ sáu prequential origin hiện hành, chỉ cho mỗi origin dùng nhãn Train có sẵn tại mốc đó.
 5. Ghi manifest gồm release/model config hash, raw/split/label hashes, feature list, augmentation parameters, candidate keys, metrics theo origin và paired bootstrap/confidence interval. Kết quả scenario không được ghi vào champion pointer hoặc current serving data.
 
+### Điều kiện để kết quả so sánh trực tiếp với pipeline hiện hành
+
+Không được chỉ nạp 1.136 số 0 vào một lần train rồi so với ranking lịch sử. Cần tạo một lần chạy đối chứng mới có **hai nhánh Strict và Scenario chạy song song**, và trong mỗi nhánh huấn luyện lại từ đầu:
+
+- Dùng cùng snapshot 27 CSV và cùng hash nguồn; cùng grain SKU-tuần, cửa sổ panel, quy tắc xử lý giao dịch và cùng candidate SKU-week keys.
+- Dùng đúng sáu prequential origins, ngày chốt/cutoff, train-prefix, validation block, test block, eligibility, feature builder/190-feature contract và quy tắc không leakage của pipeline champion hiện hành.
+- Tại **mỗi origin**, fit lại từ đầu cùng các họ được stability rank hiện hành (RF, HGB Stability, TabM; MA4 giữ làm baseline nếu bảng ranking hiện hành có đưa vào). Giữ nguyên candidate config, tuning budget, seed protocol và tiêu chí chọn tham số. Fit mọi transform và augmentation chỉ trên Train prefix của origin đó; augmentation phải dùng đúng tham số/train-only behavior của pipeline hiện hành.
+- Khác biệt duy nhất giữa hai nhánh là target Train: Strict giữ 1.136 key là NULL; Scenario đổi đúng các Tier A key đã thuộc quá khứ tại origin thành 0 và giữ nguyên status giả định. Các nhãn giả định nằm trong validation/test không được dùng để fit ở origin đó. Không đổi X, split, preprocessing hay tuning để giúp riêng một nhánh.
+- Ghi điểm của mỗi origin trên **cùng exact key cohort có nhãn Gold strict**, cho cả hai mô hình/nhánh; đây là bảng paired chính để đo ảnh hưởng của nhãn huấn luyện. Báo cáo thêm kết quả scenario trên các key có nhãn giả định thành cột riêng, đánh dấu assumption-dependent. Không dùng cohort khác nhau để xếp hạng.
+- Giữ metric chính và công thức y như stability ranking hiện hành (mean MAE qua sáu origin; tie-break SD rồi tên mô hình), đồng thời xuất RMSE, WAPE, bias, n/coverage và paired weekly bootstrap/CI theo đúng định nghĩa trong báo cáo hiện hành. Tính lại toàn bộ ranking Strict và Scenario từ các điểm per-origin vừa tạo; không lấy một winner cũ làm cố định rồi chỉ đánh giá HGB.
+- Với phần Train/Validation/Test cuối, dựng cùng các ranh giới hiện hành và fit lại từ đầu trên từng nhánh. Dùng Validation để khóa quyết định; Test chỉ báo cáo một lần sau khóa. Vì Test lịch sử đã được xem trong các phân tích trước, ghi rõ đây là so sánh hồi cứu, không tuyên bố holdout mù.
+
+Bảng kết quả phải đặt cạnh nhau ít nhất các cột: nhánh, model, origin/split, train rows và assumed-zero rows, common strict-known n, MAE, RMSE, WAPE, bias, coverage, paired chênh lệch so với strict, CI, và thứ hạng. Như vậy có thể phân biệt (1) dữ liệu giả định làm mô hình học khác đi trên những kết quả gốc đã quan sát hay không, (2) ranking sáu-origin có đổi không, và (3) metric nào chỉ tốt vì chấm trên nhãn số 0 do chính quy tắc tạo ra.
+
 Chỉ cân nhắc đưa quy tắc vào **pipeline chính như treatment mặc định** nếu HGB Stability scenario cải thiện metric đã chọn trên các cohort strict-known qua nhiều origin, không làm xấu đi rõ rệt các nhóm SKU/tuần trọng yếu, và lợi ích còn tồn tại khi kiểm tra giả định sai nhãn. Nếu bằng chứng chỉ là điểm tốt trên các số 0 do chính quy tắc gán ra, giữ nó ở nhánh sensitivity. Để chuyển sang ground truth đã xác minh, vẫn cần bằng chứng độc lập về độ đầy đủ log và SKU hoạt động; không có ngưỡng MAE nào thay thế được bằng chứng đó.
 
 ## Hiện trạng thí nghiệm đã chạy

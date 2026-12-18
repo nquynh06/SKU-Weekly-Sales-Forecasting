@@ -1,8 +1,10 @@
 # Kết quả kiểm chứng workflow — 14/12/2026
 
+> Báo cáo lịch sử, đã được thay thế cho trạng thái pipeline/champion hiện hành. Các run và metric bên dưới ghi nhận pipeline ngày 14/12/2026, trước augmentation train-only và stability selection sáu origin. Không dùng kết luận champion hoặc lệnh cũ trong báo cáo này để chạy hiện tại. Champion hiện hành là HGB Stability sau augmentation, release artifacts/completed_project/20261216T070814719691Z; xem completed_project_guide.md và README.md.
+
 ## Lượt full tích hợp mới nhất
 
-Chạy một lần `python -m src.workflow run --with-experiments` từ 27 CSV nguồn:
+Lệnh đã dùng cho lượt chạy lịch sử này là `python -m src.workflow run --with-experiments` từ 27 CSV nguồn. Đây chỉ là thông tin provenance của lần chạy ngày 14/12/2026; không dùng để chạy pipeline hiện hành.
 
 - Baseline: `20261214T193839853759Z` — verification passed, 112 đầu ra checksum, 42 Delta tables.
 - Nghiên cứu tuần thiếu: `20261214T194633599912Z` — verification passed, 49 đầu ra, nhãn gốc và forward cross-fit giữ nguyên.
@@ -78,4 +80,4 @@ Demo CLI từ `SalesOrders.csv` và `SalesOrderLines.csv` qua cùng bộ làm s�
 4. Chưa có nhãn phân khúc độc lập; purity/entropy/ARI của clustering dùng volume-bin Train làm proxy tham chiếu.
 5. AccTEMPO nguyên bản dùng bằng chứng phân loại nhiều lớp. Đã có hàm tính M1/M2/M3 và kiểm thử; pipeline hồi quy ghi không áp dụng trực tiếp, không bịa điểm AccTEMPO.
 
-Xem [hướng dẫn end-to-end và đối chiếu yêu cầu](end_to_end.md) để chạy lại, đọc quy tắc xử lý và vận hành monitoring.
+Xem [hướng dẫn end-to-end và đối chiếu yêu cầu](../end_to_end.md) để chạy lại, đọc quy tắc xử lý và vận hành monitoring.

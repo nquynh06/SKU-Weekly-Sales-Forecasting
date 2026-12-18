@@ -5,7 +5,7 @@
 
 ### Tóm tắt thay đổi
 * Thêm pipeline độc lập hoàn chỉnh cho mô hình mạng nơ-ron học sâu dữ liệu bảng **TabM (ICLR 2025 — CORE A\*)** tại `history/legacy_models/TabM/`, tuân thủ Project Specification v1.0.
-* Bổ sung tài liệu kiến trúc và workflow chi tiết tại `docs/tabm_pipeline_workflow.md`.
+* Bổ sung tài liệu kiến trúc và workflow chi tiết tại `docs/archive/tabm_pipeline_workflow.md`.
 * Cài đặt đầy đủ kiến trúc từ bài báo gốc (`tabm_core/tabm_architecture.py`):
   * `PeriodicNumericalEmbedding` (PLR) + Categorical Embeddings.
   * `LinearBatchEnsemble` ($k=16$ nhánh con dùng chung trọng số $W$ qua adapter hạng-1 $r^{(m)}, s^{(m)}$).

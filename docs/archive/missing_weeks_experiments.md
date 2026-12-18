@@ -1,31 +1,12 @@
 # Thí nghiệm cải thiện dữ liệu và enrich cho tuần thiếu
 
+> **Tài liệu thiết kế thí nghiệm lịch sử.** Các lệnh chạy bên dưới đã bị gỡ vì thuộc workflow cũ và có thể tạo kết quả không tương thích với champion HGB Stability hiện hành. Không dùng tài liệu này để chạy pipeline chính. Muốn train/rank hiện hành, dùng lệnh full duy nhất trong [README](../../README.md) hoặc [hướng dẫn release](completed_project_guide.md). Kết quả cũ được giữ ở [báo cáo thí nghiệm](missing_weeks_results.md).
+
 Thiết kế chốt trước chạy trong `configs/missing_weeks_experiments.json`. Mỗi run lưu cấu hình thực dùng, seed, model, dự báo, lịch sử tìm siêu tham số, checksum, log và báo cáo. Bản `--quick` chỉ để kiểm tra tích hợp, không dùng để chọn phương pháp hay lập kết luận cuối.
 
-## Chạy lại
+## Trạng thái
 
-Từ thư mục gốc repo, dùng môi trường đã cài dependencies của pipeline:
-
-```powershell
-# Tận dụng baseline đầy đủ đã chạy, không nạp lại toàn bộ nguồn
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow experiment
-
-# Hoặc chỉ rõ baseline
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow experiment --baseline-run "artifacts/end_to_end/<run_id>"
-
-# Từ nguồn thô qua toàn bộ baseline và thí nghiệm mới
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow run --with-experiments
-
-# Kiểm chứng kết quả nghiên cứu gần nhất
-$research = (Get-Content artifacts/missing_weeks/latest.json | ConvertFrom-Json).run_dir
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow verify-experiment --run-dir "$research"
-
-# Đọc notebook và dashboard
-.\.venv\Scripts\python.exe -m jupyter notebook notebooks/05_missing_weeks_experiments.ipynb
-.\.venv\Scripts\python.exe -m streamlit run app/workflow_dashboard.py
-```
-
-Lệnh `experiment` không thay `artifacts/end_to_end/latest.json` và không tự thay mô hình của demo gốc. Nó tạo run độc lập dưới `artifacts/missing_weeks/`. Dashboard có mục thí nghiệm riêng. Các artifact research nhận feature frame có metadata và inventory theo đúng hợp đồng được lưu cùng model; không nạp chúng bằng bộ predictor cũ chỉ nhận lịch sử SKU–tuần.
+Không còn lệnh tái chạy trong tài liệu này. Phần dưới mô tả thiết kế và giả định của thí nghiệm đã lưu, không phải giao diện workflow hiện hành. Pipeline chính hiện sinh đánh giá và BI qua lệnh duy nhất trong README; không cần chạy riêng thí nghiệm tuần thiếu để phát hành champion.
 
 ## Ba nhóm bằng chứng tách biệt
 

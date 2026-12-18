@@ -6,8 +6,8 @@ Pipeline local cho **cuối tuần t → lượng bán quan sát được của 
 
 ## Tài liệu và workflow
 
-- [Tài liệu đầy đủ tiếng Việt](<../../docs/random_forest_pipeline.md>): bảng/cột input, DQ/zero/missing, feature availability, temporal split, metrics, schema outputs, inference và checklist chờ duyệt.
-- [Workflow PNG](<../../docs/figures/random_forest_workflow.png>) · [SVG](<../../docs/figures/random_forest_workflow.svg>) · [Nguồn Mermaid](<../../docs/figures/random_forest_workflow.mmd>).
+- [Tài liệu đầy đủ tiếng Việt](<../../../docs/archive/random_forest_pipeline.md>): bảng/cột input, DQ/zero/missing, feature availability, temporal split, metrics, schema outputs, inference và checklist chờ duyệt.
+- [Workflow PNG](<../../../docs/figures/random_forest_workflow.png>) · [SVG](<../../../docs/figures/random_forest_workflow.svg>) · [Nguồn Mermaid](<../../../docs/figures/random_forest_workflow.mmd>).
 
 ## Input tối thiểu
 
@@ -28,7 +28,7 @@ Không join giá/promo/inventory/returns/customer hoặc nhãn phụ. Không th�
 
 ## Chạy từ repository root
 
-Dùng Python environment riêng theo [requirements.txt](<requirements.txt>) (tham chiếu Python 3.12.14; pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, joblib 1.6.0). Saved artifact cần đúng version scikit-learn đã tạo nó; không tự load khác version. Dùng dấu nháy vì thư mục model có khoảng trắng. Cách tạo environment và cài dependency được nêu ở [tài liệu cách chạy](<../../docs/random_forest_pipeline.md#10-cách-chạy-tại-local>).
+Dùng Python environment riêng theo [requirements.txt](<requirements.txt>) (tham chiếu Python 3.12.14; pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, joblib 1.6.0). Saved artifact cần đúng version scikit-learn đã tạo nó; không tự load khác version. Dùng dấu nháy vì thư mục model có khoảng trắng. Cách tạo environment và cài dependency được nêu ở [tài liệu cách chạy](<../../../docs/archive/random_forest_pipeline.md#10-cách-chạy-tại-local>).
 
 ```bash
 # 1. Kiểm tra input/DQ; không huấn luyện.
@@ -75,7 +75,7 @@ python -m unittest discover \
 
 ## Outputs
 
-Một `run` đầy đủ ghi DQ, weekly panel, features, validation/test predictions, forecast, metrics, feature importance, saved model và run manifest. `validate` chỉ xuất DQ/panel/features/manifest; `predict` thêm forecast nhưng không train hoặc tạo metrics/model mới. CSV dùng **`SKU_ID` chữ hoa**, predictions là wide columns `qhat` + `baseline_ma4` + `baseline_naive`. Xem [schema và ngữ nghĩa outputs](<../../docs/random_forest_pipeline.md#9-output-và-schema>) trước khi nối BI. Prediction missing không được tự fill thành 0; phải giữ status/fallback_reason và provenance.
+Một `run` đầy đủ ghi DQ, weekly panel, features, validation/test predictions, forecast, metrics, feature importance, saved model và run manifest. `validate` chỉ xuất DQ/panel/features/manifest; `predict` thêm forecast nhưng không train hoặc tạo metrics/model mới. CSV dùng **`SKU_ID` chữ hoa**, predictions là wide columns `qhat` + `baseline_ma4` + `baseline_naive`. Xem [schema và ngữ nghĩa outputs](<../../../docs/archive/random_forest_pipeline.md#9-output-và-schema>) trước khi nối BI. Prediction missing không được tự fill thành 0; phải giữ status/fallback_reason và provenance.
 
 ## Checklist rà soát và phê duyệt
 

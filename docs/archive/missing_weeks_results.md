@@ -1,8 +1,10 @@
 # Kết quả thực nghiệm cải thiện tuần thiếu
 
+> **Báo cáo lịch sử (14/12/2026).** Các model, cohort và lệnh tích hợp trong tài liệu này thuộc workflow trước HGB Stability + augmentation; không dùng để chọn champion hoặc chạy lại pipeline hiện hành. Xem [kết quả chọn champion hiện hành](../data_improvement_decisions.md#stability-selection-after-augmentation) và [README](../../README.md).
+
 Run đầy đủ: `20261214T161426850061Z`. Baseline: `20261214T153827117411Z`. Seed mask: 317/318/319. Hai luồng tính toán; thời gian ghi trong manifest: 1974.55 giây.
 
-**Tái lập full tích hợp mới nhất:** `20261214T194633599912Z`, chạy từ baseline `20261214T193839853759Z` bằng `run --with-experiments`; verification passed (49 output hashes, nhãn gốc không đổi, forward cross-fit nhân quả, 12.320 common rows). Bảng kết quả dưới đây được tái lập.
+**Run tích hợp lịch sử:** `20261214T194633599912Z`, chạy từ baseline `20261214T193839853759Z`; verification passed (49 output hashes, nhãn gốc không đổi, forward cross-fit nhân quả, 12.320 common rows). Bảng dưới ghi lại kết quả của run này, không phải kết quả champion hiện hành.
 
 ## Kết luận theo challenger đã chọn trên Validation
 
@@ -135,12 +137,8 @@ Phát hiện 490 dòng bán trong kỳ có movement ở tuần trước tuần O
 | exclude_chronology_conflicts | BASE_HGB | 12229 | 2.569421 | 3.590938 | 29.187716 |
 | exclude_chronology_conflicts | HGB_RECOVERED | 12229 | 2.472311 | 3.402197 | 28.084575 |
 
-## Kiểm chứng và tái lập
+## Kiểm chứng run lịch sử
 
 Kiểm tra đã chạy: **49 test và 5 subtest đạt**; có 1 cảnh báo sMAPE ở HGB cũ. AppTest được chạy lại trên artifact full và đạt. Notebook đã thực thi **9 cell code**, không có lỗi, tính lại điểm khớp bảng so sánh. Source hash vẫn khớp manifest. Chi tiết nằm ở `artifacts/missing_weeks/posthoc_audits/20261214T161426850061Z/validation_checks.json`.
 
 Đã lưu model, mọi candidate Validation, dự báo, paired effects, điểm theo tuần/gap, seed stability, nhật ký, hash và verification trong run. Notebook `notebooks/05_missing_weeks_experiments.ipynb` đọc và tính lại từ các artifact. Hướng dẫn và nguồn nghiên cứu: [thiết kế thí nghiệm](missing_weeks_experiments.md).
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m src.workflow experiment
-```

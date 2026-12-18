@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python/pandas/sklearn, official TabM, delta-rs, Streamlit, pytest, nbformat.
 
-**Spec:** `docs/lecturer_requirements_audit.md` and current user authorization to implement missing items with researched sources.
+**Spec:** `docs/archive/lecturer_requirements_audit.md` and current user authorization to implement missing items with researched sources.
 
 ## Global Constraints
 
@@ -73,4 +73,4 @@ Files: notebook 07, generated result report, lecturer audit update, README and a
 - Task 4: complete — real Delta Gold/Serve and raw-source dashboard tested; candidate releases separated from promotion, gate excludes prior-fitted dates and Test.
 - Review: read-only review found six material issues plus history/checkpoint integrity; corrected with targeted failing tests before fixes. No remaining review finding is intentionally ignored.
 - Ruling: commit/push omitted — user authorized implementation, not publication; unrelated working-tree changes preserved on local branch `complete-business-workflow`.
-- Task 5: complete — final release `artifacts/completed_project/20261215T032433879481Z`, verification passed; 79 tests + 5 subtests passed (one pre-existing HGB sMAPE warning); notebook 07 executed seven code cells; real dashboard raw-source button replayed 902 SKU rows/all four families. Unchanged snapshot retraining plan correctly returned observe. Results, sources and all 18 lecturer bullets are in `docs/lecturer_requirements_completion.md`; exact commands in `docs/completed_project_guide.md`.
+- Task 5: complete — final release `artifacts/completed_project/20261215T032433879481Z`, verification passed; 79 tests + 5 subtests passed (one pre-existing HGB sMAPE warning); notebook 07 executed seven code cells; real dashboard raw-source button replayed 902 SKU rows/all four families. Unchanged snapshot retraining plan correctly returned observe. Results, sources and all 18 lecturer bullets are in `docs/lecturer_requirements_completion.md`; exact commands in `README.md`.
