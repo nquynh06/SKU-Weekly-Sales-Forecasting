@@ -84,3 +84,13 @@ Kiểm tra: `/home/hexx/SKU-Weekly-Sales-Forecasting/.venv/bin/python -m pytest 
 Lượt chạy đầy đủ đã khởi động lại từ checkpoint sau gián đoạn phiên làm việc. **Chưa hoàn thành sáu scored origin**, chưa công bố winner hoặc dùng điểm lịch sử thay kết quả mới. Xem `reports/ranking_manifest.json` và log local `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/zero_label_experiment/20261218/logs/ranking.log` để xác định trạng thái thực. Checkpoint và cache candidate nằm ngoài Git; chạy lại lệnh `--rank` trên cùng máy sẽ tiếp tục từ origin/candidate đã lưu.
 
 Không chạy đồng thời hai tiến trình `--rank` trên cùng output. Nhãn ground truth/scenario đã hoàn tất và được kiểm tra độc lập với trạng thái huấn luyện.
+
+Checkpoint lúc 12:14 UTC đã hoàn tất origin chọn cấu hình đầu tiên và **1/6 scored origin**, đang chạy origin tiếp theo. Kết quả tạm trên **cùng 6.661 key strict-known**, không phải ranking sáu-origin:
+
+| Model | Strict MAE | Scenario MAE | Chênh lệch Scenario − Strict | 95% CI bootstrap tuần |
+|---|---:|---:|---:|---|
+| RF | 2,653090 | 2,652388 | −0,000702 | [−0,006103; +0,005675] |
+| HGB | 2,615129 | 2,621164 | +0,006035 | [−0,008128; +0,020619] |
+| TabM | 2,712801 | 2,701138 | −0,011663 | [−0,018735; −0,005016] |
+
+HGB vẫn tốt nhất trên origin này; zero giả định chưa cho thấy lợi ích rõ với HGB. Không ngoại suy kết quả một origin thành winner ổn định. `reports/partial_paired_week_bootstrap_NOT_FINAL.csv` ghi CI tạm; không dùng nó thay `paired_week_bootstrap.csv` cuối cùng. Ranking chưa hoàn tất đồng nghĩa phần chạy lại toàn bộ ranking của yêu cầu **chưa xong**.
