@@ -118,17 +118,18 @@ def main():
                 if not args.quick:
                     from src.serving.completion import complete_project
                     stability_run=None
+                    champion_model=None
                     if args.with_stability_selection:
                         subprocess.run([sys.executable,"-X","utf8","scripts/run_time_stable_model_selection.py",
                             "--baseline-run",str(completed),"--research-run",str(research_completed)],check=True)
                         stability_run=Path(json.loads(Path('artifacts/model_stability_selection/latest.json').read_text(encoding='utf-8'))['run_dir'])
-                        subprocess.run([sys.executable,"-X","utf8","scripts/refit_stability_hgb_on_shared_contract.py",
-                            "--four-model-run",str(four_completed),"--stability-run",str(stability_run),
-                            "--canonical-hgb",str(research_completed/'main/HGB_RECOVERED.joblib')],check=True)
-                        champion_dir=Path(json.loads(Path('artifacts/stability_champions/latest.json').read_text(encoding='utf-8'))['run_dir'])
-                        champion_model=champion_dir/'champion.joblib'
-                    else:
-                        champion_model=None
+                        stability_manifest=json.loads((stability_run/'manifest.json').read_text(encoding='utf-8'))
+                        if stability_manifest.get('selected_family')=='HGB':
+                            subprocess.run([sys.executable,"-X","utf8","scripts/refit_stability_hgb_on_shared_contract.py",
+                                "--four-model-run",str(four_completed),"--stability-run",str(stability_run),
+                                "--canonical-hgb",str(research_completed/'main/HGB_RECOVERED.joblib')],check=True)
+                            champion_dir=Path(json.loads(Path('artifacts/stability_champions/latest.json').read_text(encoding='utf-8'))['run_dir'])
+                            champion_model=champion_dir/'champion.joblib'
                     release=complete_project(four_completed,Path('artifacts/completed_project'),Path('configs/business_policy.json'),
                         stability_run=stability_run,champion_model=champion_model)
                     from src.serving.limitation_completion import finish_limitations

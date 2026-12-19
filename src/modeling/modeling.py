@@ -71,7 +71,7 @@ def train_compare(frame, enricher, config, output):
     if not fit_mask.any() or not val_mask.any():
         raise ValueError("No known eligible training or validation labels")
     all_pred = frame[KEYS + [TARGET, "label_status", "split", "eligible", "MA4"]].copy()
-    from .contracts import shared_input_contract
+    from src.workflow.contracts import shared_input_contract
     shared_input_contract(frame, {"RAW": RAW, "ENRICHED": RAW + enricher.columns}, output / "shared_input_contract.json")
     families = model_families(config)
     search, locked, bundles = [], {}, {}

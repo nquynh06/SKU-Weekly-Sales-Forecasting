@@ -381,7 +381,7 @@ def write_report(output, manifest, main, effects, recovery, sensitivity):
 
 
 def run_experiments(baseline, output_base, overrides, quick=False):
-    from .verify import verify
+    from src.workflow.verify import verify
     verify(baseline)
     baseline_manifest = json.loads((baseline / "manifest.json").read_text(encoding="utf-8"))
     config = {**baseline_manifest["config"], **overrides}

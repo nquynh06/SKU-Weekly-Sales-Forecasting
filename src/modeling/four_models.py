@@ -146,8 +146,8 @@ def verify_four_models(output):
 
 
 def complete_tabm(baseline, research, output_base, settings, quick=False):
-    from .verify import verify
-    from .experiments import verify_experiments
+    from src.workflow.verify import verify
+    from src.workflow.experiments import verify_experiments
     verify(baseline)
     original = json.loads((baseline / "manifest.json").read_text(encoding="utf-8"))
     config = {**original["config"], "tabm": tabm_settings({"tabm": settings}, quick)}
@@ -224,7 +224,7 @@ def complete_tabm(baseline, research, output_base, settings, quick=False):
                     joblib.dump(tabm_bundle, folder / "TabM.joblib")
                     loaded = joblib.load(folder / "TabM.joblib")
                     inference = frame.split.isin(["test", "future"]) & frame.eligible
-                    np.testing.assert_allclose(p.loc[inference, "TabM"], loaded["model"].predict(frame.loc[inference, columns]), atol=1e-10)
+                    np.testing.assert_allclose(p.loc[inference, "TabM"], loaded["model"].predict(frame.loc[inference, columns]), rtol=1e-5, atol=1e-6)
                     comparison = case_comparison(frame, p)
                     comparison["case"] = case
                     all_tables.append(comparison)

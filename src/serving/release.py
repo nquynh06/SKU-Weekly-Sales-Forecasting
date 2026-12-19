@@ -18,7 +18,7 @@ def refresh_trigger(closed_week,snapshot_end,decisions,new_labeled_rows,schedule
 
 def promotion_gate(comparison,prior_fit_through,policy):
     import numpy as np
-    from .modeling import metrics
+    from src.workflow.modeling import metrics
     if comparison.duplicated(['SKU_ID','WeekStart']).any():raise ValueError('Duplicate promotion keys')
     scope=comparison.split.eq('validation') & comparison.WeekStart.gt(pd.Timestamp(prior_fit_through))
     labeled=scope & comparison.WeeklyQuantity.notna()
@@ -59,7 +59,7 @@ def compare_and_promote(prior,candidate,raw_dir,closed_week,output):
     result=promotion_gate(joined,old['fit_through'],cm['policy'])
     result.update(prior_release=str(prior),candidate_release=str(candidate),
         input_hashes={str(prior/'manifest.json'):sha256(prior/'manifest.json'),str(candidate/'manifest.json'):sha256(candidate/'manifest.json')})
-    from .io import csv_write
+    from src.workflow.io import csv_write
     csv_write(joined,output/'shared_validation_comparison.csv');json_write(output/'promotion_gate.json',result)
     if result['action']=='promote':
         json_write(candidate.parent/'latest.json',{'run_id':candidate.name,'run_dir':str(candidate.resolve()),'promotion_gate':str((output/'promotion_gate.json').resolve())})
@@ -109,10 +109,10 @@ def retrain_release(current,raw_dir,closed_week,output_base,plan_only=False,if_t
     json_write(plan_dir/'retraining_plan.json',plan)
     if plan_only or plan['action']=='observe':
         print(json.dumps(plan,indent=2));return plan_dir
-    from .pipeline import run
-    from .experiments import run_experiments
-    from .four_models import complete_tabm
-    from .tabm_adapter import tabm_settings
+    from src.workflow.pipeline import run
+    from src.workflow.experiments import run_experiments
+    from src.workflow.four_models import complete_tabm
+    from src.workflow.tabm_adapter import tabm_settings
     baseline=run(config,plan_dir/'baseline',raw_dir)
     settings=json.loads(Path('configs/missing_weeks_experiments.json').read_text())
     research=run_experiments(baseline,plan_dir/'research',settings)
