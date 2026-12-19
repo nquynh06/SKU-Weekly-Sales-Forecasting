@@ -1,22 +1,24 @@
 # Chạy ranking trên Kaggle
 
-## Job đang chạy
+## Job đã hoàn tất
 
 Notebook: <https://www.kaggle.com/code/hexx123/sku-zero-label-paired-ranking>.
 
 Dataset: <https://www.kaggle.com/datasets/hexx123/sku-zero-label-ranking-input>.
 
-Cả hai đều private. Kaggle chạy CPU, giữ cách train và cấu hình giống máy local. API đã xác nhận job `RUNNING`. Máy local đã dừng train và giữ checkpoint. Có thể tắt máy local; job trên Kaggle vẫn chạy riêng.
+Cả hai đều private. Kaggle chạy CPU, giữ cùng ngân sách và cách chọn cấu hình với máy local. API hiện xác nhận `COMPLETE`. Output có `ranking_completed=true`, `exit_code=0`, không hết thời gian. Đã đủ sáu mốc chấm, Validation và Test. Máy local đã dừng train và giữ checkpoint.
 
-`RUNNING` không có nghĩa ranking đã xong. Lần kiểm tra lúc bàn giao chưa lấy được nội dung log, nên chưa xác nhận model đã chạy đến mốc nào trên cloud. Khi job xong vẫn phải kiểm tra output.
+Lúc bàn giao ban đầu chỉ có status `RUNNING`, chưa có nội dung log. Ngày 19/12 đã tải output về và kiểm tra lại, không chỉ dựa vào status notebook. Phần ranking trên Kaggle chạy khoảng 2 giờ 42 phút, kết thúc lúc 22:21 ngày 18/12/2026 giờ Việt Nam. Không tính phần đã train local trước đó.
 
-Bằng chứng bàn giao nằm tại `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/reports/cloud_handoff.json`. Notebook có ID `153070071`, dataset có ID `14551675`, bản upload đầu tiên là version 1.
+Kết quả và nhận xét nằm trong [báo cáo ranking](zero_label_kaggle_results.md). Report cuối nằm tại `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218-completed/reports/`. HGB vẫn đứng đầu, thêm zero giúp nhẹ; pipeline chính giữ nguyên.
+
+Bằng chứng bàn giao cũ nằm tại `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218/reports/cloud_handoff.json`. Kết quả cuối có `cloud_completion.json`, `EXECUTION_STATUS.json`, `local_verification.json`. Notebook có ID `153070071`, dataset có ID `14551675`, bản chạy đã kiểm tra là version 1.
 
 ## Đã đưa gì lên Kaggle?
 
 Gói upload khoảng 5 MB, gồm code, nhãn gốc và nhãn thử nghiệm, đặc trưng tồn kho, ba bảng danh mục, checkpoint và kết quả các cấu hình đã thử. Không có bảng khách hàng, thanh toán hoặc toàn bộ đơn hàng/dòng bán. Không có API token trong gói.
 
-Gói có checkpoint `select_1` và `score_2_select_2`, tức đã chọn cấu hình lần đầu và chấm xong một mốc. Trước khi dừng, máy local chạy thêm được `score_3_select_3`. Checkpoint local mới hơn này vẫn được giữ riêng, không ghép vào job cloud đang chạy. Kaggle sẽ chạy lại phần chưa có trong gói.
+Gói có checkpoint `select_1` và `score_2_select_2`, tức đã chọn cấu hình lần đầu và chấm xong một mốc. Trước khi dừng, máy local chạy thêm được `score_3_select_3`. Checkpoint local mới hơn này vẫn được giữ riêng. Kaggle đã chạy lại phần chưa có trong gói; không ghép điểm local mới hơn vào bảng cloud.
 
 27 bảng nguồn đã được kiểm tra khi dựng nhãn ở local. Kaggle chỉ tiếp tục ranking, không kiểm tra lại toàn bộ 27 bảng.
 
@@ -37,7 +39,7 @@ Có thể kiểm tra và tải bằng CLI:
   -p /home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/downloaded
 ```
 
-Kết quả không tự push lên GitHub. Sau khi tải về cần xem trạng thái, kiểm tra điểm và đủ sáu mốc chấm rồi mới push báo cáo vào nhánh `experiment/zero-label-ground-truth-20261218`. Không đổi main hoặc model đang phục vụ.
+Kết quả không tự push lên GitHub. Output đã được tải về, kiểm tra điểm và đủ sáu mốc; report được chia sẻ trên nhánh `experiment/zero-label-ground-truth-20261218`. Không đổi main hoặc model đang phục vụ.
 
 ## Giới hạn thời gian và checkpoint
 
@@ -73,7 +75,9 @@ CLI được cài riêng, không đụng môi trường ML. Bản `kaggle==2.2.5
 
 Đã giải nén gói sang thư mục khác, kiểm tra toàn bộ SHA-256, đọc checkpoint và dựng được 117.260 dòng với 190 đặc trưng ở mốc kiểm tra. Bộ test đạt 65 passed, 1 skipped. Có kiểm tra metadata private, gói không chứa bảng khách hàng/token, cú pháp notebook và khả năng chạy tiếp.
 
-Đây là kiểm tra gói trên local và xác nhận job đã được Kaggle nhận. Không phải kết quả ranking đầy đủ trên cloud.
+Sau khi cloud hoàn tất, đã kiểm tra 15 hash báo cáo, 168 cấu hình thử, tính lại điểm từ 491.320 dòng dự báo, ranking, CI bootstrap và bảng chung bốn model. Nhãn gốc/split không đổi. Bộ test hiện đạt 66 passed, 1 skipped. Script kiểm tra là `/home/hexx/SKU-Weekly-Sales-Forecasting/scripts/verify_zero_label_kaggle_results.py`.
+
+Kaggle dùng Python 3.13, local dùng 3.11; CPU và phiên bản thư viện chính giống nhưng môi trường không giống hệt. Lượt cloud có dùng lại checkpoint và cache candidate local. Giới hạn này được ghi trong báo cáo, không coi đây là một lần train mới hoàn toàn trên cloud.
 
 ## API token
 

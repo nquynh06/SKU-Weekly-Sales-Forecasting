@@ -134,3 +134,22 @@ def test_kaggle_package_is_private_minimal_and_runnable(tmp_path):
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
             compile("".join(cell["source"]), "kaggle-cell", "exec")
+
+
+def test_kaggle_result_verifier_rejects_incomplete_or_promoted_runs(tmp_path):
+    import json
+    from scripts.verify_zero_label_kaggle_results import verify
+
+    (tmp_path / "reports").mkdir()
+    status = tmp_path / "EXECUTION_STATUS.json"
+    manifest = tmp_path / "reports/ranking_manifest.json"
+    for complete, promoted in [(False, False), (True, True)]:
+        status.write_text(json.dumps({"ranking_completed": complete, "exit_code": 0,
+                                     "time_budget_reached": False, "pipeline_promoted": promoted}))
+        manifest.write_text(json.dumps({"status": "completed", "pipeline_promotion": promoted}))
+        try:
+            verify(tmp_path, status, tmp_path / "unused.zip", tmp_path, tmp_path, tmp_path)
+        except ValueError as error:
+            assert "Incomplete run or pipeline promotion" in str(error)
+        else:
+            raise AssertionError("Unsafe/incomplete export accepted")

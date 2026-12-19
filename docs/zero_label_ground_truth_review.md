@@ -1,5 +1,7 @@
 # Báo cáo ground truth - 18/12/2026
 
+Cập nhật 19/12: Kaggle đã chạy xong đủ sáu mốc, Validation và Test. Xem [kết quả đầy đủ](zero_label_kaggle_results.md). HGB vẫn đứng đầu ở cả hai bản; zero giả định giúp HGB nhẹ, chưa đưa vào pipeline chính.
+
 ## 1. Ground truth trong bài này là gì?
 
 Ground truth là số lượng bán dùng làm đáp án để train và chấm mô hình. SKU là một mã hàng hoặc biến thể cụ thể. Mỗi dòng là một SKU trong một tuần, từ thứ Hai đến Chủ nhật. `NULL` nghĩa là chưa biết đáp án, khác với 0 là đã biết không bán được sản phẩm nào.
@@ -87,9 +89,9 @@ Ranking chính dùng MAE trung bình qua sáu lần đánh giá theo thời gian
 
 Điểm trên các zero do quy tắc tự tạo chỉ là kết quả phụ. Không dùng điểm đó làm bằng chứng zero đã đúng. Test lịch sử đã từng được xem trong các phân tích trước, nên đây là so sánh lại trên dữ liệu cũ, không phải một bộ Test hoàn toàn chưa từng xem.
 
-## 7. Ranking hiện đến đâu?
+## 7. Ranking đã hoàn tất
 
-Trước khi dừng máy local đã hoàn tất hai trong sáu lần chấm. Bảng dưới chấm hai bản trên cùng các dòng có nhãn gốc; MAE thấp hơn là tốt hơn.
+Trước khi dừng máy local đã hoàn tất hai trong sáu lần chấm. Bảng dưới là kết quả local tạm lúc đó, giữ để xem lại; **không dùng thay bảng Kaggle cuối cùng**. TabM có sai khác số nhỏ giữa môi trường local và cloud. MAE thấp hơn là tốt hơn.
 
 | Lần chấm | Số dòng chung | Model | MAE bản gốc | MAE bản thêm zero |
 |---|---:|---|---:|---:|
@@ -102,9 +104,17 @@ Trước khi dừng máy local đã hoàn tất hai trong sáu lần chấm. B�
 
 Lần đầu RF và TabM tốt hơn một ít, HGB kém hơn một ít. Lần sau HGB tốt hơn, RF và TabM kém hơn. HGB vẫn có MAE thấp nhất trong cả hai lần, ở cả hai bản. Chưa thấy việc thêm zero giúp đều qua các mốc. Hai lần chấm chưa đủ để kết luận ranking cuối hoặc đưa quy tắc vào pipeline chính.
 
-Lượt chạy đã được chuyển lên [Kaggle private](https://www.kaggle.com/code/hexx123/sku-zero-label-paired-ranking), CPU, không phụ thuộc máy local. API kiểm tra lúc 19:47 ngày 18/12/2026, giờ Việt Nam, vẫn báo `RUNNING`; log chưa trả nội dung. Chưa xác nhận đủ sáu lần chấm, Validation và Test cuối.
+Lượt [Kaggle private](https://www.kaggle.com/code/hexx123/sku-zero-label-paired-ranking) đã hoàn tất lúc 22:21 ngày 18/12/2026 giờ Việt Nam. Output có `ranking_completed=true`, không hết thời gian, đủ sáu mốc và Validation/Test. Đã tải về, tính lại điểm từ 491.320 dòng dự báo và kiểm tra hash, tất cả khớp.
 
-Gói đưa lên Kaggle có checkpoint cũ hơn một lần chấm so với checkpoint local. Kaggle sẽ chạy lại phần chưa có trong gói. Không ghép tùy ý hai kết quả khác phiên chạy. Xem [hướng dẫn Kaggle](zero_label_kaggle.md) để lấy output và kiểm tra đã xong thật hay chưa.
+| Model | MAE trung bình sáu mốc, bản gốc | Bản thêm zero | Hạng |
+|---|---:|---:|---:|
+| HGB | 2,504777 | 2,498524 | 1 |
+| RF | 2,543879 | 2,543692 | 2 |
+| TabM | 2,565911 | 2,555048 | 3 |
+
+HGB tốt hơn ở 5/6 mốc, giảm khoảng 0,25% MAE trung bình. Trên Test, HGB từ 2,489297 xuống 2,477594, RF từ 2,546838 xuống 2,542833, nhưng TabM từ 2,548724 tăng lên 2,598406. Ranking không đổi. Có nhóm SKU bị xấu đi, nên chưa dùng cách gán zero làm mặc định. Xem [báo cáo kết quả](zero_label_kaggle_results.md) để đọc CI, nhóm bị ảnh hưởng và giới hạn của lượt chạy.
+
+Gói đưa lên Kaggle có checkpoint cũ hơn một lần chấm so với checkpoint local. Kaggle đã chạy lại phần chưa có trong gói. Không ghép điểm local mới hơn vào bảng kết quả cloud. Xem [hướng dẫn Kaggle](zero_label_kaggle.md) để lấy output.
 
 ## 8. Đã push những gì?
 
@@ -127,12 +137,12 @@ Các file cần đọc nằm trong thư mục `/home/hexx/SKU-Weekly-Sales-Forec
 | `feature_contracts.json` | Danh sách đặc trưng và hash đầu vào từng mốc |
 | `partial_paired_week_bootstrap_NOT_FINAL.csv` | Khoảng tin cậy tạm của lần chấm đầu, không phải đủ sáu lần |
 
-Kaggle chỉ có dữ liệu cần để tiếp tục ranking: nhãn, đặc trưng tồn kho, ba bảng danh mục và checkpoint. Không upload bảng khách hàng hoặc toàn bộ giao dịch. Dataset và notebook đều private. Kết quả Kaggle chưa tự đẩy về GitHub; cần tải về, kiểm tra rồi push báo cáo tiếp.
+Kaggle chỉ có dữ liệu cần để tiếp tục ranking: nhãn, đặc trưng tồn kho, ba bảng danh mục và checkpoint. Không upload bảng khách hàng hoặc toàn bộ giao dịch. Dataset và notebook đều private. Output đã được tải về và kiểm tra. Bộ kết quả cuối nằm tại `/home/hexx/SKU-Weekly-Sales-Forecasting/artifacts/kaggle_zero_label/20261218-completed/reports/`, tách khỏi các báo cáo local tạm.
 
 ## 9. Kiểm tra và kết luận
 
-Bộ test mới nhất đạt 65 passed, 1 skipped. Đã kiểm tra không sửa nhãn gốc, không dùng zero tương lai để train, hai bản giữ cùng đặc trưng, cách tính điểm, resume và gói Kaggle không chứa bảng khách hàng/token. Gói đã được giải nén sang thư mục khác và dựng được 117.260 dòng với 190 đặc trưng ở mốc kiểm tra.
+Bộ test mới nhất đạt 66 passed, 1 skipped. Đã kiểm tra không sửa nhãn gốc, không dùng zero tương lai để train, hai bản giữ cùng đặc trưng, cách tính điểm, resume và gói Kaggle không chứa bảng khách hàng/token. Gói đã được giải nén sang thư mục khác và dựng được 117.260 dòng với 190 đặc trưng ở mốc kiểm tra. Bộ kiểm tra output cuối đã tính lại MAE/RMSE/WAPE/bias, ranking và bootstrap, không cần train lại model.
 
 Chạy pytest trên cả thư mục legacy gặp lỗi có sẵn `ModuleNotFoundError: No module named 'models.MA4'`. Bộ test hiện hành trong `/home/hexx/SKU-Weekly-Sales-Forecasting/tests/` chạy được. Không sửa mô hình legacy ngoài yêu cầu này.
 
-Phần dựng nhãn và kiểm tra ground truth đã xong. Có 1.136 zero giả định để thử, chưa có zero mới được xác minh. Phần ranking đầy đủ chưa xong. Hiện nên giữ nhánh thử nghiệm, chờ đủ kết quả rồi mới xem có nên dùng cách xử lý này trong pipeline chính hay không.
+Phần dựng nhãn, kiểm tra ground truth và ranking đầy đủ đã xong. Có 1.136 zero giả định để thử, chưa có zero mới được xác minh. HGB cải thiện nhẹ nhưng chưa đủ lý do chuyển cách gán zero thành mặc định. Giữ nhánh thử nghiệm, không tích hợp pipeline chính.
