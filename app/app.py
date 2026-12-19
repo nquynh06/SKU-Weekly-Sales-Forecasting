@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 
 import pandas as pd
 import streamlit as st
@@ -27,29 +27,28 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-from config import MODELS_DIR, SQLServerConfig
-from db.connection import ensure_database_and_schema, test_connection
+from config import SQLServerConfig
 from db.etl import (
     BronzeSourceBundle,
     inspect_uploaded_items,
     load_bronze_bundle_into_warehouse,
     parse_uploaded_items,
 )
-from db.queries import (
-    get_business_kpis,
-    get_filter_options,
-    get_inventory_by_sku,
-    get_sku_master,
-    get_warehouse_status,
-    get_weekly_sales_from_dw,
+from services.cache import (
+    bootstrap_warehouse_once,
+    cached_business_kpis,
+    cached_dw_forecast_inputs,
+    cached_enterprise_forecast,
+    cached_filter_options,
+    cached_forecast_horizon,
+    cached_model_performance,
+    cached_warehouse_status,
+    clear_all_data_caches,
+    clear_model_caches,
+    get_production_model,
+    warehouse_data_version,
 )
-from services.forecasting import (
-    LoadedProductionModel,
-    build_feature_panel_from_weekly,
-    compute_model_performance,
-    load_active_model,
-    run_enterprise_forecast,
-)
+from services.forecasting import get_model_cache_key
 from ui.components import (
     render_brand,
     render_bronze_checklist,
@@ -71,24 +70,6 @@ st.set_page_config(
 inject_styles()
 
 
-@st.cache_resource
-def get_production_model(override_filename: Optional[str] = None) -> LoadedProductionModel:
-    return load_active_model(MODELS_DIR, override_filename=override_filename)
-
-
-@st.cache_data(ttl=300)
-def load_dw_forecast_inputs(
-    server: str, database: str, sales_rows_key: int, max_date_str: Optional[str] = None
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Read persistent weekly sales, SKU master, and inventory directly from SQL Server."""
-    cfg = SQLServerConfig(server=server, database=database)
-    weekly_df = get_weekly_sales_from_dw(cfg)
-    panel_df = build_feature_panel_from_weekly(weekly_df, max_date_str=max_date_str)
-    sku_master = get_sku_master(cfg)
-    inv_sku = get_inventory_by_sku(cfg)
-    return panel_df, sku_master, inv_sku
-
-
 def main() -> None:
     model_override = st.session_state.get("active_model_override")
     try:
@@ -98,17 +79,30 @@ def main() -> None:
         st.stop()
 
     sql_cfg = SQLServerConfig()
-    conn_ok, conn_msg = test_connection(sql_cfg)
-    if not conn_ok:
-        st.error(conn_msg)
+    try:
+        bootstrap_warehouse_once(sql_cfg)
+    except Exception as exc:
+        st.error(str(exc))
         st.info(
             "Kiểm tra dịch vụ SQL Server đang chạy hoặc cấu hình biến môi trường "
             "SQLSERVER_HOST / SQLSERVER_DB (mặc định: localhost / DW_RetailSales)."
         )
         st.stop()
 
-    ensure_database_and_schema(sql_cfg)
-    dw_status = get_warehouse_status(sql_cfg)
+    try:
+        dw_status = cached_warehouse_status(sql_cfg)
+    except Exception:
+        # Self-heal once if SQL Server was restarted or schema changed externally
+        bootstrap_warehouse_once.clear()
+        cached_warehouse_status.clear()
+        try:
+            bootstrap_warehouse_once(sql_cfg)
+            dw_status = cached_warehouse_status(sql_cfg)
+        except Exception as exc:
+            st.error(f"Không thể truy vấn kho dữ liệu SQL Server: {exc}")
+            st.stop()
+
+    data_version = warehouse_data_version(dw_status)
 
     # -----------------------------------------------------------------------
     # SIDEBAR: FORECAST HORIZON + MULTIDIMENSIONAL FILTERS + UC-06 INGESTION
@@ -142,11 +136,11 @@ def main() -> None:
                 help="Mức tăng hoặc giảm so với trung bình 4 tuần gần nhất để gắn cờ bất thường",
             )
             if st.button("Chạy mô hình dự báo", type="primary", use_container_width=True):
-                load_dw_forecast_inputs.clear()
+                clear_all_data_caches(clear_recovered_disk=True)
                 st.session_state["last_run_notice"] = "Đã chạy lại mô hình HGB đã huấn luyện sẵn trên dữ liệu kho hiện tại."
                 st.rerun()
 
-            filter_opts = get_filter_options(sql_cfg)
+            filter_opts = cached_filter_options(sql_cfg, data_version)
             st.markdown('<div class="sidebar-section">Bộ lọc dữ liệu</div>', unsafe_allow_html=True)
 
             min_d = pd.to_datetime(dw_status.date_min).date() if dw_status.date_min else None
@@ -204,11 +198,28 @@ def main() -> None:
                 ),
             )
 
-            uploaded_items = [(f.name, f.getvalue()) for f in uploaded_files] if uploaded_files else []
-            preview_bundle = inspect_uploaded_items(uploaded_items) if uploaded_items else BronzeSourceBundle()
+            if uploaded_files:
+                upload_sig = tuple(
+                    (getattr(f, "file_id", None), f.name, getattr(f, "size", None))
+                    for f in uploaded_files
+                )
+                if (
+                    st.session_state.get("_upload_preview_sig") == upload_sig
+                    and "_upload_preview_bundle" in st.session_state
+                ):
+                    preview_bundle = st.session_state["_upload_preview_bundle"]
+                else:
+                    preview_items = [(f.name, f.getvalue()) for f in uploaded_files]
+                    preview_bundle = inspect_uploaded_items(preview_items)
+                    st.session_state["_upload_preview_sig"] = upload_sig
+                    st.session_state["_upload_preview_bundle"] = preview_bundle
+            else:
+                preview_bundle = BronzeSourceBundle()
+                st.session_state.pop("_upload_preview_sig", None)
+                st.session_state.pop("_upload_preview_bundle", None)
             render_bronze_checklist(preview_bundle)
 
-            if uploaded_items and not preview_bundle.has_required_sales:
+            if uploaded_files and not preview_bundle.has_required_sales:
                 st.caption("Cần bổ sung: " + ", ".join(preview_bundle.missing_required_labels()))
 
             load_btn = st.button(
@@ -218,8 +229,9 @@ def main() -> None:
                 disabled=not preview_bundle.has_required_sales,
             )
 
-            if load_btn and uploaded_items:
+            if load_btn and uploaded_files:
                 with st.spinner("Đang kiểm tra, làm sạch và lưu dữ liệu vào hệ thống..."):
+                    uploaded_items = [(f.name, f.getvalue()) for f in uploaded_files]
                     full_bundle = parse_uploaded_items(uploaded_items)
                     if not full_bundle.has_required_sales:
                         if full_bundle.warnings:
@@ -229,7 +241,7 @@ def main() -> None:
                     else:
                         dq_counts = load_bronze_bundle_into_warehouse(full_bundle, sql_cfg)
                         st.session_state["last_dq_summary"] = dq_counts
-                        load_dw_forecast_inputs.clear()
+                        clear_all_data_caches(clear_recovered_disk=True)
                         st.rerun()
 
             if st.session_state.get("last_dq_summary"):
@@ -244,45 +256,64 @@ def main() -> None:
         render_empty_warehouse_state(prod_model.display_name, dw_status.database)
         st.stop()
 
-    panel_df, sku_master_df, inv_sku_df = load_dw_forecast_inputs(
-        server=sql_cfg.server,
-        database=sql_cfg.database,
-        sales_rows_key=dw_status.sales_rows,
+    panel_df, sku_master_df, inv_sku_df = cached_dw_forecast_inputs(
+        sql_cfg=sql_cfg,
+        data_version=data_version,
         max_date_str=dw_status.date_max or None,
     )
     if panel_df.empty:
         render_empty_warehouse_state(prod_model.display_name, dw_status.database)
         st.stop()
 
-    forecast_df, horizon_weekly_df = run_enterprise_forecast(
-        panel=panel_df,
-        prod_model=prod_model,
-        sku_master_df=sku_master_df,
-        inventory_sku_df=inv_sku_df if dw_status.has_inventory else None,
-        target_cover_weeks=target_cover_weeks,
+    model_key = get_model_cache_key(prod_model)
+    horizon_raw_df, parity_meta = cached_forecast_horizon(
+        data_version=data_version,
+        model_key=model_key,
         horizon_weeks=horizon_weeks,
+        max_date_str=dw_status.date_max or None,
+        _panel=panel_df,
+        _prod_model=prod_model,
+    )
+    forecast_df, horizon_weekly_df = cached_enterprise_forecast(
+        data_version=data_version,
+        model_key=model_key,
+        horizon_weeks=horizon_weeks,
+        target_cover_weeks=target_cover_weeks,
         anomaly_threshold_pct=float(anomaly_threshold_pct),
         max_date_str=dw_status.date_max or None,
+        has_inventory=dw_status.has_inventory,
+        _panel=panel_df,
+        _prod_model=prod_model,
+        _sku_master_df=sku_master_df,
+        _inv_sku_df=inv_sku_df,
+        _horizon_weekly=horizon_raw_df,
+        _parity_meta=parity_meta,
     )
-    perf = compute_model_performance(
-        panel=panel_df,
-        prod_model=prod_model,
-        sku_master_df=sku_master_df,
+    perf = cached_model_performance(
+        data_version=data_version,
+        model_key=model_key,
         eval_weeks=12,
+        _panel=panel_df,
+        _prod_model=prod_model,
+        _sku_master_df=sku_master_df,
     )
 
     active_subcategories = sel_subcategories if sel_subcategories else None
     active_brands = sel_brands if sel_brands else None
     active_channels = sel_channels if sel_channels else filter_opts["channels"]
 
-    fc_view = forecast_df.copy()
-    if active_subcategories:
-        fc_view = fc_view[fc_view["subcategory_name"].isin(active_subcategories)]
-    if active_brands:
-        fc_view = fc_view[fc_view["brand_name"].isin(active_brands)]
+    fc_view = forecast_df
+    if active_subcategories or active_brands:
+        mask = pd.Series(True, index=forecast_df.index)
+        if active_subcategories:
+            mask &= forecast_df["subcategory_name"].isin(active_subcategories)
+        if active_brands:
+            mask &= forecast_df["brand_name"].isin(active_brands)
+        fc_view = forecast_df.loc[mask]
 
-    period_kpis = get_business_kpis(
-        cfg=sql_cfg,
+    period_kpis = cached_business_kpis(
+        sql_cfg=sql_cfg,
+        data_version=data_version,
         channels=active_channels,
         subcategories=active_subcategories,
         brands=active_brands,
@@ -291,6 +322,18 @@ def main() -> None:
     )
 
     forecast_week_str = forecast_df["Forecast_Week"].iloc[0] if not forecast_df.empty else "N/A"
+    export_cache_key = (
+        data_version,
+        model_key,
+        horizon_weeks,
+        target_cover_weeks,
+        float(anomaly_threshold_pct),
+        tuple(active_subcategories or ()),
+        tuple(active_brands or ()),
+        tuple(active_channels or ()),
+        date_start_str,
+        date_end_str,
+    )
 
     render_topbar(
         forecast_week=forecast_week_str,
@@ -319,6 +362,7 @@ def main() -> None:
             horizon_weeks=horizon_weeks,
             target_cover_weeks=target_cover_weeks,
             anomaly_threshold_pct=float(anomaly_threshold_pct),
+            export_cache_key=export_cache_key,
         )
 
     with tab_analytics:
@@ -330,12 +374,15 @@ def main() -> None:
             active_brands=active_brands,
             date_start=date_start_str,
             date_end=date_end_str,
+            period_kpis=period_kpis,
+            data_version=data_version,
         )
 
     with tab_monitoring:
         render_monitoring_tab(
             perf=perf,
             prod_model=prod_model,
+            on_model_updated=clear_model_caches,
         )
 
 

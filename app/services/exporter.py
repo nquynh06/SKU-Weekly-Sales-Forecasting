@@ -26,6 +26,8 @@ def build_excel_workbook(sheets: Dict[str, pd.DataFrame]) -> bytes:
     zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
     thin_side = Side(style="thin", color="E2E8F0")
     cell_border = Border(bottom=thin_side)
+    align_left = Alignment(horizontal="left", vertical="center")
+    align_right = Alignment(horizontal="right", vertical="center")
 
     created_any = False
     for raw_name, df in sheets.items():
@@ -42,7 +44,7 @@ def build_excel_workbook(sheets: Dict[str, pd.DataFrame]) -> bytes:
             c = ws.cell(row=1, column=col_idx)
             c.fill = header_fill
             c.font = header_font
-            c.alignment = Alignment(horizontal="left", vertical="center")
+            c.alignment = align_left
         ws.row_dimensions[1].height = 24
         ws.freeze_panes = "A2"
 
@@ -57,10 +59,10 @@ def build_excel_workbook(sheets: Dict[str, pd.DataFrame]) -> bytes:
                 if is_zebra:
                     cell.fill = zebra_fill
                 if isinstance(val, (int, float)):
-                    cell.alignment = Alignment(horizontal="right", vertical="center")
+                    cell.alignment = align_right
                     cell.number_format = "#,##0.0" if isinstance(val, float) and not val.is_integer() else "#,##0"
                 else:
-                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                    cell.alignment = align_left
 
         for c_idx, col_name in enumerate(cols, start=1):
             col_letter = get_column_letter(c_idx)
