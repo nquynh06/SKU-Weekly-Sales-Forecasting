@@ -1,0 +1,17 @@
+{
+  "independent_accuracy": {
+    "status": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE",
+    "value": null,
+    "n": 0
+  },
+  "timeliness": {
+    "status": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE",
+    "value": null,
+    "n": 0
+  },
+  "annotation_agreement": {
+    "status": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE",
+    "value": null,
+    "n": 0
+  }
+}

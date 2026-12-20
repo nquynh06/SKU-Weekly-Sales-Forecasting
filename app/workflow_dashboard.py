@@ -1,4 +1,4 @@
-"""Run: python -m streamlit run app/workflow_dashboard.py"""
+"""Pipeline dashboard page; launch through ``python -m streamlit run app/app.py``."""
 from __future__ import annotations
 
 import json
@@ -11,22 +11,40 @@ import streamlit as st
 from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_ROOT = ROOT / "demo/results/flow2"
+PACKAGE_ARTIFACTS = PACKAGE_ROOT / "artifacts"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from src.workflow.serving import history_from_transactions, predict_next
 
-st.set_page_config(page_title="SKU Sales & Data Quality", page_icon="📊", layout="wide")
+# Page configuration is owned by app/app.py so both demo flows share one
+# Streamlit session and one navigation entry point.
 st.title("Giám sát chất lượng và dự báo bán hàng SKU–tuần")
+st.caption("Nếu chưa có artifact local, dashboard dùng gói demo đã đóng băng trong demo/results/flow2/.")
 base = ROOT / "artifacts/end_to_end"
 base_text = st.sidebar.text_input("Thư mục kết quả", str(base))
 base = Path(base_text)
-runs = sorted([p for p in base.glob("*") if p.is_dir() and (p / "verification.json").exists()], reverse=True)
+def available_runs(local_base: Path, package_name: str) -> list[Path]:
+    by_id = {
+        p.name: p
+        for p in local_base.glob("*")
+        if p.is_dir() and (p / "verification.json").is_file()
+    }
+    package_base = PACKAGE_ARTIFACTS / package_name
+    for p in package_base.glob("*"):
+        if p.is_dir() and (p / "verification.json").is_file():
+            by_id.setdefault(p.name, p)
+    return [by_id[k] for k in sorted(by_id, reverse=True)]
+
+runs = available_runs(base, "end_to_end")
 if not runs:
     st.info("Chưa có lần chạy hoàn tất. Chạy: python -m src.workflow run")
     st.stop()
 run_dir = st.sidebar.selectbox("Lần chạy", runs, format_func=lambda p: p.name)
 manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
 demo_root = ROOT / "data/serve/current"
+if not (demo_root / "manifest.json").is_file():
+    demo_root = PACKAGE_ROOT / "data/serve/current"
 demo_meta_path = demo_root / "manifest.json"
 demo_meta = json.loads(demo_meta_path.read_text(encoding="utf-8")) if demo_meta_path.is_file() else {}
 use_demo_package = demo_meta.get("status") == "ready" and demo_meta.get("baseline_run_id") == manifest["run_id"]
@@ -154,7 +172,7 @@ with tabs[2]:
     st.dataframe(load("models/largest_errors.csv"), hide_index=True)
     st.json(json.loads((run_dir / "reports/acceptance.json").read_text(encoding="utf-8")))
     four_base = ROOT / "artifacts/four_models"
-    four_runs = sorted([p for p in four_base.glob("*") if p.is_dir() and (p / "verification.json").exists()], reverse=True)
+    four_runs = available_runs(four_base, "four_models")
     if four_runs:
         st.subheader("So sánh đủ bốn mô hình: MA4 / RF / HGB / TabM")
         four_run = st.selectbox("Run bốn mô hình", four_runs, format_func=lambda p: p.name)
@@ -244,7 +262,7 @@ with tabs[6]:
     st.download_button("Tải manifest", (run_dir / "manifest.json").read_bytes(), "manifest.json", "application/json")
 with tabs[7]:
     research_base = ROOT / "artifacts/missing_weeks"
-    research_runs = sorted([p for p in research_base.glob("*") if p.is_dir() and (p / "verification.json").exists()], reverse=True)
+    research_runs = available_runs(research_base, "missing_weeks")
     if not research_runs:
         st.info("Chạy bộ thí nghiệm: python -m src.workflow experiment")
     else:
@@ -281,7 +299,7 @@ with tabs[7]:
             st.caption("Challenger nghiên cứu được lưu riêng, chưa tự thay model trong tab demo gốc.")
         st.download_button("Tải báo cáo nghiên cứu", (research / "REPORT.md").read_bytes(), "missing_weeks_report.md", "text/markdown")
     completed_base=ROOT/'artifacts/completed_project'
-    completed_runs=sorted([p for p in completed_base.glob('*') if p.is_dir() and (p/'verification.json').exists()],reverse=True)
+    completed_runs=available_runs(completed_base, 'completed_project')
     if completed_runs:
         st.subheader('RECOVERED: dữ liệu mới và đánh giá nghiệp vụ')
         template_zip = ROOT / "demo/input_templates/RECOVERED_HGB_7_source_templates.zip"

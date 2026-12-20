@@ -1,0 +1,40 @@
+﻿layer,table,dimension,rule,passed,denominator,score,status,note
+bronze,SalesOrders,completeness,required_cells_present,967731.0,967731,1.0,MEASURED,
+bronze,SalesOrders,uniqueness,unique_key_surplus,321732.0,322577,0.9973804703993155,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+bronze,SalesOrders,validity,domain_rules,322577.0,322577,1.0,MEASURED,
+bronze,SalesOrders,consistency,cross_field_or_foreign_key_rules,322577.0,322577,1.0,MEASURED,
+bronze,SalesOrders,accuracy,reference_reconciliation,,322577,,UNAVAILABLE,No independent reference truth
+bronze,SalesOrders,timeliness,arrival_within_weekly_sla,,322577,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+bronze,SalesOrders,timeliness,event_date_within_snapshot_proxy,321527.0,322577,0.9967449632180844,PROXY,Historical snapshot date bound; not an arrival SLA
+bronze,SalesOrderLines,completeness,required_cells_present,2318288.0,2318288,1.0,MEASURED,
+bronze,SalesOrderLines,uniqueness,unique_key_surplus,579572.0,579572,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+bronze,SalesOrderLines,validity,domain_rules,579572.0,579572,1.0,MEASURED,
+bronze,SalesOrderLines,consistency,cross_field_or_foreign_key_rules,579572.0,579572,1.0,MEASURED,
+bronze,SalesOrderLines,accuracy,reference_reconciliation,,579572,,UNAVAILABLE,No independent reference truth
+bronze,SalesOrderLines,timeliness,arrival_within_weekly_sla,,579572,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+silver,SalesOrders,completeness,required_cells_present,965196.0,965196,1.0,MEASURED,
+silver,SalesOrders,uniqueness,unique_key_surplus,321732.0,321732,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+silver,SalesOrders,validity,domain_rules,321732.0,321732,1.0,MEASURED,
+silver,SalesOrders,consistency,cross_field_or_foreign_key_rules,321732.0,321732,1.0,MEASURED,
+silver,SalesOrders,accuracy,reference_reconciliation,,321732,,UNAVAILABLE,No independent reference truth
+silver,SalesOrders,timeliness,arrival_within_weekly_sla,,321732,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+silver,SalesOrders,timeliness,event_date_within_snapshot_proxy,320685.0,321732,0.9967457386893439,PROXY,Historical snapshot date bound; not an arrival SLA
+silver,SalesOrderLines,completeness,required_cells_present,2224376.0,2224376,1.0,MEASURED,
+silver,SalesOrderLines,uniqueness,unique_key_surplus,556094.0,556094,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+silver,SalesOrderLines,validity,domain_rules,556094.0,556094,1.0,MEASURED,
+silver,SalesOrderLines,consistency,cross_field_or_foreign_key_rules,556094.0,556094,1.0,MEASURED,
+silver,SalesOrderLines,accuracy,reference_reconciliation,,556094,,UNAVAILABLE,No independent reference truth
+silver,SalesOrderLines,timeliness,arrival_within_weekly_sla,,556094,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+silver,sku_week,completeness,required_cells_present,302837.0,351780,0.8608704303826255,MEASURED,
+silver,sku_week,uniqueness,unique_key_surplus,117260.0,117260,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+silver,sku_week,validity,domain_rules,117260.0,117260,1.0,MEASURED,
+silver,sku_week,consistency,cross_field_or_foreign_key_rules,117260.0,117260,1.0,MEASURED,
+silver,sku_week,accuracy,reference_reconciliation,68317.0,117260,0.5826112911478765,PROXY,Known quantities agree with cleaned source aggregation. Unknowns unverified; not external truth.
+silver,sku_week,timeliness,arrival_within_weekly_sla,,117260,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+gold,sku_week,completeness,required_cells_present,302837.0,351780,0.8608704303826255,MEASURED,
+gold,sku_week,uniqueness,unique_key_surplus,117260.0,117260,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately
+gold,sku_week,validity,domain_rules,117260.0,117260,1.0,MEASURED,
+gold,sku_week,consistency,cross_field_or_foreign_key_rules,117260.0,117260,1.0,MEASURED,
+gold,sku_week,accuracy,reference_reconciliation,68317.0,117260,0.5826112911478765,PROXY,Known quantities agree with cleaned source aggregation. Unknowns unverified; not external truth.
+gold,sku_week,timeliness,arrival_within_weekly_sla,,117260,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay
+gold,sku_week_features,completeness,feature_cells_present,1563829.0,1993420,0.7844954901626351,MEASURED,Past quantities may be missing; imputation is fit on training only

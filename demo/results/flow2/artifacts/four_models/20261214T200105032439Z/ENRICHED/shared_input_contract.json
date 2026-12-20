@@ -1,0 +1,119 @@
+{
+  "schema": "SKU_ID,WeekStart,WeeklyQuantity,label_status,split,eligible + named features",
+  "horizon": 1,
+  "unknown_target_policy": "retain NA; never impute supervised labels",
+  "fit_policy": "known labels and origin eligibility; same mask for RF/HGB/TabM",
+  "baseline": "MA4 uses the same calendar and labels; requires all four prior quantities",
+  "variants": {
+    "ENRICHED": {
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month",
+        "mean_8",
+        "std_8",
+        "mean_13",
+        "known_13",
+        "trend_4",
+        "zero_fraction_8",
+        "cluster_0",
+        "cluster_1",
+        "anomaly_score",
+        "outlier_flag"
+      ],
+      "splits": {
+        "train": {
+          "RF": {
+            "grid_rows": 82082,
+            "labeled_eligible_rows": 44168,
+            "first_week": "2023-07-03",
+            "last_week": "2025-03-24",
+            "keys_sha256": "70200f8f8e6abf375abdff85c66cd98c1c481eb26abca371a626ecfe47ba3fcb",
+            "labels_sha256": "d6e6b02d0364b40993ddbf75f5bdae0068b3cc43fd6c78c20ef0d9b4a351b458",
+            "features_sha256": "b2d897741e21c9e8c9a0180beee45623ca90f74e4dff2ee9efbc9a8cb1149c23"
+          },
+          "HGB": {
+            "grid_rows": 82082,
+            "labeled_eligible_rows": 44168,
+            "first_week": "2023-07-03",
+            "last_week": "2025-03-24",
+            "keys_sha256": "70200f8f8e6abf375abdff85c66cd98c1c481eb26abca371a626ecfe47ba3fcb",
+            "labels_sha256": "d6e6b02d0364b40993ddbf75f5bdae0068b3cc43fd6c78c20ef0d9b4a351b458",
+            "features_sha256": "b2d897741e21c9e8c9a0180beee45623ca90f74e4dff2ee9efbc9a8cb1149c23"
+          },
+          "TabM": {
+            "grid_rows": 82082,
+            "labeled_eligible_rows": 44168,
+            "first_week": "2023-07-03",
+            "last_week": "2025-03-24",
+            "keys_sha256": "70200f8f8e6abf375abdff85c66cd98c1c481eb26abca371a626ecfe47ba3fcb",
+            "labels_sha256": "d6e6b02d0364b40993ddbf75f5bdae0068b3cc43fd6c78c20ef0d9b4a351b458",
+            "features_sha256": "b2d897741e21c9e8c9a0180beee45623ca90f74e4dff2ee9efbc9a8cb1149c23"
+          }
+        },
+        "validation": {
+          "RF": {
+            "grid_rows": 17138,
+            "labeled_eligible_rows": 10934,
+            "first_week": "2025-03-31",
+            "last_week": "2025-08-04",
+            "keys_sha256": "13ef13415a2d6b22ede6c5edfa1d632cf6bba35d30156ad0861d118fc4d16fb0",
+            "labels_sha256": "67243f0c66c3952623644879752db977eba4c4393a3477782136de26af819dbc",
+            "features_sha256": "507b0a46cd4b9b29eb13c88eaaf81ba2d8f4545ed6d8e31ac88b871a1985090e"
+          },
+          "HGB": {
+            "grid_rows": 17138,
+            "labeled_eligible_rows": 10934,
+            "first_week": "2025-03-31",
+            "last_week": "2025-08-04",
+            "keys_sha256": "13ef13415a2d6b22ede6c5edfa1d632cf6bba35d30156ad0861d118fc4d16fb0",
+            "labels_sha256": "67243f0c66c3952623644879752db977eba4c4393a3477782136de26af819dbc",
+            "features_sha256": "507b0a46cd4b9b29eb13c88eaaf81ba2d8f4545ed6d8e31ac88b871a1985090e"
+          },
+          "TabM": {
+            "grid_rows": 17138,
+            "labeled_eligible_rows": 10934,
+            "first_week": "2025-03-31",
+            "last_week": "2025-08-04",
+            "keys_sha256": "13ef13415a2d6b22ede6c5edfa1d632cf6bba35d30156ad0861d118fc4d16fb0",
+            "labels_sha256": "67243f0c66c3952623644879752db977eba4c4393a3477782136de26af819dbc",
+            "features_sha256": "507b0a46cd4b9b29eb13c88eaaf81ba2d8f4545ed6d8e31ac88b871a1985090e"
+          }
+        },
+        "test": {
+          "RF": {
+            "grid_rows": 18040,
+            "labeled_eligible_rows": 12320,
+            "first_week": "2025-08-11",
+            "last_week": "2025-12-22",
+            "keys_sha256": "74978494dd01a2f2393c49e46cfd745effeda1ccb012f5e8ea076e91accfbe8a",
+            "labels_sha256": "633c1fe8e589d7657819e6e2e28941fd69a8233c5b0df3772a3d3f23a219a78a",
+            "features_sha256": "010e0e2b212be4a6733c35532ac2440bf1c5b9768c06e4f7d7c7206e07ee2fdb"
+          },
+          "HGB": {
+            "grid_rows": 18040,
+            "labeled_eligible_rows": 12320,
+            "first_week": "2025-08-11",
+            "last_week": "2025-12-22",
+            "keys_sha256": "74978494dd01a2f2393c49e46cfd745effeda1ccb012f5e8ea076e91accfbe8a",
+            "labels_sha256": "633c1fe8e589d7657819e6e2e28941fd69a8233c5b0df3772a3d3f23a219a78a",
+            "features_sha256": "010e0e2b212be4a6733c35532ac2440bf1c5b9768c06e4f7d7c7206e07ee2fdb"
+          },
+          "TabM": {
+            "grid_rows": 18040,
+            "labeled_eligible_rows": 12320,
+            "first_week": "2025-08-11",
+            "last_week": "2025-12-22",
+            "keys_sha256": "74978494dd01a2f2393c49e46cfd745effeda1ccb012f5e8ea076e91accfbe8a",
+            "labels_sha256": "633c1fe8e589d7657819e6e2e28941fd69a8233c5b0df3772a3d3f23a219a78a",
+            "features_sha256": "010e0e2b212be4a6733c35532ac2440bf1c5b9768c06e4f7d7c7206e07ee2fdb"
+          }
+        }
+      }
+    }
+  }
+}

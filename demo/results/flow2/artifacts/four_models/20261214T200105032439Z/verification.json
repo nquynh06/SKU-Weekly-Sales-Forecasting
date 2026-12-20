@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "families": [
+    "MA4",
+    "RF",
+    "HGB",
+    "TabM"
+  ],
+  "cases": {
+    "RAW": 10662,
+    "ENRICHED": 10662,
+    "RESEARCH_RECOVERED": 10662
+  },
+  "same_input_verified": true,
+  "original_labels_unchanged": true,
+  "test_metrics_recomputed": true,
+  "hashed_outputs": 30
+}

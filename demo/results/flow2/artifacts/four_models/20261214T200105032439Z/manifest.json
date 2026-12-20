@@ -1,0 +1,204 @@
+{
+  "run_id": "20261214T200105032439Z",
+  "status": "completed",
+  "mode": "full",
+  "baseline_run": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z",
+  "research_run": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\missing_weeks\\20261214T194633599912Z",
+  "families": [
+    "MA4",
+    "RF",
+    "HGB",
+    "TabM"
+  ],
+  "cases": [
+    "RAW",
+    "ENRICHED",
+    "RESEARCH_RECOVERED"
+  ],
+  "config": {
+    "raw_dir": "data/raw",
+    "output_dir": "artifacts/end_to_end",
+    "start_week": "2023-07-03",
+    "end_week": "2025-12-22",
+    "train_end": "2025-03-24",
+    "validation_end": "2025-08-04",
+    "seed": 317,
+    "threads": 2,
+    "cluster_candidates": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "outlier_contamination": 0.03,
+    "acceptance": {
+      "wape_pct": 40,
+      "prediction_coverage": 0.8
+    },
+    "monitoring": {
+      "psi": 0.25,
+      "missing_rate": 0.2,
+      "mae_ratio": 1.25
+    },
+    "rf_candidates": [
+      {
+        "n_estimators": 100,
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "max_features": 0.8
+      },
+      {
+        "n_estimators": 160,
+        "max_depth": 14,
+        "min_samples_leaf": 10,
+        "max_features": 0.8
+      },
+      {
+        "n_estimators": 120,
+        "max_depth": 8,
+        "min_samples_leaf": 20,
+        "max_features": 1.0
+      }
+    ],
+    "hgb_candidates": [
+      {
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.05,
+        "l2_regularization": 1.0
+      },
+      {
+        "max_iter": 180,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "l2_regularization": 5.0
+      },
+      {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.1,
+        "l2_regularization": 10.0
+      }
+    ],
+    "tabm": {
+      "enabled": true,
+      "device": "cpu",
+      "predict_batch_size": 2048,
+      "candidates": [
+        {
+          "k": 8,
+          "width": 64,
+          "blocks": 2,
+          "dropout": 0.1,
+          "lr": 0.0015,
+          "weight_decay": 0.001,
+          "batch_size": 1024,
+          "max_epochs": 40,
+          "patience": 8,
+          "target": "log1p",
+          "loss": "smooth_l1"
+        },
+        {
+          "k": 16,
+          "width": 64,
+          "blocks": 2,
+          "dropout": 0.15,
+          "lr": 0.001,
+          "weight_decay": 0.001,
+          "batch_size": 1024,
+          "max_epochs": 40,
+          "patience": 8,
+          "target": "log1p",
+          "loss": "smooth_l1"
+        },
+        {
+          "k": 8,
+          "width": 96,
+          "blocks": 2,
+          "dropout": 0.1,
+          "lr": 0.001,
+          "weight_decay": 0.001,
+          "batch_size": 1024,
+          "max_epochs": 40,
+          "patience": 8,
+          "target": "identity",
+          "loss": "mae"
+        }
+      ]
+    }
+  },
+  "input_hashes": {
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\manifest.json": "eb5f396c3ecbd258ef565141c9c5c1f80a2283a51a55073cdeda5ac0cf177640",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\splits\\ground_truth.csv": "d4323ab2baa0890f56a96fb4941d95a7e96f73f0c1661295ad984e7cc723e291",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\splits\\train.csv": "de0bb02a0baf1aadbbff2664a9998ff2efa8158440c042b9456bfca4e029c07e",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\splits\\validation.csv": "3c0393e614d29d3d191d51be827c7540cef719eace40db3caaef8d1cddfd658c",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\splits\\test.csv": "4ee8a041ee6359118f15ed16f2f053e727e5ab3d8ac465619bf535e0eb9516c2",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\missing_weeks\\20261214T194633599912Z\\manifest.json": "6834ba2ead469cac10d63d9092a67f769308c353ca9af14208881d670af1607b",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\missing_weeks\\20261214T194633599912Z\\research_features.parquet": "39a3e0d9da2b3c1a551de8836789ad429101fe04cf9b577e1a82dd221626efec",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\RF_RAW.joblib": "fc5929b80805ccee3933ea4fed09843f43e5bd8c3ea5c716f586d3aca3aff57c",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\HGB_RAW.joblib": "c2617d7dc8e50da5797f45aef38a685a0f613199bdcfe7e9c60492fdf3300cb1",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\TabM_RAW.joblib": "d5ac29e6417d369622c3a5380c20eb068ef4855b4a945d1028c1cdb20a093af9",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\RF_ENRICHED.joblib": "8c1ee89ebf349adf34e20f247160712b05572bb82ece36fb0cdb5360e5d30cc0",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\HGB_ENRICHED.joblib": "fe06a6c4baf2a8d0f2e093f39f3edbffc0b9ddf139c74304b7a587b57ac1228a",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261214T193839853759Z\\models\\TabM_ENRICHED.joblib": "fe220a0cde5190289440de8d1c54a744e01504c797bdded3e6f9ba361b226aae",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\missing_weeks\\20261214T194633599912Z\\main\\RF_RECOVERED.joblib": "25a80ca391dbc88b21a4e64dce54cd67e87e1ee26f235267762c3d3997510be9",
+    "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\missing_weeks\\20261214T194633599912Z\\main\\HGB_RECOVERED.joblib": "ba0a255d9a9bdb368a76cbbc5ef2a3e44feb8a9329f4afc7afff75f577c727ba"
+  },
+  "code_hashes": {
+    "src\\workflow\\contracts.py": "342e714c64f563000a1c1bd786878db747a7bd49c4de9e2892cb2a84b740f645",
+    "src\\workflow\\eda.py": "3cfb15b16ff24fcb4b24882b013fcafcb5c3f3487b49e13b8d8c2b0dee83f92f",
+    "src\\workflow\\enrichment.py": "bf972336157df76e83da8b50bd9acace587a8cea604079feb8c90624afe96106",
+    "src\\workflow\\experiments.py": "9deed0a5f727ffe7cffd9868d45561fca157e79ce645638ac5d6f27a735e9d50",
+    "src\\workflow\\features.py": "fc829bb51c38fcdfef7592e1e75114f485d0dbe49c1a57506d3d4f27442a8d2c",
+    "src\\workflow\\four_models.py": "25bd9a2a1d9e4e3e4ae449f8003b3369846b65511a928c8508034fbd75748dd8",
+    "src\\workflow\\intermittent.py": "3d5c2d84558b21f0b179750685e391c08407851379ab15e83d7a9fe44a722873",
+    "src\\workflow\\io.py": "cf9f123e1eecdaf59f454ed4e1004a52e3ae126602ef7290193ff5ef846746e2",
+    "src\\workflow\\modeling.py": "6489e59ebd450497ead41c506833ab4e4162dc0b5e0a4198dd224598c314838f",
+    "src\\workflow\\monitoring.py": "a1754f501142e62f6b3e1ffbe940a784b30b93d8288450a0ca1232105a6786fa",
+    "src\\workflow\\pipeline.py": "30af4788f9e966d4f43ca5ddef543bbba3b70340d77fe1660aa844d8f8823f04",
+    "src\\workflow\\quality.py": "dfdd39c48c11453e610c80515344b87ad7ce65e67e229f142ed3ccbfec1e6605",
+    "src\\workflow\\recovery.py": "0e8159d83dff0bf103d2252f50b2c66f52fef73d7f2394ba4ea3ea5d8097983b",
+    "src\\workflow\\research_features.py": "45571971db9c021d6229dd46a240d36cd397a33f50513714a7ccdc272c9ef539",
+    "src\\workflow\\serving.py": "63100a11af845944e57c4a95e9bda1bbc9bbd1bd233ba000ee47f6e19b437a4d",
+    "src\\workflow\\tabm_adapter.py": "aea3b98418b624bb7da910a3163ab27aa8c22e340ac5a706266228396029f11c",
+    "src\\workflow\\verify.py": "793b626fcaf1f297ad7111babce1cdf02d9a8f9541ace5c329173c77716fa528",
+    "src\\workflow\\__init__.py": "cba3fbf201b54064a6095c4e83715283de5322c278bacd4d9c040e3d181f24d1",
+    "src\\workflow\\__main__.py": "b28f9062d1bf382d616074b548184c3be32835be7665fdf3f1ab27bf61b5512c"
+  },
+  "tree_models": "Verified immutable source artifacts reused; no retuning on Test",
+  "elapsed_seconds": 161.26637109997682,
+  "source_model_reload": "passed",
+  "tabm_model_reload": "passed",
+  "output_hashes": {
+    "comparison_all_cases.csv": "80e71c1bea5441fe4c4a1d65729f7d27176b48655861196597857ece33c60252",
+    "ENRICHED\\comparison.csv": "be69249db60bc1c5b9c17bcc3fc38113274d78bbed858231e00bd4e032013d74",
+    "ENRICHED\\locked_tabm.json": "97d99331e03b7af326f8da55c719b90acd442120d019c8992fc5a2bef54ec383",
+    "ENRICHED\\next_week_forecast.csv": "9e27daad44ac4b09ed0d2e179d9d3b143c4a615625551d1e926424182f4bfcfc",
+    "ENRICHED\\predictions.csv": "5acacebca771154c0ea77a9e4e0b4609bb4dca938c20ad426902bfca33f9269d",
+    "ENRICHED\\selection.json": "22f570f9e5e581e2b09937f48bebd89726ded02e3ab773c0e050057d07b7630d",
+    "ENRICHED\\shared_features.parquet": "94914451a11066a9a394d92f6a3f759c7227845b5d7da638e96a16873880ec12",
+    "ENRICHED\\shared_input_contract.json": "65eadaa735ac82977725e67ae085224490a2c3d38cf98d42d4190854f57a6220",
+    "ENRICHED\\TabM.joblib": "db5a2261cf3ffe75dec7e9340f9adb6c21d2e426e10585458dedeec0fc0ea44b",
+    "RAW\\comparison.csv": "48ad8d43501281f4707d28e2cedce1812da196482c5740c2ff57345d44d04b68",
+    "RAW\\locked_tabm.json": "64c8a0f4777794b6596af1cc32eded726d71adc517875efa1000fab4b1963521",
+    "RAW\\next_week_forecast.csv": "910423a986b1762fd1feadd3db6e27207d2b79ff1b3187f810e5c3712c3ca9ff",
+    "RAW\\predictions.csv": "6184da330d5f0b05aa6f9446cdcc8377fe9b11cd50d5655dc2fbdfaaf91d7253",
+    "RAW\\selection.json": "0217b911b360371934c6b24f1eaba5f182b2a4ba2a094cedf2ea07ae87863a30",
+    "RAW\\shared_features.parquet": "94914451a11066a9a394d92f6a3f759c7227845b5d7da638e96a16873880ec12",
+    "RAW\\shared_input_contract.json": "b47458a44cb03114c6eb7d1cfaf3ca61b2406c20541a2820de34753ec11756e7",
+    "RAW\\TabM.joblib": "597867551ab9806114e6f9c10cbf982ef9247397f8cdacaab8e333c7a78e4e78",
+    "RESEARCH_RECOVERED\\candidate_0_learning_curve.json": "7f6c5c4d8a3d5f9c6b6f10a57db30954fa9f81c0992c3cd79625a88aee94d82c",
+    "RESEARCH_RECOVERED\\candidate_1_learning_curve.json": "a41fc1783f56f6d383c38948fcf64f3b335b6fa3212265d004ed8ec7b00525eb",
+    "RESEARCH_RECOVERED\\candidate_2_learning_curve.json": "2ece40442451a284a58af0a22400facac41671e8d27ef3706f3894f55bff70ac",
+    "RESEARCH_RECOVERED\\comparison.csv": "ca6a7b1c040ab2601084ec374786d94e77825e301b0af8e400e91e40c7a8b277",
+    "RESEARCH_RECOVERED\\locked_tabm.json": "b24ad3d17a8b06a82d4ade6c8e0ef1c86a214c0aa8a5365d08b2f84ee39b7315",
+    "RESEARCH_RECOVERED\\member_spread_not_calibrated_interval.csv": "7a3c95f81571c66d5f66b9396f0ad257241cf624810a7cec219d3ac35bb3884d",
+    "RESEARCH_RECOVERED\\next_week_forecast.csv": "726b66674137b8a715c4dfa567eb03a56bccc5c9470c574d8f25f4b696496a01",
+    "RESEARCH_RECOVERED\\predictions.csv": "f271255e5539fe091a8cc489ea5dd5c1886f8381d24a9998c88149e046463788",
+    "RESEARCH_RECOVERED\\selection.json": "0217b911b360371934c6b24f1eaba5f182b2a4ba2a094cedf2ea07ae87863a30",
+    "RESEARCH_RECOVERED\\shared_features.parquet": "39a3e0d9da2b3c1a551de8836789ad429101fe04cf9b577e1a82dd221626efec",
+    "RESEARCH_RECOVERED\\shared_input_contract.json": "ea50311400d78bc4ee3947a0fc492efc35895eb3072d46e5dc2bba76fcc09dee",
+    "RESEARCH_RECOVERED\\TabM.joblib": "30d40affe3cf0518305d1ecd580b284f4c7a8f4bb754700e440d21c7b953fecc",
+    "RESEARCH_RECOVERED\\validation_search.json": "dcfeb09181b159445cb06b4a698fda5919720296283ee3ad1e3efd476d5a858e"
+  }
+}

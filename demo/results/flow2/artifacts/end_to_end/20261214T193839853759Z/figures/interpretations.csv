@@ -1,0 +1,8 @@
+﻿figure,business_interpretation
+01_weekly_units.png,Trend supports weekly replenishment planning; unknown SKU-week quantities are excluded.
+02_label_coverage.png,Coverage changes affect the population measured by forecasting error; missing labels are not zero sales.
+03_top_skus.png,Concentrated sales motivate per-SKU error analysis and prioritizing high-volume items.
+04_quantity_distribution.png,Large observations can dominate RMSE; inspect them before deleting plausible peaks.
+05_monthly_seasonality.png,Calendar differences suggest cyclical features; association does not prove a holiday effect.
+06_transaction_missing.png,Optional costs and promotion keys need separate business rules; required fields are checked independently.
+07_quality_versions.png,Only identical rules at identical grain support a before/after claim; unavailable dimensions are not scored as perfect.

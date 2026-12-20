@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "sealed_input_runs": 3,
+  "hashes": 77,
+  "online_offline_replay": true,
+  "delta_tables": 13,
+  "unknown_labels_unchanged": true,
+  "evidence_status": {
+    "independent_accuracy": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE",
+    "timeliness": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE",
+    "annotation_agreement": "UNAVAILABLE_NO_INDEPENDENT_EVIDENCE"
+  }
+}

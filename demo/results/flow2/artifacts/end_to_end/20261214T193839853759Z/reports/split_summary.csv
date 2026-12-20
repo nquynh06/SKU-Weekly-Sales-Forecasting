@@ -1,0 +1,4 @@
+﻿split,first_week,last_week,sku_weeks,labeled,weeks
+test,2025-08-11,2025-12-22,18040,12393,20
+train,2023-07-03,2025-03-24,82082,44927,91
+validation,2025-03-31,2025-08-04,17138,10997,19

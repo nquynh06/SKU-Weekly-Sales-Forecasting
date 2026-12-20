@@ -70,7 +70,7 @@ st.set_page_config(
 inject_styles()
 
 
-def main() -> None:
+def render_sql_demo() -> None:
     model_override = st.session_state.get("active_model_override")
     try:
         prod_model = get_production_model(override_filename=model_override)
@@ -384,6 +384,24 @@ def main() -> None:
             prod_model=prod_model,
             on_model_updated=clear_model_caches,
         )
+
+
+def main() -> None:
+    """Single Streamlit entry point for the two supported demo flows."""
+    pages = [
+        st.Page(
+            render_sql_demo,
+            title="SQL Server · Sales & Inventory",
+            icon="🛒",
+            default=True,
+        ),
+        st.Page(
+            str(APP_DIR / "workflow_dashboard.py"),
+            title="Pipeline · Quality & Forecast",
+            icon="📊",
+        ),
+    ]
+    st.navigation(pages, position="sidebar").run()
 
 
 if __name__ == "__main__":

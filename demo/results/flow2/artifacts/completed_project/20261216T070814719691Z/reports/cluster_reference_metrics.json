@@ -1,0 +1,7 @@
+{
+  "status": "POLICY_REFERENCE_NOT_HUMAN_GROUND_TRUTH",
+  "n": 323,
+  "purity": 0.6222910216718266,
+  "entropy_bits": 1.5010813409131736,
+  "ari": -0.03622091250697692
+}

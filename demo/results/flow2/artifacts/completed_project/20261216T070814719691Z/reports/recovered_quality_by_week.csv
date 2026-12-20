@@ -1,0 +1,781 @@
+﻿WeekStart,layer,dimension,passed,denominator,score,status,note
+2023-07-03,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-07-03,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-07-03,research_gold,validity,360.0,360,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-07-03,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-07-03,research_gold,accuracy,360.0,360,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-07-03,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-07-10,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-07-10,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-07-10,research_gold,validity,364.0,364,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-07-10,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-07-10,research_gold,accuracy,364.0,364,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-07-10,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-07-17,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-07-17,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-07-17,research_gold,validity,360.0,360,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-07-17,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-07-17,research_gold,accuracy,360.0,360,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-07-17,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-07-24,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-07-24,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-07-24,research_gold,validity,364.0,364,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-07-24,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-07-24,research_gold,accuracy,364.0,364,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-07-24,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-07-31,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-07-31,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-07-31,research_gold,validity,371.0,371,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-07-31,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-07-31,research_gold,accuracy,371.0,371,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-07-31,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-08-07,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-08-07,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-08-07,research_gold,validity,368.0,368,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-08-07,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-08-07,research_gold,accuracy,368.0,368,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-08-07,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-08-14,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-08-14,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-08-14,research_gold,validity,376.0,376,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-08-14,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-08-14,research_gold,accuracy,376.0,376,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-08-14,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-08-21,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-08-21,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-08-21,research_gold,validity,383.0,383,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-08-21,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-08-21,research_gold,accuracy,383.0,383,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-08-21,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-08-28,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-08-28,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-08-28,research_gold,validity,390.0,390,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-08-28,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-08-28,research_gold,accuracy,390.0,390,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-08-28,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-09-04,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-09-04,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-09-04,research_gold,validity,387.0,387,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-09-04,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-09-04,research_gold,accuracy,387.0,387,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-09-04,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-09-11,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-09-11,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-09-11,research_gold,validity,396.0,396,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-09-11,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-09-11,research_gold,accuracy,396.0,396,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-09-11,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-09-18,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-09-18,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-09-18,research_gold,validity,412.0,412,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-09-18,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-09-18,research_gold,accuracy,412.0,412,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-09-18,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-09-25,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-09-25,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-09-25,research_gold,validity,410.0,410,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-09-25,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-09-25,research_gold,accuracy,410.0,410,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-09-25,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-10-02,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-10-02,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-10-02,research_gold,validity,399.0,399,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-10-02,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-10-02,research_gold,accuracy,399.0,399,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-10-02,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-10-09,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-10-09,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-10-09,research_gold,validity,408.0,408,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-10-09,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-10-09,research_gold,accuracy,408.0,408,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-10-09,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-10-16,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-10-16,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-10-16,research_gold,validity,415.0,415,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-10-16,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-10-16,research_gold,accuracy,415.0,415,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-10-16,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-10-23,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-10-23,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-10-23,research_gold,validity,418.0,418,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-10-23,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-10-23,research_gold,accuracy,418.0,418,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-10-23,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-10-30,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-10-30,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-10-30,research_gold,validity,423.0,423,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-10-30,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-10-30,research_gold,accuracy,423.0,423,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-10-30,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-11-06,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-11-06,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-11-06,research_gold,validity,425.0,425,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-11-06,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-11-06,research_gold,accuracy,425.0,425,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-11-06,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-11-13,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-11-13,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-11-13,research_gold,validity,438.0,438,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-11-13,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-11-13,research_gold,accuracy,438.0,438,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-11-13,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-11-20,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-11-20,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-11-20,research_gold,validity,447.0,447,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-11-20,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-11-20,research_gold,accuracy,447.0,447,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-11-20,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-11-27,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-11-27,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-11-27,research_gold,validity,441.0,441,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-11-27,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-11-27,research_gold,accuracy,441.0,441,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-11-27,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-12-04,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-12-04,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-12-04,research_gold,validity,440.0,440,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-12-04,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-12-04,research_gold,accuracy,440.0,440,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-12-04,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-12-11,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-12-11,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-12-11,research_gold,validity,451.0,451,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-12-11,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-12-11,research_gold,accuracy,451.0,451,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-12-11,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-12-18,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-12-18,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-12-18,research_gold,validity,453.0,453,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-12-18,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-12-18,research_gold,accuracy,453.0,453,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-12-18,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2023-12-25,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2023-12-25,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2023-12-25,research_gold,validity,448.0,448,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2023-12-25,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2023-12-25,research_gold,accuracy,448.0,448,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2023-12-25,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-01-01,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-01-01,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-01-01,research_gold,validity,460.0,460,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-01-01,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-01-01,research_gold,accuracy,460.0,460,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-01-01,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-01-08,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-01-08,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-01-08,research_gold,validity,450.0,450,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-01-08,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-01-08,research_gold,accuracy,450.0,450,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-01-08,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-01-15,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-01-15,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-01-15,research_gold,validity,474.0,474,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-01-15,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-01-15,research_gold,accuracy,474.0,474,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-01-15,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-01-22,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-01-22,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-01-22,research_gold,validity,479.0,479,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-01-22,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-01-22,research_gold,accuracy,479.0,479,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-01-22,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-01-29,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-01-29,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-01-29,research_gold,validity,484.0,484,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-01-29,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-01-29,research_gold,accuracy,484.0,484,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-01-29,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-02-05,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-02-05,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-02-05,research_gold,validity,478.0,478,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-02-05,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-02-05,research_gold,accuracy,478.0,478,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-02-05,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-02-12,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-02-12,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-02-12,research_gold,validity,474.0,474,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-02-12,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-02-12,research_gold,accuracy,474.0,474,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-02-12,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-02-19,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-02-19,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-02-19,research_gold,validity,492.0,492,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-02-19,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-02-19,research_gold,accuracy,492.0,492,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-02-19,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-02-26,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-02-26,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-02-26,research_gold,validity,487.0,487,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-02-26,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-02-26,research_gold,accuracy,487.0,487,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-02-26,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-03-04,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-03-04,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-03-04,research_gold,validity,496.0,496,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-03-04,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-03-04,research_gold,accuracy,496.0,496,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-03-04,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-03-11,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-03-11,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-03-11,research_gold,validity,504.0,504,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-03-11,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-03-11,research_gold,accuracy,504.0,504,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-03-11,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-03-18,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-03-18,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-03-18,research_gold,validity,492.0,492,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-03-18,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-03-18,research_gold,accuracy,492.0,492,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-03-18,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-03-25,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-03-25,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-03-25,research_gold,validity,498.0,498,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-03-25,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-03-25,research_gold,accuracy,498.0,498,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-03-25,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-04-01,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-04-01,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-04-01,research_gold,validity,503.0,503,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-04-01,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-04-01,research_gold,accuracy,503.0,503,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-04-01,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-04-08,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-04-08,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-04-08,research_gold,validity,510.0,510,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-04-08,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-04-08,research_gold,accuracy,510.0,510,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-04-08,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-04-15,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-04-15,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-04-15,research_gold,validity,507.0,507,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-04-15,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-04-15,research_gold,accuracy,507.0,507,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-04-15,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-04-22,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-04-22,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-04-22,research_gold,validity,512.0,512,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-04-22,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-04-22,research_gold,accuracy,512.0,512,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-04-22,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-04-29,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-04-29,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-04-29,research_gold,validity,504.0,504,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-04-29,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-04-29,research_gold,accuracy,504.0,504,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-04-29,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-05-06,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-05-06,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-05-06,research_gold,validity,506.0,506,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-05-06,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-05-06,research_gold,accuracy,506.0,506,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-05-06,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-05-13,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-05-13,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-05-13,research_gold,validity,520.0,520,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-05-13,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-05-13,research_gold,accuracy,520.0,520,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-05-13,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-05-20,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-05-20,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-05-20,research_gold,validity,517.0,517,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-05-20,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-05-20,research_gold,accuracy,517.0,517,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-05-20,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-05-27,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-05-27,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-05-27,research_gold,validity,514.0,514,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-05-27,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-05-27,research_gold,accuracy,514.0,514,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-05-27,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-06-03,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-06-03,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-06-03,research_gold,validity,514.0,514,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-06-03,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-06-03,research_gold,accuracy,514.0,514,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-06-03,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-06-10,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-06-10,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-06-10,research_gold,validity,528.0,528,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-06-10,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-06-10,research_gold,accuracy,528.0,528,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-06-10,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-06-17,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-06-17,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-06-17,research_gold,validity,528.0,528,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-06-17,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-06-17,research_gold,accuracy,528.0,528,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-06-17,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-06-24,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-06-24,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-06-24,research_gold,validity,533.0,533,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-06-24,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-06-24,research_gold,accuracy,533.0,533,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-06-24,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-07-01,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-07-01,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-07-01,research_gold,validity,519.0,519,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-07-01,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-07-01,research_gold,accuracy,519.0,519,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-07-01,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-07-08,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-07-08,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-07-08,research_gold,validity,526.0,526,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-07-08,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-07-08,research_gold,accuracy,526.0,526,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-07-08,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-07-15,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-07-15,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-07-15,research_gold,validity,541.0,541,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-07-15,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-07-15,research_gold,accuracy,541.0,541,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-07-15,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-07-22,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-07-22,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-07-22,research_gold,validity,531.0,531,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-07-22,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-07-22,research_gold,accuracy,531.0,531,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-07-22,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-07-29,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-07-29,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-07-29,research_gold,validity,532.0,532,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-07-29,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-07-29,research_gold,accuracy,532.0,532,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-07-29,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-08-05,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-08-05,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-08-05,research_gold,validity,534.0,534,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-08-05,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-08-05,research_gold,accuracy,534.0,534,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-08-05,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-08-12,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-08-12,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-08-12,research_gold,validity,527.0,527,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-08-12,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-08-12,research_gold,accuracy,527.0,527,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-08-12,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-08-19,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-08-19,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-08-19,research_gold,validity,525.0,525,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-08-19,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-08-19,research_gold,accuracy,525.0,525,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-08-19,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-08-26,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-08-26,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-08-26,research_gold,validity,541.0,541,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-08-26,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-08-26,research_gold,accuracy,541.0,541,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-08-26,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-09-02,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-09-02,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-09-02,research_gold,validity,541.0,541,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-09-02,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-09-02,research_gold,accuracy,541.0,541,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-09-02,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-09-09,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-09-09,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-09-09,research_gold,validity,544.0,544,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-09-09,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-09-09,research_gold,accuracy,544.0,544,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-09-09,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-09-16,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-09-16,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-09-16,research_gold,validity,541.0,541,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-09-16,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-09-16,research_gold,accuracy,541.0,541,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-09-16,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-09-23,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-09-23,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-09-23,research_gold,validity,539.0,539,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-09-23,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-09-23,research_gold,accuracy,539.0,539,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-09-23,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-09-30,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-09-30,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-09-30,research_gold,validity,541.0,541,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-09-30,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-09-30,research_gold,accuracy,541.0,541,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-09-30,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-10-07,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-10-07,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-10-07,research_gold,validity,539.0,539,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-10-07,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-10-07,research_gold,accuracy,539.0,539,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-10-07,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-10-14,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-10-14,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-10-14,research_gold,validity,539.0,539,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-10-14,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-10-14,research_gold,accuracy,539.0,539,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-10-14,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-10-21,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-10-21,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-10-21,research_gold,validity,537.0,537,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-10-21,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-10-21,research_gold,accuracy,537.0,537,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-10-21,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-10-28,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-10-28,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-10-28,research_gold,validity,542.0,542,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-10-28,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-10-28,research_gold,accuracy,542.0,542,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-10-28,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-11-04,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-11-04,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-11-04,research_gold,validity,559.0,559,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-11-04,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-11-04,research_gold,accuracy,559.0,559,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-11-04,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-11-11,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-11-11,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-11-11,research_gold,validity,547.0,547,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-11-11,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-11-11,research_gold,accuracy,547.0,547,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-11-11,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-11-18,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-11-18,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-11-18,research_gold,validity,556.0,556,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-11-18,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-11-18,research_gold,accuracy,556.0,556,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-11-18,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-11-25,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-11-25,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-11-25,research_gold,validity,555.0,555,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-11-25,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-11-25,research_gold,accuracy,555.0,555,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-11-25,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-12-02,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-12-02,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-12-02,research_gold,validity,552.0,552,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-12-02,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-12-02,research_gold,accuracy,552.0,552,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-12-02,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-12-09,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-12-09,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-12-09,research_gold,validity,546.0,546,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-12-09,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-12-09,research_gold,accuracy,546.0,546,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-12-09,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-12-16,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-12-16,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-12-16,research_gold,validity,557.0,557,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-12-16,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-12-16,research_gold,accuracy,557.0,557,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-12-16,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-12-23,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-12-23,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-12-23,research_gold,validity,562.0,562,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-12-23,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-12-23,research_gold,accuracy,562.0,562,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-12-23,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2024-12-30,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2024-12-30,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2024-12-30,research_gold,validity,552.0,552,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2024-12-30,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2024-12-30,research_gold,accuracy,552.0,552,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2024-12-30,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-01-06,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-01-06,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-01-06,research_gold,validity,556.0,556,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-01-06,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-01-06,research_gold,accuracy,556.0,556,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-01-06,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-01-13,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-01-13,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-01-13,research_gold,validity,548.0,548,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-01-13,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-01-13,research_gold,accuracy,548.0,548,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-01-13,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-01-20,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-01-20,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-01-20,research_gold,validity,563.0,563,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-01-20,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-01-20,research_gold,accuracy,563.0,563,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-01-20,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-01-27,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-01-27,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-01-27,research_gold,validity,566.0,566,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-01-27,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-01-27,research_gold,accuracy,566.0,566,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-01-27,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-02-03,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-02-03,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-02-03,research_gold,validity,562.0,562,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-02-03,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-02-03,research_gold,accuracy,562.0,562,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-02-03,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-02-10,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-02-10,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-02-10,research_gold,validity,574.0,574,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-02-10,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-02-10,research_gold,accuracy,574.0,574,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-02-10,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-02-17,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-02-17,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-02-17,research_gold,validity,564.0,564,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-02-17,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-02-17,research_gold,accuracy,564.0,564,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-02-17,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-02-24,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-02-24,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-02-24,research_gold,validity,578.0,578,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-02-24,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-02-24,research_gold,accuracy,578.0,578,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-02-24,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-03-03,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-03-03,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-03-03,research_gold,validity,566.0,566,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-03-03,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-03-03,research_gold,accuracy,566.0,566,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-03-03,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-03-10,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-03-10,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-03-10,research_gold,validity,568.0,568,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-03-10,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-03-10,research_gold,accuracy,568.0,568,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-03-10,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-03-17,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-03-17,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-03-17,research_gold,validity,567.0,567,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-03-17,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-03-17,research_gold,accuracy,567.0,567,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-03-17,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-03-24,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-03-24,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-03-24,research_gold,validity,579.0,579,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-03-24,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-03-24,research_gold,accuracy,579.0,579,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-03-24,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-03-31,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-03-31,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-03-31,research_gold,validity,561.0,561,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-03-31,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-03-31,research_gold,accuracy,561.0,561,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-03-31,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-04-07,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-04-07,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-04-07,research_gold,validity,565.0,565,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-04-07,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-04-07,research_gold,accuracy,565.0,565,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-04-07,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-04-14,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-04-14,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-04-14,research_gold,validity,576.0,576,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-04-14,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-04-14,research_gold,accuracy,576.0,576,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-04-14,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-04-21,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-04-21,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-04-21,research_gold,validity,572.0,572,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-04-21,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-04-21,research_gold,accuracy,572.0,572,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-04-21,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-04-28,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-04-28,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-04-28,research_gold,validity,567.0,567,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-04-28,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-04-28,research_gold,accuracy,567.0,567,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-04-28,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-05-05,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-05-05,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-05-05,research_gold,validity,572.0,572,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-05-05,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-05-05,research_gold,accuracy,572.0,572,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-05-05,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-05-12,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-05-12,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-05-12,research_gold,validity,566.0,566,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-05-12,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-05-12,research_gold,accuracy,566.0,566,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-05-12,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-05-19,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-05-19,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-05-19,research_gold,validity,553.0,553,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-05-19,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-05-19,research_gold,accuracy,553.0,553,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-05-19,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-05-26,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-05-26,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-05-26,research_gold,validity,562.0,562,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-05-26,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-05-26,research_gold,accuracy,562.0,562,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-05-26,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-06-02,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-06-02,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-06-02,research_gold,validity,579.0,579,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-06-02,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-06-02,research_gold,accuracy,579.0,579,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-06-02,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-06-09,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-06-09,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-06-09,research_gold,validity,583.0,583,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-06-09,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-06-09,research_gold,accuracy,583.0,583,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-06-09,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-06-16,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-06-16,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-06-16,research_gold,validity,587.0,587,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-06-16,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-06-16,research_gold,accuracy,587.0,587,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-06-16,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-06-23,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-06-23,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-06-23,research_gold,validity,582.0,582,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-06-23,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-06-23,research_gold,accuracy,582.0,582,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-06-23,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-06-30,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-06-30,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-06-30,research_gold,validity,583.0,583,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-06-30,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-06-30,research_gold,accuracy,583.0,583,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-06-30,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-07-07,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-07-07,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-07-07,research_gold,validity,600.0,600,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-07-07,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-07-07,research_gold,accuracy,600.0,600,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-07-07,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-07-14,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-07-14,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-07-14,research_gold,validity,594.0,594,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-07-14,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-07-14,research_gold,accuracy,594.0,594,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-07-14,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-07-21,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-07-21,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-07-21,research_gold,validity,595.0,595,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-07-21,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-07-21,research_gold,accuracy,595.0,595,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-07-21,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-07-28,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-07-28,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-07-28,research_gold,validity,598.0,598,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-07-28,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-07-28,research_gold,accuracy,598.0,598,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-07-28,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-08-04,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-08-04,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-08-04,research_gold,validity,602.0,602,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-08-04,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-08-04,research_gold,accuracy,602.0,602,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-08-04,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-08-11,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-08-11,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-08-11,research_gold,validity,591.0,591,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-08-11,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-08-11,research_gold,accuracy,591.0,591,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-08-11,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-08-18,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-08-18,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-08-18,research_gold,validity,593.0,593,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-08-18,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-08-18,research_gold,accuracy,593.0,593,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-08-18,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-08-25,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-08-25,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-08-25,research_gold,validity,595.0,595,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-08-25,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-08-25,research_gold,accuracy,595.0,595,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-08-25,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-09-01,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-09-01,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-09-01,research_gold,validity,605.0,605,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-09-01,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-09-01,research_gold,accuracy,605.0,605,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-09-01,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-09-08,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-09-08,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-09-08,research_gold,validity,617.0,617,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-09-08,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-09-08,research_gold,accuracy,617.0,617,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-09-08,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-09-15,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-09-15,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-09-15,research_gold,validity,615.0,615,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-09-15,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-09-15,research_gold,accuracy,615.0,615,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-09-15,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-09-22,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-09-22,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-09-22,research_gold,validity,616.0,616,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-09-22,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-09-22,research_gold,accuracy,616.0,616,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-09-22,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-09-29,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-09-29,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-09-29,research_gold,validity,611.0,611,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-09-29,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-09-29,research_gold,accuracy,611.0,611,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-09-29,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-10-06,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-10-06,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-10-06,research_gold,validity,608.0,608,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-10-06,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-10-06,research_gold,accuracy,608.0,608,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-10-06,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-10-13,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-10-13,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-10-13,research_gold,validity,605.0,605,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-10-13,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-10-13,research_gold,accuracy,605.0,605,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-10-13,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-10-20,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-10-20,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-10-20,research_gold,validity,607.0,607,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-10-20,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-10-20,research_gold,accuracy,607.0,607,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-10-20,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-10-27,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-10-27,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-10-27,research_gold,validity,632.0,632,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-10-27,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-10-27,research_gold,accuracy,632.0,632,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-10-27,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-11-03,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-11-03,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-11-03,research_gold,validity,644.0,644,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-11-03,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-11-03,research_gold,accuracy,644.0,644,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-11-03,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-11-10,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-11-10,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-11-10,research_gold,validity,640.0,640,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-11-10,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-11-10,research_gold,accuracy,640.0,640,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-11-10,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-11-17,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-11-17,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-11-17,research_gold,validity,639.0,639,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-11-17,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-11-17,research_gold,accuracy,639.0,639,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-11-17,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-11-24,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-11-24,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-11-24,research_gold,validity,644.0,644,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-11-24,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-11-24,research_gold,accuracy,644.0,644,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-11-24,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-12-01,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-12-01,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-12-01,research_gold,validity,638.0,638,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-12-01,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-12-01,research_gold,accuracy,638.0,638,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-12-01,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-12-08,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-12-08,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-12-08,research_gold,validity,636.0,636,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-12-08,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-12-08,research_gold,accuracy,636.0,636,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-12-08,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-12-15,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-12-15,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-12-15,research_gold,validity,630.0,630,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-12-15,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-12-15,research_gold,accuracy,630.0,630,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-12-15,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.
+2025-12-22,research_gold,completeness,902.0,902,1.0,MEASURED,SKU and week keys present; unknown target labels are reported separately.
+2025-12-22,research_gold,uniqueness,902.0,902,1.0,MEASURED,1 - duplicate SKU-week rows / rows.
+2025-12-22,research_gold,validity,627.0,627,1.0,MEASURED,"Known targets are finite, nonnegative, and assigned to Monday-start weeks."
+2025-12-22,research_gold,consistency,902.0,902,1.0,MEASURED,"label_status agrees with observed-positive, verified-zero, or unverified-NA quantity."
+2025-12-22,research_gold,accuracy,627.0,627,1.0,PROXY,Positive known labels reconcile to this run's cleaned sales aggregate; this is not independent truth.
+2025-12-22,research_gold,timeliness,,0,,UNAVAILABLE,Source has no ingestion/availability timestamps; weekly arrival SLA cannot be measured.

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "hashed_outputs": 49,
+  "baseline_labels_unchanged": true,
+  "main_labels_unchanged": true,
+  "forward_crossfit_causal": true,
+  "test_common_learned_rows": 12320,
+  "natural_stockout_ground_truth_available": false
+}

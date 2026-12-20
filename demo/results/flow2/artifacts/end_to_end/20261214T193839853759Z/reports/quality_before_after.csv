@@ -1,0 +1,14 @@
+﻿layer_before,table,dimension,rule,passed_before,denominator_before,score_before,status_before,note_before,layer_after,passed_after,denominator_after,score_after,status_after,note_after,score_delta
+bronze,SalesOrders,completeness,required_cells_present,967731.0,967731,1.0,MEASURED,,silver,965196.0,965196,1.0,MEASURED,,0.0
+bronze,SalesOrders,uniqueness,unique_key_surplus,321732.0,322577,0.9973804703993155,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately,silver,321732.0,321732,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately,0.002619529600684456
+bronze,SalesOrders,validity,domain_rules,322577.0,322577,1.0,MEASURED,,silver,321732.0,321732,1.0,MEASURED,,0.0
+bronze,SalesOrders,consistency,cross_field_or_foreign_key_rules,322577.0,322577,1.0,MEASURED,,silver,321732.0,321732,1.0,MEASURED,,0.0
+bronze,SalesOrders,accuracy,reference_reconciliation,,322577,,UNAVAILABLE,No independent reference truth,silver,,321732,,UNAVAILABLE,No independent reference truth,
+bronze,SalesOrders,timeliness,arrival_within_weekly_sla,,322577,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay,silver,,321732,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay,
+bronze,SalesOrders,timeliness,event_date_within_snapshot_proxy,321527.0,322577,0.9967449632180844,PROXY,Historical snapshot date bound; not an arrival SLA,silver,320685.0,321732,0.9967457386893439,PROXY,Historical snapshot date bound; not an arrival SLA,7.754712595398061e-07
+bronze,SalesOrderLines,completeness,required_cells_present,2318288.0,2318288,1.0,MEASURED,,silver,2224376.0,2224376,1.0,MEASURED,,0.0
+bronze,SalesOrderLines,uniqueness,unique_key_surplus,579572.0,579572,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately,silver,556094.0,556094,1.0,MEASURED,1 - surplus duplicate keys / rows; exclusions are exported separately,0.0
+bronze,SalesOrderLines,validity,domain_rules,579572.0,579572,1.0,MEASURED,,silver,556094.0,556094,1.0,MEASURED,,0.0
+bronze,SalesOrderLines,consistency,cross_field_or_foreign_key_rules,579572.0,579572,1.0,MEASURED,,silver,556094.0,556094,1.0,MEASURED,,0.0
+bronze,SalesOrderLines,accuracy,reference_reconciliation,,579572,,UNAVAILABLE,No independent reference truth,silver,,556094,,UNAVAILABLE,No independent reference truth,
+bronze,SalesOrderLines,timeliness,arrival_within_weekly_sla,,579572,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay,silver,,556094,,UNAVAILABLE,Source has no event ingestion/availability timestamps; cannot measure arrival delay,

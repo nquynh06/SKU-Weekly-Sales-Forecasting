@@ -1,0 +1,7 @@
+{
+  "name": "HGB_RECOVERED",
+  "selected_on": "lowest mean MAE across six prequential origins; tie-break SD then model name",
+  "selection_source": "six-origin pre-Test stability experiment",
+  "Test_used_for_promotion": false,
+  "path": "RECOVERED.joblib"
+}

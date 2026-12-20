@@ -1,0 +1,11 @@
+{
+  "selected_family": "HGB",
+  "selection_rule": "lowest mean MAE across six prequential origins; tie-break SD then model name",
+  "selection_source": "six-origin pre-Test stability experiment",
+  "validation_selected_family": "TabM",
+  "stability_run": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\model_stability_selection\\20261216T060441407830Z",
+  "serving_model_artifact_source": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\stability_champions\\20261216T070544451756Z\\champion.joblib",
+  "serving_model_artifact_scope": "The stability protocol selects the family and final HGB configuration; HGB is refit on the sealed shared 190-feature matrix through validation, while feature construction/transforms remain those of the sealed RECOVERED pipeline.",
+  "test_used_for_selection": false,
+  "test_was_inspected_in_prior_analyses": true
+}
