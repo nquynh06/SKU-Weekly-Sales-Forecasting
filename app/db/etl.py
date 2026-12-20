@@ -168,7 +168,12 @@ def _parse_uploaded_items(items: List[Tuple[str, bytes]], headers_only: bool) ->
                         if info.is_dir() or "__MACOSX" in info.filename:
                             continue
                         if info.filename.lower().endswith(".csv"):
-                            csv_blobs.append((info.filename.split("/")[-1], zf.read(info.filename)))
+                            member_name = info.filename.split("/")[-1]
+                            if headers_only:
+                                with zf.open(info.filename) as member:
+                                    csv_blobs.append((member_name, member.read(65536)))
+                            else:
+                                csv_blobs.append((member_name, zf.read(info.filename)))
             except Exception as exc:
                 bundle.warnings.append(f"Không thể giải nén `{fname}`: {exc}")
         elif low.endswith(".csv"):
@@ -212,6 +217,12 @@ def stage_bronze_files_for_recovered_hgb(bundle: BronzeSourceBundle) -> Optional
             target.write_bytes(bundle.raw_bytes[key])
         elif target.exists():
             target.unlink()
+    try:
+        from services.forecasting import clear_recovered_parity_cache
+
+        clear_recovered_parity_cache(clear_disk=False)
+    except Exception:
+        pass
     return RAW_STAGING_DIR
 
 

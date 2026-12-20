@@ -6,6 +6,7 @@ schema initialization, and low-level query / bulk-insert utilities.
 from __future__ import annotations
 
 from decimal import Decimal
+from functools import lru_cache
 from typing import Any, List, Optional, Tuple
 
 import numpy as np
@@ -15,12 +16,14 @@ import pyodbc
 from config import SQL_DDL_PATH, SQLServerConfig
 
 
+@lru_cache(maxsize=1)
 def get_schema_ddl() -> str:
     if SQL_DDL_PATH.exists():
         return SQL_DDL_PATH.read_text(encoding="utf-8")
     return ""
 
 
+@lru_cache(maxsize=1)
 def detect_sqlserver_driver() -> str:
     installed = pyodbc.drivers()
     preferred = [
@@ -147,22 +150,27 @@ def ensure_database_and_schema(cfg: SQLServerConfig) -> str:
     return drv
 
 
+def query_df_with_conn(conn: pyodbc.Connection, sql: str, params: Tuple[Any, ...] = ()) -> pd.DataFrame:
+    """Execute a read T-SQL query on an existing connection and return a DataFrame."""
+    cur = conn.cursor()
+    cur.execute(sql, params)
+    if cur.description is None:
+        return pd.DataFrame()
+    cols = [desc[0] for desc in cur.description]
+    rows = cur.fetchall()
+    if not rows:
+        return pd.DataFrame(columns=cols)
+    clean_rows = [
+        tuple(float(v) if isinstance(v, Decimal) else v for v in row)
+        for row in rows
+    ]
+    return pd.DataFrame.from_records(clean_rows, columns=cols)
+
+
 def query_df(cfg: SQLServerConfig, sql: str, params: Tuple[Any, ...] = ()) -> pd.DataFrame:
     """Execute a read T-SQL query and return a DataFrame with Decimal cast to float."""
     with get_connection(cfg, autocommit=True) as conn:
-        cur = conn.cursor()
-        cur.execute(sql, params)
-        if cur.description is None:
-            return pd.DataFrame()
-        cols = [desc[0] for desc in cur.description]
-        rows = cur.fetchall()
-        if not rows:
-            return pd.DataFrame(columns=cols)
-        clean_rows = [
-            tuple(float(v) if isinstance(v, Decimal) else v for v in row)
-            for row in rows
-        ]
-        return pd.DataFrame.from_records(clean_rows, columns=cols)
+        return query_df_with_conn(conn, sql, params)
 
 
 def _py_val(v: Any) -> Any:

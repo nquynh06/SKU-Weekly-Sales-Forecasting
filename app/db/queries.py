@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from config import SQLServerConfig
-from db.connection import query_df
+from db.connection import get_connection, query_df, query_df_with_conn
 
 BRAND_SQL_EXPR = (
     "CASE WHEN CHARINDEX(N' ', LTRIM(s.product_name)) > 1 "
@@ -104,27 +104,28 @@ def get_weekly_sales_from_dw(cfg: SQLServerConfig) -> pd.DataFrame:
 
 
 def get_filter_options(cfg: SQLServerConfig) -> Dict[str, List[str]]:
-    chn = query_df(cfg, "SELECT channel_name FROM dbo.dim_channel ORDER BY channel_id")["channel_name"].tolist()
-    cats = query_df(
-        cfg,
-        """
-        SELECT s.subcategory_name
-        FROM dbo.dim_sku s
-        LEFT JOIN dbo.fact_sales f ON s.sku_key = f.sku_key
-        GROUP BY s.subcategory_name
-        ORDER BY COALESCE(SUM(f.revenue), 0) DESC, s.subcategory_name ASC
-        """,
-    )["subcategory_name"].tolist()
-    brands_df = query_df(
-        cfg,
-        f"""
-        SELECT {BRAND_SQL_EXPR} AS brand_name
-        FROM dbo.dim_sku s
-        LEFT JOIN dbo.fact_sales f ON s.sku_key = f.sku_key
-        GROUP BY {BRAND_SQL_EXPR}
-        ORDER BY COALESCE(SUM(f.revenue), 0) DESC, {BRAND_SQL_EXPR} ASC
-        """,
-    )
+    with get_connection(cfg, autocommit=True) as conn:
+        chn = query_df_with_conn(conn, "SELECT channel_name FROM dbo.dim_channel ORDER BY channel_id")["channel_name"].tolist()
+        cats = query_df_with_conn(
+            conn,
+            """
+            SELECT s.subcategory_name
+            FROM dbo.dim_sku s
+            LEFT JOIN dbo.fact_sales f ON s.sku_key = f.sku_key
+            GROUP BY s.subcategory_name
+            ORDER BY COALESCE(SUM(f.revenue), 0) DESC, s.subcategory_name ASC
+            """,
+        )["subcategory_name"].tolist()
+        brands_df = query_df_with_conn(
+            conn,
+            f"""
+            SELECT {BRAND_SQL_EXPR} AS brand_name
+            FROM dbo.dim_sku s
+            LEFT JOIN dbo.fact_sales f ON s.sku_key = f.sku_key
+            GROUP BY {BRAND_SQL_EXPR}
+            ORDER BY COALESCE(SUM(f.revenue), 0) DESC, {BRAND_SQL_EXPR} ASC
+            """,
+        )
     brands = brands_df["brand_name"].tolist() if not brands_df.empty else []
     return {"channels": chn, "subcategories": cats, "brands": brands}
 
@@ -224,27 +225,28 @@ def get_business_kpis(
         JOIN dbo.dim_promotion p ON f.promotion_key = p.promotion_key
         WHERE {where_sql}
     """
-    row = query_df(cfg, sql, tuple(params)).iloc[0]
+    with get_connection(cfg, autocommit=True) as conn:
+        row = query_df_with_conn(conn, sql, tuple(params)).iloc[0]
 
-    inv_clauses = ["1=1"]
-    inv_params: List[Any] = []
-    if subcategories:
-        inv_clauses.append(f"s.subcategory_name IN ({','.join('?' for _ in subcategories)})")
-        inv_params.extend(subcategories)
-    if brands:
-        inv_clauses.append(f"{BRAND_SQL_EXPR} IN ({','.join('?' for _ in brands)})")
-        inv_params.extend(brands)
-    inv_row = query_df(
-        cfg,
-        f"""
-        SELECT
-            COALESCE(SUM(s.available_stock), 0) AS total_stock_units,
-            COALESCE(SUM(COALESCE(s.available_stock, 0) * s.unit_cost), 0) AS total_inventory_value
-        FROM dbo.dim_sku s
-        WHERE {' AND '.join(inv_clauses)}
-        """,
-        tuple(inv_params),
-    ).iloc[0]
+        inv_clauses = ["1=1"]
+        inv_params: List[Any] = []
+        if subcategories:
+            inv_clauses.append(f"s.subcategory_name IN ({','.join('?' for _ in subcategories)})")
+            inv_params.extend(subcategories)
+        if brands:
+            inv_clauses.append(f"{BRAND_SQL_EXPR} IN ({','.join('?' for _ in brands)})")
+            inv_params.extend(brands)
+        inv_row = query_df_with_conn(
+            conn,
+            f"""
+            SELECT
+                COALESCE(SUM(s.available_stock), 0) AS total_stock_units,
+                COALESCE(SUM(COALESCE(s.available_stock, 0) * s.unit_cost), 0) AS total_inventory_value
+            FROM dbo.dim_sku s
+            WHERE {' AND '.join(inv_clauses)}
+            """,
+            tuple(inv_params),
+        ).iloc[0]
 
     rev = float(row["total_revenue"])
     profit = float(row["total_profit"])

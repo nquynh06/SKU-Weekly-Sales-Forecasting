@@ -3,25 +3,99 @@
 from __future__ import annotations
 
 import html
-from typing import Any, Dict
+from typing import Any, Callable, Dict, Optional
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
 from config import ACCENT, MODELS_DIR, SEMANTIC_WARN
+from services.cache import (
+    cached_official_report_benchmark,
+    clear_model_caches,
+    fragment_compat,
+    render_cached_download_button,
+)
 from services.forecasting import (
     LoadedProductionModel,
     install_uploaded_hgb_model,
-    load_official_report_benchmark,
 )
 from ui.components import render_card_head, render_kpi_card, render_status_banner
 from ui.styles import configure_altair
 
 
+@fragment_compat
+def _render_weekly_accuracy_card(by_week: pd.DataFrame, overall: Dict[str, Any]) -> None:
+    with st.container(border=True):
+        mh1, mh2 = st.columns([1.45, 1.0])
+        with mh1:
+            render_card_head(
+                "Diễn biến sai lệch dự báo qua từng tuần",
+                "Theo dõi độ ổn định của kết quả dự báo so với thực tế bán hàng từng tuần",
+            )
+        with mh2:
+            metric_choice = st.selectbox(
+                "Chỉ số theo dõi",
+                ["Sai số trung bình (sp)", "Tỷ lệ sai số (%)", "Độ lệch cao điểm (sp)"],
+                index=0,
+                label_visibility="collapsed",
+            )
+
+        if not by_week.empty:
+            col_map = {
+                "Sai số trung bình (sp)": "MAE",
+                "Tỷ lệ sai số (%)": "WAPE (%)",
+                "Độ lệch cao điểm (sp)": "RMSE",
+            }
+            y_col = col_map[metric_choice]
+            chart_df = by_week.copy()
+            line_ch = (
+                alt.Chart(chart_df)
+                .mark_line(color=ACCENT, strokeWidth=2.2, point=alt.OverlayMarkDef(color=ACCENT, size=48))
+                .encode(
+                    x=alt.X("WeekStart:T", title=None, axis=alt.Axis(format="%d/%m")),
+                    y=alt.Y(f"{y_col}:Q", title=metric_choice, scale=alt.Scale(zero=True)),
+                    tooltip=[
+                        alt.Tooltip("Tuần:N", title="Tuần"),
+                        alt.Tooltip("MAE:Q", title="Sai số TB (sp)", format=".2f"),
+                        alt.Tooltip("RMSE:Q", title="Độ lệch cao điểm", format=".2f"),
+                        alt.Tooltip("WAPE (%):Q", title="Tỷ lệ sai số (%)", format=".1f"),
+                        alt.Tooltip("R2:Q", title="Mức độ khớp (R²)", format=".3f"),
+                        alt.Tooltip("Số mẫu:Q", title="Lượt đánh giá", format=","),
+                    ],
+                )
+            )
+            layers = [line_ch]
+            if y_col == "MAE" and overall["mae"] > 0:
+                thresh = round(1.25 * overall["mae"], 2)
+                t_df = pd.DataFrame({"y": [thresh], "txt": [f"Ngưỡng cảnh báo ({thresh:.2f} sp)"]})
+                layers.append(
+                    alt.Chart(t_df).mark_rule(color=SEMANTIC_WARN, strokeDash=[4, 4], strokeWidth=1.3).encode(y="y:Q")
+                )
+                layers.append(
+                    alt.Chart(t_df)
+                    .mark_text(align="left", dx=6, dy=-6, font="IBM Plex Mono", fontSize=10, color=SEMANTIC_WARN)
+                    .encode(x=alt.value(4), y="y:Q", text="txt:N")
+                )
+            elif y_col == "WAPE (%)":
+                t_df = pd.DataFrame({"y": [40.0], "txt": ["Ngưỡng cho phép (40%)"]})
+                layers.append(
+                    alt.Chart(t_df).mark_rule(color=SEMANTIC_WARN, strokeDash=[4, 4], strokeWidth=1.3).encode(y="y:Q")
+                )
+                layers.append(
+                    alt.Chart(t_df)
+                    .mark_text(align="left", dx=6, dy=-6, font="IBM Plex Mono", fontSize=10, color=SEMANTIC_WARN)
+                    .encode(x=alt.value(4), y="y:Q", text="txt:N")
+                )
+            st.altair_chart(configure_altair(alt.layer(*layers).properties(height=300)), use_container_width=True)
+        else:
+            st.info("Chưa đủ số tuần lịch sử để vẽ biểu đồ theo dõi.")
+
+
 def render_monitoring_tab(
     perf: Dict[str, Any],
     prod_model: LoadedProductionModel,
+    on_model_updated: Optional[Callable[[], None]] = None,
 ) -> None:
     overall = perf["overall"]
     by_week: pd.DataFrame = perf["by_week"]
@@ -67,70 +141,7 @@ def render_monitoring_tab(
     mon_l, mon_r = st.columns([2.0, 1.0], gap="medium")
 
     with mon_l:
-        with st.container(border=True):
-            mh1, mh2 = st.columns([1.45, 1.0])
-            with mh1:
-                render_card_head(
-                    "Diễn biến sai lệch dự báo qua từng tuần",
-                    "Theo dõi độ ổn định của kết quả dự báo so với thực tế bán hàng từng tuần",
-                )
-            with mh2:
-                metric_choice = st.selectbox(
-                    "Chỉ số theo dõi",
-                    ["Sai số trung bình (sp)", "Tỷ lệ sai số (%)", "Độ lệch cao điểm (sp)"],
-                    index=0,
-                    label_visibility="collapsed",
-                )
-
-            if not by_week.empty:
-                col_map = {
-                    "Sai số trung bình (sp)": "MAE",
-                    "Tỷ lệ sai số (%)": "WAPE (%)",
-                    "Độ lệch cao điểm (sp)": "RMSE",
-                }
-                y_col = col_map[metric_choice]
-                chart_df = by_week.copy()
-                line_ch = (
-                    alt.Chart(chart_df)
-                    .mark_line(color=ACCENT, strokeWidth=2.2, point=alt.OverlayMarkDef(color=ACCENT, size=48))
-                    .encode(
-                        x=alt.X("WeekStart:T", title=None, axis=alt.Axis(format="%d/%m")),
-                        y=alt.Y(f"{y_col}:Q", title=metric_choice, scale=alt.Scale(zero=True)),
-                        tooltip=[
-                            alt.Tooltip("Tuần:N", title="Tuần"),
-                            alt.Tooltip("MAE:Q", title="Sai số TB (sp)", format=".2f"),
-                            alt.Tooltip("RMSE:Q", title="Độ lệch cao điểm", format=".2f"),
-                            alt.Tooltip("WAPE (%):Q", title="Tỷ lệ sai số (%)", format=".1f"),
-                            alt.Tooltip("R2:Q", title="Mức độ khớp (R²)", format=".3f"),
-                            alt.Tooltip("Số mẫu:Q", title="Lượt đánh giá", format=","),
-                        ],
-                    )
-                )
-                layers = [line_ch]
-                if y_col == "MAE" and overall["mae"] > 0:
-                    thresh = round(1.25 * overall["mae"], 2)
-                    t_df = pd.DataFrame({"y": [thresh], "txt": [f"Ngưỡng cảnh báo ({thresh:.2f} sp)"]})
-                    layers.append(
-                        alt.Chart(t_df).mark_rule(color=SEMANTIC_WARN, strokeDash=[4, 4], strokeWidth=1.3).encode(y="y:Q")
-                    )
-                    layers.append(
-                        alt.Chart(t_df)
-                        .mark_text(align="left", dx=6, dy=-6, font="IBM Plex Mono", fontSize=10, color=SEMANTIC_WARN)
-                        .encode(x=alt.value(4), y="y:Q", text="txt:N")
-                    )
-                elif y_col == "WAPE (%)":
-                    t_df = pd.DataFrame({"y": [40.0], "txt": ["Ngưỡng cho phép (40%)"]})
-                    layers.append(
-                        alt.Chart(t_df).mark_rule(color=SEMANTIC_WARN, strokeDash=[4, 4], strokeWidth=1.3).encode(y="y:Q")
-                    )
-                    layers.append(
-                        alt.Chart(t_df)
-                        .mark_text(align="left", dx=6, dy=-6, font="IBM Plex Mono", fontSize=10, color=SEMANTIC_WARN)
-                        .encode(x=alt.value(4), y="y:Q", text="txt:N")
-                    )
-                st.altair_chart(configure_altair(alt.layer(*layers).properties(height=300)), use_container_width=True)
-            else:
-                st.info("Chưa đủ số tuần lịch sử để vẽ biểu đồ theo dõi.")
+        _render_weekly_accuracy_card(by_week=by_week, overall=overall)
 
     with mon_r:
         with st.container(border=True):
@@ -169,6 +180,10 @@ def render_monitoring_tab(
                     )
                     st.session_state["active_model_override"] = saved_name
                     st.session_state["model_update_msg"] = msg
+                    if on_model_updated is not None:
+                        on_model_updated()
+                    else:
+                        clear_model_caches()
                     st.rerun()
                 except Exception as exc:
                     st.error(f"Không thể áp dụng tệp dự báo: {exc}")
@@ -188,12 +203,19 @@ def render_monitoring_tab(
             )
         with bh2:
             if not by_subcat.empty:
-                st.download_button(
+                render_cached_download_button(
                     label="Tải báo cáo độ chính xác (CSV)",
-                    data=by_subcat.to_csv(index=False).encode("utf-8-sig"),
+                    cache_key=(
+                        "monitoring_subcat_csv",
+                        prod_model.filename,
+                        overall["n"],
+                        overall["mae"],
+                        len(by_subcat),
+                    ),
+                    build_fn=lambda: by_subcat.to_csv(index=False).encode("utf-8-sig"),
                     file_name="do_chinh_xac_du_bao_theo_nganh_hang.csv",
                     mime="text/csv",
-                    type="secondary",
+                    button_type="secondary",
                     use_container_width=True,
                 )
 
@@ -214,7 +236,7 @@ def render_monitoring_tab(
         else:
             st.info("Chưa có dữ liệu đối chiếu theo ngành hàng.")
 
-    bench_df, bench_meta = load_official_report_benchmark()
+    bench_df, bench_meta = cached_official_report_benchmark()
     if not bench_df.empty:
         st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
         with st.container(border=True):

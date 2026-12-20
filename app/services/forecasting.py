@@ -14,6 +14,7 @@ Covers:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import pickle
@@ -71,6 +72,51 @@ class LoadedProductionModel:
     artifact: Any
     feature_columns: List[str]
     recovered_release_dir: Optional[Path] = None
+
+
+_RECOVERED_PARITY_RAM_CACHE: Dict[str, Tuple[Optional[pd.DataFrame], str, Optional[str]]] = {}
+
+
+def get_model_cache_key(prod_model: LoadedProductionModel) -> Tuple[Any, ...]:
+    """Stable hashable cache key for the currently loaded model file & release."""
+    try:
+        st_info = prod_model.path.stat()
+        file_sig = (st_info.st_size, st_info.st_mtime_ns)
+    except OSError:
+        file_sig = (0, 0)
+    return (
+        prod_model.filename,
+        str(prod_model.path),
+        file_sig,
+        str(prod_model.recovered_release_dir) if prod_model.recovered_release_dir else "",
+    )
+
+
+def get_official_benchmark_key() -> Tuple[Any, ...]:
+    """Lightweight mtime/size signature for the latest official benchmark CSV."""
+    if not COMPLETED_RELEASES_DIR.exists():
+        return ()
+    for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
+        chk_csv = folder / "reports" / "rolling_origin_check.csv"
+        if chk_csv.is_file():
+            try:
+                st_info = chk_csv.stat()
+                return (folder.name, st_info.st_size, st_info.st_mtime_ns)
+            except OSError:
+                return (folder.name, 0, 0)
+    return ()
+
+
+def clear_recovered_parity_cache(clear_disk: bool = False) -> None:
+    """Clear RAM (and optionally on-disk) caches for RECOVERED HGB week-1 parity predictions."""
+    _RECOVERED_PARITY_RAM_CACHE.clear()
+    if clear_disk and RECOVERED_RUN_OUTPUT_DIR.is_dir():
+        for pattern in ("parity_*.parquet", "parity_*.csv", "parity_*.json"):
+            for fp in RECOVERED_RUN_OUTPUT_DIR.glob(pattern):
+                try:
+                    fp.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 def find_latest_completed_release() -> Optional[Path]:
@@ -337,27 +383,124 @@ def _resolve_closed_week(panel: pd.DataFrame, max_date_str: Optional[str] = None
     return pd.Timestamp(hist_max).strftime("%Y-%m-%d")
 
 
-def _prepare_seven_source_dir() -> Optional[Path]:
-    """
-    Build a clean 7-file raw directory for `predict_research`, combining uploaded CSVs
-    in `_staged_bronze/` with fallback files from `data/raw/` (exact same logic as `workflow_dashboard.py`).
-    """
+def _resolve_seven_source_paths() -> Optional[Dict[str, Path]]:
+    """Locate the 7 raw CSVs from `_staged_bronze/` (uploaded) or `data/raw/` without copying."""
     raw_fallback = PROJECT_ROOT / "data" / "raw"
-    merged_dir = RECOVERED_RUN_OUTPUT_DIR / "_input_7tables"
-    merged_dir.mkdir(parents=True, exist_ok=True)
-
     found_any_staged = STAGED_BRONZE_DIR.is_dir() and any(STAGED_BRONZE_DIR.glob("*.csv"))
+    resolved: Dict[str, Path] = {}
     for fname in RECOVERED_REQUIRED_FILES:
         src_staged = STAGED_BRONZE_DIR / fname
         src_raw = raw_fallback / fname
-        dest = merged_dir / fname
         if found_any_staged and src_staged.is_file():
-            shutil.copy2(src_staged, dest)
+            resolved[fname] = src_staged
         elif src_raw.is_file():
-            shutil.copy2(src_raw, dest)
+            resolved[fname] = src_raw
         else:
             return None
+    return resolved
+
+
+def _compute_recovered_fingerprint(
+    release_dir: Path,
+    closed_week_str: str,
+    source_paths: Optional[Dict[str, Path]],
+) -> str:
+    """Fast SHA-256 fingerprint over release joblib, closed week, and 7 source CSV metadata."""
+    h = hashlib.sha256()
+    h.update(str(release_dir.resolve()).encode("utf-8"))
+    h.update(closed_week_str.encode("utf-8"))
+    joblib_path = release_dir / "models" / "RECOVERED.joblib"
+    if joblib_path.is_file():
+        st_j = joblib_path.stat()
+        h.update(f"joblib:{st_j.st_size}:{st_j.st_mtime_ns}".encode("utf-8"))
+    if source_paths is not None:
+        for fname in RECOVERED_REQUIRED_FILES:
+            p = source_paths[fname]
+            st_p = p.stat()
+            h.update(f"{fname}:{p.resolve()}:{st_p.st_size}:{st_p.st_mtime_ns}".encode("utf-8"))
+    else:
+        served_csv = release_dir / "serve" / "next_week_forecast.csv"
+        if served_csv.is_file():
+            st_s = served_csv.stat()
+            h.update(f"served:{st_s.st_size}:{st_s.st_mtime_ns}".encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
+def _prepare_seven_source_dir(source_paths: Optional[Dict[str, Path]] = None) -> Optional[Path]:
+    """
+    Build a clean 7-file raw directory for `predict_research`, combining uploaded CSVs
+    in `_staged_bronze/` with fallback files from `data/raw/` (exact same logic as `workflow_dashboard.py`).
+    Skips copying files whose size and mtime already match the destination.
+    """
+    resolved = source_paths if source_paths is not None else _resolve_seven_source_paths()
+    if resolved is None:
+        return None
+    merged_dir = RECOVERED_RUN_OUTPUT_DIR / "_input_7tables"
+    merged_dir.mkdir(parents=True, exist_ok=True)
+
+    for fname, src in resolved.items():
+        dest = merged_dir / fname
+        needs_copy = True
+        if dest.is_file():
+            try:
+                s_stat = src.stat()
+                d_stat = dest.stat()
+                if s_stat.st_size == d_stat.st_size and abs(s_stat.st_mtime_ns - d_stat.st_mtime_ns) <= 1_000_000:
+                    needs_copy = False
+            except OSError:
+                needs_copy = True
+        if needs_copy:
+            shutil.copy2(src, dest)
     return merged_dir
+
+
+def _load_recovered_disk_cache(cache_key: str) -> Optional[Tuple[pd.DataFrame, str]]:
+    meta_path = RECOVERED_RUN_OUTPUT_DIR / f"parity_{cache_key}.json"
+    if not meta_path.is_file():
+        return None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        fmt = meta.get("format", "parquet")
+        data_path = RECOVERED_RUN_OUTPUT_DIR / f"parity_{cache_key}.{fmt}"
+        if not data_path.is_file():
+            return None
+        if fmt == "parquet":
+            df = pd.read_parquet(data_path)
+        else:
+            df = pd.read_csv(data_path, dtype={"SKU_ID": "string", "Forecast_Week": "string", "Eligibility_Reason": "string"})
+        if df.empty or not {"SKU_ID", "Forecast_Week", "Predicted_Quantity"}.issubset(df.columns):
+            return None
+        df["SKU_ID"] = df["SKU_ID"].astype(str)
+        df["Forecast_Week"] = df["Forecast_Week"].astype(str)
+        df["Predicted_Quantity"] = pd.to_numeric(df["Predicted_Quantity"], errors="coerce")
+        if "Eligibility_Reason" in df.columns:
+            df["Eligibility_Reason"] = df["Eligibility_Reason"].astype(str)
+        return df, str(meta.get("parity_mode", "exact_live"))
+    except Exception:
+        return None
+
+
+def _save_recovered_disk_cache(cache_key: str, out_df: pd.DataFrame, parity_mode: str) -> None:
+    try:
+        RECOVERED_RUN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        meta_path = RECOVERED_RUN_OUTPUT_DIR / f"parity_{cache_key}.json"
+        pq_path = RECOVERED_RUN_OUTPUT_DIR / f"parity_{cache_key}.parquet"
+        fmt = "parquet"
+        try:
+            out_df.to_parquet(pq_path, index=False)
+        except Exception:
+            fmt = "csv"
+            out_df.to_csv(RECOVERED_RUN_OUTPUT_DIR / f"parity_{cache_key}.csv", index=False)
+        meta_path.write_text(json.dumps({"parity_mode": parity_mode, "format": fmt}), encoding="utf-8")
+
+        # Keep at most 6 recent disk cache entries
+        metas = sorted(RECOVERED_RUN_OUTPUT_DIR.glob("parity_*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for old_meta in metas[6:]:
+            stem = old_meta.stem
+            for ext in (".json", ".parquet", ".csv"):
+                (RECOVERED_RUN_OUTPUT_DIR / f"{stem}{ext}").unlink(missing_ok=True)
+    except Exception:
+        pass
 
 
 def _run_recovered_hgb_parity(
@@ -365,14 +508,30 @@ def _run_recovered_hgb_parity(
 ) -> Tuple[Optional[pd.DataFrame], str, Optional[str]]:
     """
     Run or read the official sealed RECOVERED HGB week-1 forecast for 100% bit-for-bit parity
-    with `app/workflow_dashboard.py`.
+    with `app/workflow_dashboard.py`. Uses RAM + disk cache keyed by release, closed week,
+    and 7-table source file fingerprints so unchanged reruns/restarts return instantaneously.
     Returns: (pred_df, parity_mode, error_note).
     """
+    source_paths = _resolve_seven_source_paths()
+    fp = _compute_recovered_fingerprint(release_dir, closed_week_str, source_paths)
+    cache_key = f"{closed_week_str}_{fp}"
+
+    cached_ram = _RECOVERED_PARITY_RAM_CACHE.get(cache_key)
+    if cached_ram is not None:
+        c_df, c_mode, c_err = cached_ram
+        return (c_df.copy() if c_df is not None else None), c_mode, c_err
+
+    cached_disk = _load_recovered_disk_cache(cache_key)
+    if cached_disk is not None:
+        d_df, d_mode = cached_disk
+        _RECOVERED_PARITY_RAM_CACHE[cache_key] = (d_df.copy(), d_mode, None)
+        return d_df.copy(), d_mode, None
+
     pred_df: Optional[pd.DataFrame] = None
     parity_mode = "sealed_snapshot"
     err_note: Optional[str] = None
 
-    source_dir = _prepare_seven_source_dir()
+    source_dir = _prepare_seven_source_dir(source_paths) if source_paths is not None else None
     if source_dir is not None:
         try:
             if str(PROJECT_ROOT) not in sys.path:
@@ -409,6 +568,9 @@ def _run_recovered_hgb_parity(
             ),
         }
     )
+    _RECOVERED_PARITY_RAM_CACHE[cache_key] = (out.copy(), parity_mode, err_note)
+    if parity_mode == "exact_live":
+        _save_recovered_disk_cache(cache_key, out, parity_mode)
     return out, parity_mode, err_note
 
 
@@ -434,23 +596,39 @@ def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame, max_date_str: Op
             if (df["WeekStart"] <= closed_mon).any():
                 df = df[df["WeekStart"] <= closed_mon].copy()
 
+    global_min_week = df["WeekStart"].min()
     global_max_week = df["WeekStart"].max()
 
-    panels: List[pd.DataFrame] = []
-    for sku, grp in df.groupby("SKU_ID"):
-        sku_start = grp["WeekStart"].min()
-        full_weeks = pd.date_range(sku_start, global_max_week, freq="W-MON")
-        merged = pd.DataFrame({"SKU_ID": sku, "WeekStart": full_weeks}).merge(
-            grp[["SKU_ID", "WeekStart", "Actual_Quantity", "Actual_Revenue"]],
-            on=["SKU_ID", "WeekStart"],
-            how="left",
-        )
-        # Preserve NaN for unverified no-sale weeks (matches business_data_contract.md)
-        merged["Row_Type"] = "HISTORICAL"
-        merged["active_age"] = np.arange(len(merged), dtype=float)
-        panels.append(merged)
+    all_mondays = pd.date_range(global_min_week, global_max_week, freq="W-MON")
+    if len(all_mondays) == 0:
+        return pd.DataFrame()
 
-    panel = pd.concat(panels, ignore_index=True).sort_values(["SKU_ID", "WeekStart"]).reset_index(drop=True)
+    sku_starts = df.groupby("SKU_ID", sort=True)["WeekStart"].min()
+    monday_vals = all_mondays.to_numpy()
+    start_indices = np.searchsorted(monday_vals, sku_starts.to_numpy(), side="left")
+    counts = len(monday_vals) - start_indices
+    valid_mask = counts > 0
+    if not valid_mask.any():
+        return pd.DataFrame()
+
+    valid_skus = sku_starts.index.to_numpy()[valid_mask]
+    valid_starts = start_indices[valid_mask]
+    valid_counts = counts[valid_mask]
+
+    grid = pd.DataFrame(
+        {
+            "SKU_ID": np.repeat(valid_skus, valid_counts),
+            "WeekStart": np.concatenate([monday_vals[i:] for i in valid_starts]),
+            "Row_Type": "HISTORICAL",
+            "active_age": np.concatenate([np.arange(c, dtype=float) for c in valid_counts]),
+        }
+    )
+    panel = grid.merge(
+        df[["SKU_ID", "WeekStart", "Actual_Quantity", "Actual_Revenue"]],
+        on=["SKU_ID", "WeekStart"],
+        how="left",
+    )[["SKU_ID", "WeekStart", "Actual_Quantity", "Actual_Revenue", "Row_Type", "active_age"]]
+    panel = panel.sort_values(["SKU_ID", "WeekStart"]).reset_index(drop=True)
 
     next_week_ts = global_max_week + pd.Timedelta(days=7)
     next_rows = (
@@ -466,19 +644,18 @@ def build_feature_panel_from_weekly(weekly_sales: pd.DataFrame, max_date_str: Op
     next_rows["active_age"] = next_rows["active_age"] + 1.0
     panel = pd.concat([panel, next_rows], ignore_index=True).sort_values(["SKU_ID", "WeekStart"]).reset_index(drop=True)
 
-    g = panel.groupby("SKU_ID")["Actual_Quantity"]
+    g = panel.groupby("SKU_ID", sort=False)["Actual_Quantity"]
     panel["lag_1"] = g.shift(1)
     panel["lag_2"] = g.shift(2)
     panel["lag_3"] = g.shift(3)
     panel["lag_4"] = g.shift(4)
     panel["lag_8"] = g.shift(8)
 
-    shifted = g.shift(1)
-    panel["rolling_mean_4"] = shifted.groupby(panel["SKU_ID"]).transform(lambda s: s.rolling(4, min_periods=1).mean())
-    panel["rolling_mean_8"] = shifted.groupby(panel["SKU_ID"]).transform(lambda s: s.rolling(8, min_periods=1).mean())
-    panel["rolling_std_4"] = (
-        shifted.groupby(panel["SKU_ID"]).transform(lambda s: s.rolling(4, min_periods=2).std()).fillna(0.0)
-    )
+    shifted = panel["lag_1"]
+    shifted_grp = shifted.groupby(panel["SKU_ID"], sort=False)
+    panel["rolling_mean_4"] = shifted_grp.rolling(4, min_periods=1).mean().to_numpy()
+    panel["rolling_mean_8"] = shifted_grp.rolling(8, min_periods=1).mean().to_numpy()
+    panel["rolling_std_4"] = shifted_grp.rolling(4, min_periods=2).std().fillna(0.0).to_numpy()
     panel["trend_slope_4"] = (
         -1.5 * panel["lag_4"] - 0.5 * panel["lag_3"] + 0.5 * panel["lag_2"] + 1.5 * panel["lag_1"]
     ) / 5.0
@@ -607,27 +784,20 @@ def _forecast_recursive_horizon(
     return pd.concat(all_steps, ignore_index=True)
 
 
-def run_enterprise_forecast(
+def compute_forecast_horizon(
     panel: pd.DataFrame,
     prod_model: LoadedProductionModel,
-    sku_master_df: pd.DataFrame,
-    inventory_sku_df: Optional[pd.DataFrame] = None,
-    target_cover_weeks: float = 2.0,
     horizon_weeks: int = 1,
-    anomaly_threshold_pct: float = 25.0,
     max_date_str: Optional[str] = None,
     explicit_closed_week: Optional[str] = None,
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """
-    Run next 1-week or 4-week HGB forecast, compute UC-04 demand anomaly alerts
-    (vs 4-week rolling average), and generate replenishment recommendations.
-    Returns: (forecast_summary_df, horizon_weekly_df).
+    Compute the ML forecast horizon (independent of replenishment cover / anomaly alert sliders).
+    Allows Streamlit to cache model inference separately from fast business-rule recomputation.
     """
-    target_rows = panel[panel["Row_Type"] == "FORECAST_TARGET"].sort_values("SKU_ID").copy()
-    if target_rows.empty:
-        return pd.DataFrame(), pd.DataFrame()
-
-    closed_week_str = _resolve_closed_week(panel, max_date_str=max_date_str, explicit_closed_week=explicit_closed_week)
+    closed_week_str = _resolve_closed_week(
+        panel, max_date_str=max_date_str, explicit_closed_week=explicit_closed_week
+    )
     recovered_step1: Optional[pd.DataFrame] = None
     parity_mode = "embedded_local"
     parity_err: Optional[str] = None
@@ -643,6 +813,51 @@ def run_enterprise_forecast(
         horizon_weeks=horizon_weeks,
         step1_override=recovered_step1,
     )
+    return horizon_weekly, {
+        "parity_mode": parity_mode,
+        "parity_error": parity_err,
+        "closed_week": closed_week_str,
+    }
+
+
+def run_enterprise_forecast(
+    panel: pd.DataFrame,
+    prod_model: LoadedProductionModel,
+    sku_master_df: pd.DataFrame,
+    inventory_sku_df: Optional[pd.DataFrame] = None,
+    target_cover_weeks: float = 2.0,
+    horizon_weeks: int = 1,
+    anomaly_threshold_pct: float = 25.0,
+    max_date_str: Optional[str] = None,
+    explicit_closed_week: Optional[str] = None,
+    precomputed_horizon_weekly: Optional[pd.DataFrame] = None,
+    precomputed_parity_meta: Optional[Dict[str, Any]] = None,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Run next 1-week or 4-week HGB forecast, compute UC-04 demand anomaly alerts
+    (vs 4-week rolling average), and generate replenishment recommendations.
+    Returns: (forecast_summary_df, horizon_weekly_df).
+    """
+    target_rows = panel[panel["Row_Type"] == "FORECAST_TARGET"].sort_values("SKU_ID").copy()
+    if target_rows.empty:
+        return pd.DataFrame(), pd.DataFrame()
+
+    if precomputed_horizon_weekly is not None and precomputed_parity_meta is not None:
+        horizon_weekly = precomputed_horizon_weekly
+        parity_mode = str(precomputed_parity_meta.get("parity_mode", "embedded_local"))
+        parity_err = precomputed_parity_meta.get("parity_error")
+        closed_week_str = str(precomputed_parity_meta.get("closed_week", ""))
+    else:
+        horizon_weekly, meta = compute_forecast_horizon(
+            panel=panel,
+            prod_model=prod_model,
+            horizon_weeks=horizon_weeks,
+            max_date_str=max_date_str,
+            explicit_closed_week=explicit_closed_week,
+        )
+        parity_mode = str(meta["parity_mode"])
+        parity_err = meta["parity_error"]
+        closed_week_str = str(meta["closed_week"])
 
     step1 = (
         horizon_weekly[horizon_weekly["Horizon_Step"] == 1][["SKU_ID", "WeekStart", "Predicted_Quantity"]]
