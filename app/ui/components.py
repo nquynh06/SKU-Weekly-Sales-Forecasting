@@ -258,13 +258,29 @@ def render_workflow_topbar(
     champion: str,
     unknown_rows: int,
     release_label: Optional[str] = None,
+    official_family: Optional[str] = None,
 ) -> None:
     """Shared Slate-Paper topbar for Flow 1 (Pipeline training & verification view)."""
-    rel_tag = (
-        f'<span class="meta-tag"><span class="dot dot-pos"></span>{html.escape(release_label)}</span>'
-        if release_label
-        else ""
-    )
+    if official_family:
+        primary_tag = (
+            f'<span class="meta-tag"><span class="dot dot-accent"></span>'
+            f'Champion chính thức: {html.escape(official_family)}</span>'
+        )
+        secondary_tag = (
+            f'<span class="meta-tag"><span class="dot dot-pos"></span>{html.escape(release_label)}</span>'
+            if release_label
+            else f'<span class="meta-tag"><span class="dot dot-muted"></span>Validation 1 kỳ (Chặng 1): {html.escape(champion)}</span>'
+        )
+    else:
+        primary_tag = (
+            f'<span class="meta-tag"><span class="dot dot-accent"></span>'
+            f'Validation 1 kỳ: {html.escape(champion)}</span>'
+        )
+        secondary_tag = (
+            f'<span class="meta-tag"><span class="dot dot-pos"></span>{html.escape(release_label)}</span>'
+            if release_label
+            else ""
+        )
     topbar_html = (
         '<div class="z-topbar">'
         '<div>'
@@ -272,8 +288,8 @@ def render_workflow_topbar(
         f'<div class="z-page-sub">Lần chạy {html.escape(run_id)} · Chế độ {html.escape(mode)} · {unknown_rows:,} SKU–tuần chưa xác minh được giữ nguyên NA</div>'
         '</div>'
         '<div class="z-meta-strip">'
-        f'<span class="meta-tag"><span class="dot dot-accent"></span>Mô hình chọn: {html.escape(champion)}</span>'
-        f'{rel_tag}'
+        f'{primary_tag}'
+        f'{secondary_tag}'
         '</div>'
         '</div>'
     )

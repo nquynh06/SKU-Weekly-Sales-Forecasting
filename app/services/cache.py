@@ -16,6 +16,7 @@ from config import MODELS_DIR, SQLServerConfig
 from db.connection import ensure_database_and_schema, test_connection
 from db.queries import (
     WarehouseStatus,
+    get_all_business_slices,
     get_business_kpis,
     get_business_slice,
     get_filter_options,
@@ -166,20 +167,18 @@ def cached_business_kpis(
 
 
 @st.cache_data(show_spinner=False)
-def _cached_business_slice_impl(
+def _cached_all_business_slices_impl(
     sql_cfg: SQLServerConfig,
     data_version: Tuple[Any, ...],
-    dimension: str,
     channels: Optional[Tuple[str, ...]],
     subcategories: Optional[Tuple[str, ...]],
     brands: Optional[Tuple[str, ...]],
     date_start: Optional[str],
     date_end: Optional[str],
-) -> pd.DataFrame:
+) -> Dict[str, pd.DataFrame]:
     _ = data_version
-    return get_business_slice(
+    return get_all_business_slices(
         cfg=sql_cfg,
-        dimension=dimension,
         channels=list(channels) if channels is not None else None,
         subcategories=list(subcategories) if subcategories is not None else None,
         brands=list(brands) if brands is not None else None,
@@ -198,16 +197,29 @@ def cached_business_slice(
     date_start: Optional[str] = None,
     date_end: Optional[str] = None,
 ) -> pd.DataFrame:
-    return _cached_business_slice_impl(
+    slices = _cached_all_business_slices_impl(
         sql_cfg=sql_cfg,
         data_version=data_version,
-        dimension=dimension,
         channels=_norm_tuple(channels),
         subcategories=_norm_tuple(subcategories),
         brands=_norm_tuple(brands),
         date_start=date_start,
         date_end=date_end,
     )
+    df = slices.get(dimension)
+    if df is None:
+        return get_business_slice(
+            cfg=sql_cfg,
+            dimension=dimension,
+            channels=list(channels) if channels is not None else None,
+            subcategories=list(subcategories) if subcategories is not None else None,
+            brands=list(brands) if brands is not None else None,
+            date_start=date_start,
+            date_end=date_end,
+        )
+    out = df.copy()
+    out.attrs = dict(df.attrs)
+    return out
 
 
 @st.cache_data(show_spinner=False)
@@ -350,5 +362,5 @@ def clear_all_data_caches(clear_recovered_disk: bool = False) -> None:
     cached_filter_options.clear()
     cached_dw_forecast_inputs.clear()
     _cached_business_kpis_impl.clear()
-    _cached_business_slice_impl.clear()
+    _cached_all_business_slices_impl.clear()
     cached_location_stock_posture.clear()

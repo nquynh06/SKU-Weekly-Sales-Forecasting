@@ -172,6 +172,77 @@ def get_inventory_by_sku(cfg: SQLServerConfig) -> pd.DataFrame:
     )
 
 
+def _date_str_to_key(date_str: Optional[str]) -> Optional[int]:
+    """Convert 'YYYY-MM-DD' to integer YYYYMMDD matching `dim_date.date_key`."""
+    if not date_str:
+        return None
+    cleaned = str(date_str).strip()[:10].replace("-", "")
+    if len(cleaned) == 8 and cleaned.isdigit():
+        return int(cleaned)
+    return None
+
+
+def _build_fact_joins_and_where(
+    channels: Optional[List[str]] = None,
+    subcategories: Optional[List[str]] = None,
+    brands: Optional[List[str]] = None,
+    date_start: Optional[str] = None,
+    date_end: Optional[str] = None,
+    require_joins: tuple[str, ...] = (),
+) -> tuple[str, str, List[Any]]:
+    """
+    Build minimal SQL JOINs + WHERE clause for `dbo.fact_sales f`:
+      - Filters dates on integer `f.date_key` directly (avoids unnecessary `dim_date` join).
+      - Only joins dimension tables that are actually needed by active filters or SELECT/GROUP BY.
+    """
+    needed = set(require_joins)
+    clauses = ["1=1"]
+    params: List[Any] = []
+
+    if channels:
+        needed.add("channel")
+        clauses.append(f"c.channel_name IN ({','.join('?' for _ in channels)})")
+        params.extend(channels)
+    if subcategories:
+        needed.add("sku")
+        clauses.append(f"s.subcategory_name IN ({','.join('?' for _ in subcategories)})")
+        params.extend(subcategories)
+    if brands:
+        needed.add("sku")
+        clauses.append(f"{BRAND_SQL_EXPR} IN ({','.join('?' for _ in brands)})")
+        params.extend(brands)
+
+    if date_start:
+        dk_start = _date_str_to_key(date_start)
+        if dk_start is not None:
+            clauses.append("f.date_key >= ?")
+            params.append(dk_start)
+        else:
+            needed.add("date")
+            clauses.append("d.full_date >= ?")
+            params.append(date_start)
+    if date_end:
+        dk_end = _date_str_to_key(date_end)
+        if dk_end is not None:
+            clauses.append("f.date_key <= ?")
+            params.append(dk_end)
+        else:
+            needed.add("date")
+            clauses.append("d.full_date <= ?")
+            params.append(date_end)
+
+    join_sql_map = {
+        "date": "JOIN dbo.dim_date d      ON f.date_key      = d.date_key",
+        "sku": "JOIN dbo.dim_sku s       ON f.sku_key       = s.sku_key",
+        "location": "JOIN dbo.dim_location l  ON f.location_key  = l.location_key",
+        "channel": "JOIN dbo.dim_channel c   ON f.channel_key   = c.channel_key",
+        "promotion": "JOIN dbo.dim_promotion p ON f.promotion_key = p.promotion_key",
+    }
+    join_order = ("date", "sku", "location", "channel", "promotion")
+    joins_sql = "\n        ".join(join_sql_map[k] for k in join_order if k in needed)
+    return joins_sql, " AND ".join(clauses), params
+
+
 def _build_where_clause(
     channels: Optional[List[str]] = None,
     subcategories: Optional[List[str]] = None,
@@ -179,24 +250,14 @@ def _build_where_clause(
     date_start: Optional[str] = None,
     date_end: Optional[str] = None,
 ) -> tuple[str, List[Any]]:
-    clauses = ["1=1"]
-    params: List[Any] = []
-    if channels:
-        clauses.append(f"c.channel_name IN ({','.join('?' for _ in channels)})")
-        params.extend(channels)
-    if subcategories:
-        clauses.append(f"s.subcategory_name IN ({','.join('?' for _ in subcategories)})")
-        params.extend(subcategories)
-    if brands:
-        clauses.append(f"{BRAND_SQL_EXPR} IN ({','.join('?' for _ in brands)})")
-        params.extend(brands)
-    if date_start:
-        clauses.append("d.full_date >= ?")
-        params.append(date_start)
-    if date_end:
-        clauses.append("d.full_date <= ?")
-        params.append(date_end)
-    return " AND ".join(clauses), params
+    _, where_sql, params = _build_fact_joins_and_where(
+        channels=channels,
+        subcategories=subcategories,
+        brands=brands,
+        date_start=date_start,
+        date_end=date_end,
+    )
+    return where_sql, params
 
 
 def get_business_kpis(
@@ -207,7 +268,14 @@ def get_business_kpis(
     date_start: Optional[str] = None,
     date_end: Optional[str] = None,
 ) -> Dict[str, float]:
-    where_sql, params = _build_where_clause(channels, subcategories, brands, date_start, date_end)
+    joins_sql, where_sql, params = _build_fact_joins_and_where(
+        channels=channels,
+        subcategories=subcategories,
+        brands=brands,
+        date_start=date_start,
+        date_end=date_end,
+        require_joins=("promotion",),
+    )
 
     sql = f"""
         SELECT
@@ -219,10 +287,7 @@ def get_business_kpis(
             COALESCE(SUM(f.order_count), 0) AS total_orders,
             COALESCE(SUM(f.line_count), 0) AS total_lines
         FROM dbo.fact_sales f
-        JOIN dbo.dim_date d      ON f.date_key      = d.date_key
-        JOIN dbo.dim_channel c   ON f.channel_key   = c.channel_key
-        JOIN dbo.dim_sku s       ON f.sku_key       = s.sku_key
-        JOIN dbo.dim_promotion p ON f.promotion_key = p.promotion_key
+        {joins_sql}
         WHERE {where_sql}
     """
     with get_connection(cfg, autocommit=True) as conn:
@@ -266,6 +331,157 @@ def get_business_kpis(
     }
 
 
+def _finalize_olap_slice(
+    grouped: pd.DataFrame,
+    label_title: str,
+    top_n: Optional[int] = None,
+    sort_by_label: bool = False,
+) -> pd.DataFrame:
+    cols = ["label", "units", "revenue", "gross_profit", "margin_pct", "orders"]
+    if grouped.empty:
+        out = pd.DataFrame(columns=cols)
+        out.attrs["label_title"] = label_title
+        return out
+
+    agg = (
+        grouped.groupby("label", as_index=False, sort=False)
+        .agg(
+            units=("units", "sum"),
+            revenue=("revenue", "sum"),
+            gross_profit=("gross_profit", "sum"),
+            orders=("orders", "sum"),
+        )
+    )
+    agg["units"] = pd.to_numeric(agg["units"], errors="coerce").fillna(0.0).round(1)
+    agg["revenue"] = pd.to_numeric(agg["revenue"], errors="coerce").fillna(0.0).round(2)
+    agg["gross_profit"] = pd.to_numeric(agg["gross_profit"], errors="coerce").fillna(0.0).round(2)
+    rev_vals = agg["revenue"].to_numpy(dtype=float)
+    gp_vals = agg["gross_profit"].to_numpy(dtype=float)
+    agg["margin_pct"] = [
+        round(g * 100.0 / r, 1) if r > 0.0 else 0.0 for g, r in zip(gp_vals, rev_vals)
+    ]
+    agg["orders"] = pd.to_numeric(agg["orders"], errors="coerce").fillna(0).astype(int)
+
+    if sort_by_label:
+        agg = agg.sort_values("label", ascending=True)
+    else:
+        agg = agg.sort_values(["revenue", "label"], ascending=[False, True])
+        if top_n is not None:
+            agg = agg.head(top_n)
+
+    out = agg[cols].reset_index(drop=True)
+    out.attrs["label_title"] = label_title
+    return out
+
+
+def get_all_business_slices(
+    cfg: SQLServerConfig,
+    channels: Optional[List[str]] = None,
+    subcategories: Optional[List[str]] = None,
+    brands: Optional[List[str]] = None,
+    date_start: Optional[str] = None,
+    date_end: Optional[str] = None,
+) -> Dict[str, pd.DataFrame]:
+    """
+    Compute all 6 OLAP breakdowns (`subcategory`, `brand`, `channel`, `location`,
+    `promotion`, `week`) in ONE single `GROUPING SETS` scan over `dbo.fact_sales`
+    with integer surrogate keys + pruned JOINs, then map tiny dimension lookups in memory.
+    Eliminates 5-table hash joins over 500K+ rows and makes dropdown switching instantaneous.
+    """
+    joins_sql, where_sql, params = _build_fact_joins_and_where(
+        channels=channels,
+        subcategories=subcategories,
+        brands=brands,
+        date_start=date_start,
+        date_end=date_end,
+    )
+
+    sql = f"""
+        SELECT
+            f.sku_key,
+            f.channel_key,
+            f.location_key,
+            f.promotion_key,
+            f.date_key,
+            SUM(f.gross_units) AS units,
+            SUM(f.revenue) AS revenue,
+            SUM(f.gross_profit) AS gross_profit,
+            SUM(f.order_count) AS orders
+        FROM dbo.fact_sales f
+        {joins_sql}
+        WHERE {where_sql}
+        GROUP BY GROUPING SETS (
+            (f.sku_key),
+            (f.channel_key),
+            (f.location_key),
+            (f.promotion_key),
+            (f.date_key)
+        )
+    """
+
+    with get_connection(cfg, autocommit=True) as conn:
+        raw = query_df_with_conn(conn, sql, tuple(params))
+        if raw.empty:
+            empty_specs = {
+                "subcategory": ("Danh mục sản phẩm", 12, False),
+                "brand": ("Thương hiệu", 12, False),
+                "channel": ("Kênh bán hàng", None, False),
+                "location": ("Cửa hàng / Kho", 12, False),
+                "promotion": ("Chương trình khuyến mãi", None, False),
+                "week": ("Tuần bán hàng", None, True),
+            }
+            return {
+                k: _finalize_olap_slice(pd.DataFrame(), title, top_n=top_n, sort_by_label=by_lbl)
+                for k, (title, top_n, by_lbl) in empty_specs.items()
+            }
+
+        dim_sku = query_df_with_conn(
+            conn,
+            f"SELECT sku_key, subcategory_name, {BRAND_SQL_EXPR} AS brand_name FROM dbo.dim_sku s",
+        )
+        dim_channel = query_df_with_conn(conn, "SELECT channel_key, channel_name FROM dbo.dim_channel")
+        dim_location = query_df_with_conn(conn, "SELECT location_key, location_name FROM dbo.dim_location")
+        dim_promotion = query_df_with_conn(conn, "SELECT promotion_key, promotion_name FROM dbo.dim_promotion")
+        dim_date = query_df_with_conn(
+            conn, "SELECT date_key, CONVERT(VARCHAR(10), week_start, 23) AS week_start FROM dbo.dim_date"
+        )
+
+    sub_map = dict(zip(dim_sku["sku_key"], dim_sku["subcategory_name"]))
+    brand_map = dict(zip(dim_sku["sku_key"], dim_sku["brand_name"]))
+    chn_map = dict(zip(dim_channel["channel_key"], dim_channel["channel_name"]))
+    loc_map = dict(zip(dim_location["location_key"], dim_location["location_name"]))
+    promo_map = dict(zip(dim_promotion["promotion_key"], dim_promotion["promotion_name"]))
+    wk_map = dict(zip(dim_date["date_key"], dim_date["week_start"]))
+
+    val_cols = ["units", "revenue", "gross_profit", "orders"]
+
+    sku_rows = raw.loc[raw["sku_key"].notna(), ["sku_key"] + val_cols].copy()
+    sku_keys = sku_rows["sku_key"].astype(int)
+    sub_df = sku_rows[val_cols].assign(label=sku_keys.map(sub_map))
+    brand_df = sku_rows[val_cols].assign(label=sku_keys.map(brand_map))
+
+    chn_rows = raw.loc[raw["channel_key"].notna(), ["channel_key"] + val_cols].copy()
+    chn_df = chn_rows[val_cols].assign(label=chn_rows["channel_key"].astype(int).map(chn_map))
+
+    loc_rows = raw.loc[raw["location_key"].notna(), ["location_key"] + val_cols].copy()
+    loc_df = loc_rows[val_cols].assign(label=loc_rows["location_key"].astype(int).map(loc_map))
+
+    promo_rows = raw.loc[raw["promotion_key"].notna(), ["promotion_key"] + val_cols].copy()
+    promo_df = promo_rows[val_cols].assign(label=promo_rows["promotion_key"].astype(int).map(promo_map))
+
+    date_rows = raw.loc[raw["date_key"].notna(), ["date_key"] + val_cols].copy()
+    wk_df = date_rows[val_cols].assign(label=date_rows["date_key"].astype(int).map(wk_map))
+
+    return {
+        "subcategory": _finalize_olap_slice(sub_df, "Danh mục sản phẩm", top_n=12, sort_by_label=False),
+        "brand": _finalize_olap_slice(brand_df, "Thương hiệu", top_n=12, sort_by_label=False),
+        "channel": _finalize_olap_slice(chn_df, "Kênh bán hàng", top_n=None, sort_by_label=False),
+        "location": _finalize_olap_slice(loc_df, "Cửa hàng / Kho", top_n=12, sort_by_label=False),
+        "promotion": _finalize_olap_slice(promo_df, "Chương trình khuyến mãi", top_n=None, sort_by_label=False),
+        "week": _finalize_olap_slice(wk_df, "Tuần bán hàng", top_n=None, sort_by_label=True),
+    }
+
+
 def get_business_slice(
     cfg: SQLServerConfig,
     dimension: str,
@@ -275,17 +491,23 @@ def get_business_slice(
     date_start: Optional[str] = None,
     date_end: Optional[str] = None,
 ) -> pd.DataFrame:
-    where_sql, params = _build_where_clause(channels, subcategories, brands, date_start, date_end)
-
     dim_specs = {
-        "subcategory": ("TOP 12", "s.subcategory_name", "Danh mục sản phẩm", "ORDER BY revenue DESC"),
-        "brand": ("TOP 12", BRAND_SQL_EXPR, "Thương hiệu", "ORDER BY revenue DESC"),
-        "channel": ("", "c.channel_name", "Kênh bán hàng", "ORDER BY revenue DESC"),
-        "location": ("TOP 12", "l.location_name", "Cửa hàng / Kho", "ORDER BY revenue DESC"),
-        "promotion": ("", "p.promotion_name", "Chương trình khuyến mãi", "ORDER BY revenue DESC"),
-        "week": ("", "CONVERT(VARCHAR(10), d.week_start, 23)", "Tuần bán hàng", "ORDER BY label ASC"),
+        "subcategory": ("TOP 12", "s.subcategory_name", "Danh mục sản phẩm", "ORDER BY revenue DESC", "sku"),
+        "brand": ("TOP 12", BRAND_SQL_EXPR, "Thương hiệu", "ORDER BY revenue DESC", "sku"),
+        "channel": ("", "c.channel_name", "Kênh bán hàng", "ORDER BY revenue DESC", "channel"),
+        "location": ("TOP 12", "l.location_name", "Cửa hàng / Kho", "ORDER BY revenue DESC", "location"),
+        "promotion": ("", "p.promotion_name", "Chương trình khuyến mãi", "ORDER BY revenue DESC", "promotion"),
+        "week": ("", "CONVERT(VARCHAR(10), d.week_start, 23)", "Tuần bán hàng", "ORDER BY label ASC", "date"),
     }
-    top_sql, col_expr, label_title, order_sql = dim_specs.get(dimension, dim_specs["subcategory"])
+    top_sql, col_expr, label_title, order_sql, req_join = dim_specs.get(dimension, dim_specs["subcategory"])
+    joins_sql, where_sql, params = _build_fact_joins_and_where(
+        channels=channels,
+        subcategories=subcategories,
+        brands=brands,
+        date_start=date_start,
+        date_end=date_end,
+        require_joins=(req_join,),
+    )
 
     sql = f"""
         SELECT {top_sql}
@@ -298,11 +520,7 @@ def get_business_slice(
                  ELSE 0 END AS margin_pct,
             SUM(f.order_count) AS orders
         FROM dbo.fact_sales f
-        JOIN dbo.dim_date d      ON f.date_key      = d.date_key
-        JOIN dbo.dim_sku s       ON f.sku_key       = s.sku_key
-        JOIN dbo.dim_location l  ON f.location_key  = l.location_key
-        JOIN dbo.dim_channel c   ON f.channel_key   = c.channel_key
-        JOIN dbo.dim_promotion p ON f.promotion_key = p.promotion_key
+        {joins_sql}
         WHERE {where_sql}
         GROUP BY {col_expr}
         {order_sql}

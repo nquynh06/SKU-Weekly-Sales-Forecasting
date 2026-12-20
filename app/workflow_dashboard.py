@@ -332,21 +332,56 @@ def _render_stage_pills_html(stages: List[Tuple[str, str]]) -> str:
     )
 
 
+def _trigger_full_app_rerun() -> None:
+    try:
+        st.rerun(scope="app")
+    except TypeError:
+        st.rerun()
+
+
 def _render_terminal_monitor_body(root: Path) -> None:
     state = _inspect_terminal_training_state(root)
+
+    if "wf_synced_run_id" not in st.session_state:
+        st.session_state["wf_synced_run_id"] = (
+            state["run_id"] if (state["has_run"] and not state["is_running"] and state["pct"] == 100) else ""
+        )
+
+    # Auto-load newly finished terminal training results into all 8 tabs once 100% completes
+    if (
+        state["has_run"]
+        and not state["is_running"]
+        and state["pct"] == 100
+        and state["run_id"]
+        and state["run_id"] != st.session_state.get("wf_synced_run_id")
+    ):
+        st.session_state["wf_synced_run_id"] = state["run_id"]
+        st.session_state.pop("wf_run_dir", None)
+        _read_csv_cached.clear()
+        _read_json_cached.clear()
+        try:
+            from services.cache import clear_all_data_caches
+
+            clear_all_data_caches(clear_recovered_disk=True)
+        except Exception:
+            pass
+        _trigger_full_app_rerun()
+
     with st.container(border=True):
         mh1, mh2 = st.columns([1.8, 1.0])
         with mh1:
             sub = (
                 f"Đang theo dõi tiến trình huấn luyện trực tiếp từ terminal · Run {state['run_id']}"
                 if state["is_running"]
-                else "Chạy lệnh `python -X utf8 -m src.workflow run` trên terminal — thanh tiến trình sẽ tự động cập nhật trực tiếp tại đây"
+                else "Chạy lệnh `python -X utf8 -m src.workflow run` trên terminal — thanh tiến trình tự cập nhật và tự nạp kết quả vào các tab khi xong 100%"
             )
             render_card_head("Theo dõi tiến trình huấn luyện từ Terminal (Luồng 1)", sub)
         with mh2:
             b1, b2 = st.columns(2, gap="small")
             auto_watch = b1.toggle("Tự cập nhật", value=True, key="wf_auto_watch_terminal")
             if b2.button("Nạp dữ liệu mới", type="secondary", use_container_width=True, key="wf_reload_after_train"):
+                st.session_state["wf_synced_run_id"] = state["run_id"]
+                st.session_state.pop("wf_run_dir", None)
                 _read_csv_cached.clear()
                 _read_json_cached.clear()
                 try:
@@ -355,7 +390,7 @@ def _render_terminal_monitor_body(root: Path) -> None:
                     clear_all_data_caches(clear_recovered_disk=True)
                 except Exception:
                     pass
-                st.rerun()
+                _trigger_full_app_rerun()
 
         pct = int(state["pct"])
         elapsed_suffix = f" · Đã chạy {state['elapsed_txt']}" if state["elapsed_txt"] else ""
@@ -434,7 +469,7 @@ def render_workflow_pipeline_view() -> None:
     use_demo_package = demo_meta.get("status") == "ready" and demo_meta.get("baseline_run_id") == manifest["run_id"]
 
     release_badge = (
-        f"Phiên bản sẵn sàng · {demo_meta['selected_family']} ({demo_meta['release_run_id']})"
+        f"Phiên bản niêm phong · {demo_meta['release_run_id']}"
         if use_demo_package
         else None
     )
@@ -444,6 +479,7 @@ def render_workflow_pipeline_view() -> None:
         champion=str(manifest["champion"]),
         unknown_rows=int(manifest["unknown_rows"]),
         release_label=release_badge,
+        official_family=str(demo_meta["selected_family"]) if use_demo_package else None,
     )
 
     if manifest["mode"] == "smoke":
