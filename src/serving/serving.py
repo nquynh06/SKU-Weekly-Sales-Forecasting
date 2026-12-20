@@ -18,63 +18,131 @@ def safe_dimension(frame, key):
     return df
 
 
-def create_star(sales, panel, predictions, sources, output, lake):
+def create_star(sales, sources, output, lake):
     output.mkdir(parents=True, exist_ok=True)
-    sku = safe_dimension(sources["ProductVariants"], "SKU_ID")
-    products = safe_dimension(sources["Products"], "ProductID")
-    for name, key in [("Brands", "BrandID"), ("Subcategories", "SubcategoryID")]:
-        if name in sources:
-            products = products.merge(safe_dimension(sources[name], key), on=key, how="left", validate="many_to_one")
-    if "Categories" in sources:
-        products = products.merge(safe_dimension(sources["Categories"], "CategoryID"), on="CategoryID", how="left", validate="many_to_one")
-    sku = sku.merge(products, on="ProductID", how="left", validate="many_to_one")
-    orders = safe_dimension(sources["SalesOrders"], "SalesOrderID")
-    metadata = orders[["SalesOrderID", "SalesChannelID", "SalesLocationID"]]
-    lines = sales.merge(metadata, on="SalesOrderID", how="left", validate="many_to_one")
-    # Online orders can have no physical sales location. Use an explicit unknown
-    # member so the star keeps those sales and its foreign key remains valid.
-    lines["SalesLocationID"] = lines.SalesLocationID.fillna("__UNKNOWN__")
-    for c in ["Quantity", "ActualSellingPrice"]:
-        lines[c] = pd.to_numeric(lines[c], errors="coerce")
-    lines["revenue"] = lines.Quantity * lines.ActualSellingPrice.where(lines.ActualSellingPrice.ge(0))
-    fact = lines.groupby(["SKU_ID", "WeekStart", "SalesChannelID", "SalesLocationID"], dropna=False, as_index=False).agg(
-        gross_units=("Quantity", "sum"), observed_revenue=("revenue", lambda s: s.sum(min_count=1)),
-        lines=("SalesOrderLineID", "size"), missing_revenue_lines=("revenue", lambda s: s.isna().sum()))
-    dates = pd.DataFrame({"WeekStart": sorted(set(sales.WeekStart) | set(panel.WeekStart))})
-    dates["WeekEnd"] = dates.WeekStart + pd.Timedelta(days=6)
-    dates["year"] = dates.WeekStart.dt.year
-    dates["month"] = dates.WeekStart.dt.month
-    dates["iso_week"] = dates.WeekStart.dt.isocalendar().week.astype(int)
-    model_columns = [c for c in predictions if c == "MA4" or c.startswith(("RF_", "HGB_", "TabM_"))]
-    forecasts = predictions.loc[~predictions.split.eq("train")].melt(
-        id_vars=KEYS + [TARGET, "split"], value_vars=model_columns, var_name="model", value_name="prediction")
-    tables = {"dim_sku": sku, "dim_week": dates,
-              "dim_channel": safe_dimension(sources["SalesChannels"], "SalesChannelID"),
-              "dim_location": safe_dimension(sources["Locations"], "LocationID").rename(columns={"LocationID": "SalesLocationID"}),
-              "dim_model": pd.DataFrame({"model": model_columns}),
-              "fact_weekly_sales": fact, "fact_forecast": forecasts,
-              "fact_sku_week_labels": panel[KEYS + [TARGET, "label_status"]]}
-    if lines.SalesLocationID.eq("__UNKNOWN__").any():
-        unknown = {column: None for column in tables["dim_location"]}
-        unknown.update(SalesLocationID="__UNKNOWN__", LocationName="Unknown / no physical location")
-        tables["dim_location"] = pd.concat([tables["dim_location"], pd.DataFrame([unknown])], ignore_index=True)
-    # Assert referential integrity and grain before publishing BI tables.
-    for fk, dimension in [("SKU_ID", "dim_sku"), ("WeekStart", "dim_week"),
-                          ("SalesChannelID", "dim_channel"), ("SalesLocationID", "dim_location")]:
-        if fact[fk].isna().any() or not fact[fk].isin(tables[dimension][fk]).all():
-            raise ValueError(f"Star schema orphan foreign key: {fk}")
-    for table_name, keys in [("fact_weekly_sales", ["SKU_ID", "WeekStart", "SalesChannelID", "SalesLocationID"]),
-                             ("fact_forecast", KEYS + ["model"]), ("fact_sku_week_labels", KEYS)]:
-        if tables[table_name].duplicated(keys).any():
-            raise ValueError(f"Invalid fact grain: {table_name}")
-    if not np.isclose(fact.gross_units.sum(), sales.Quantity.astype(float).sum()):
-        raise AssertionError("BI units do not reconcile with cleaned source")
+    # Keep the SQL Server demo contract as the only BI star schema. Keys and
+    # column names intentionally match app/sql/create_dw_sqlserver.sql.
+    orders = sources["SalesOrders"].drop_duplicates().copy()
+    order_id = orders.SalesOrderID.astype("string").str.strip()
+    orders = orders.loc[order_id.notna() & ~order_id.duplicated(keep=False)].copy()
+    orders["SalesOrderID"] = orders.SalesOrderID.astype("string").str.strip()
+    orders["OrderDay"] = pd.to_datetime(orders.OrderDate, errors="coerce", format="mixed").dt.normalize()
+    order_cols = ["SalesOrderID", "OrderDay"] + [c for c in ("SalesChannelID", "SalesLocationID") if c in orders]
+    lines = sales.merge(orders[order_cols], on="SalesOrderID", how="left", validate="many_to_one")
+    lines["OrderDay"] = pd.to_datetime(lines.get("OrderDay", lines["OrderDate"]), errors="coerce", format="mixed").dt.normalize()
+    lines["SalesLocationID"] = lines.get("SalesLocationID", pd.Series(index=lines.index, dtype="string")).fillna("__UNKNOWN__").astype("string").str.strip()
+    lines["SalesLocationID"] = lines.SalesLocationID.replace({"": "__UNKNOWN__", "<NA>": "__UNKNOWN__", "nan": "__UNKNOWN__"})
+    lines["SalesChannelID"] = lines.get("SalesChannelID", pd.Series(index=lines.index, dtype="string")).fillna("CHN_DIRECT").astype("string").str.strip()
+    lines["SalesChannelID"] = lines.SalesChannelID.replace({"": "CHN_DIRECT", "<NA>": "CHN_DIRECT", "nan": "CHN_DIRECT"})
+    if "PromotionID" not in lines:
+        lines["PromotionID"] = "NO_PROMO"
+    lines["PromotionID"] = lines.PromotionID.fillna("NO_PROMO").astype("string").str.strip().replace({"": "NO_PROMO", "<NA>": "NO_PROMO", "nan": "NO_PROMO"})
+    for column in ("Quantity", "ActualSellingPrice", "RegularUnitPrice", "UnitCostAtSale"):
+        if column not in lines:
+            lines[column] = np.nan
+        lines[column] = pd.to_numeric(lines[column], errors="coerce")
+    if lines.ActualSellingPrice.isna().all() and "Revenue" in lines:
+        lines["ActualSellingPrice"] = pd.to_numeric(lines.Revenue, errors="coerce").div(lines.Quantity).fillna(0.0)
+    price = lines.ActualSellingPrice.where(lines.ActualSellingPrice.ge(0)).fillna(0.0)
+    regular = lines.RegularUnitPrice.where(lines.RegularUnitPrice.ge(0)).fillna(price)
+    cost = lines.UnitCostAtSale.where(lines.UnitCostAtSale.ge(0)).fillna(0.0)
+    lines["ActualSellingPrice"] = price
+    lines["RegularUnitPrice"] = regular
+    lines["UnitCostAtSale"] = cost
+    lines["Revenue"] = (lines.Quantity * price).round(2)
+    lines["GrossProfit"] = (lines.Revenue - lines.Quantity * cost).round(2)
+    lines["DiscountAmount"] = ((regular - price).clip(lower=0.0) * lines.Quantity).round(2)
+    if lines[["OrderDay", "SKU_ID", "SalesLocationID", "SalesChannelID", "PromotionID"]].isna().any().any():
+        raise ValueError("Cannot form SQL star grain: a required dimension key is missing")
+
+    inv = sources.get("InventoryBalances", pd.DataFrame()).copy()
+    if not inv.empty:
+        aliases = {"ProductVariantID": "SKU_ID", "SKU": "SKU_ID", "InventoryOnHand": "AvailableQuantity", "OnHandQty": "AvailableQuantity", "SalesLocationID": "LocationID"}
+        inv = inv.rename(columns={k: v for k, v in aliases.items() if k in inv and v not in inv})
+        if "LocationID" not in inv: inv["LocationID"] = "__UNKNOWN__"
+        for column in ("AvailableQuantity", "WeightedAvgUnitCost", "ReorderPointQty", "SafetyStockQty"):
+            if column not in inv: inv[column] = 0.0
+            inv[column] = pd.to_numeric(inv[column], errors="coerce").fillna(0.0)
+        inv["SKU_ID"] = inv.SKU_ID.astype("string").str.strip()
+        inv["LocationID"] = inv.LocationID.fillna("__UNKNOWN__").astype("string").str.strip().replace({"": "__UNKNOWN__", "nan": "__UNKNOWN__"})
+
+    variants = sources["ProductVariants"].drop_duplicates().copy()
+    variants["SKU_ID"] = variants.SKU_ID.astype("string").str.strip()
+    products = sources["Products"].drop_duplicates().copy()
+    if "Products" in sources and "ProductID" in products:
+        products = products.drop_duplicates("ProductID", keep="first")
+        keep = [c for c in ("ProductID", "ModelName", "SubcategoryID") if c in products]
+        variants = variants.merge(products[keep], on="ProductID", how="left", validate="many_to_one")
+    if "Subcategories" in sources and "SubcategoryID" in variants:
+        subs = sources["Subcategories"].drop_duplicates("SubcategoryID", keep="first")
+        variants = variants.merge(subs[[c for c in ("SubcategoryID", "SubcategoryName") if c in subs]], on="SubcategoryID", how="left", validate="many_to_one")
+    color = variants.ColorName.fillna("").astype(str).str.strip() if "ColorName" in variants else pd.Series("", index=variants.index)
+    model_name = variants.ModelName.fillna("").astype(str).str.strip() if "ModelName" in variants else pd.Series("", index=variants.index)
+    variants["product_name"] = np.where((model_name != "") & (color != ""), model_name + " (" + color + ")", np.where(model_name != "", model_name, variants.SKU_ID))
+    variants["subcategory_name"] = variants.get("SubcategoryName", pd.Series("Unknown", index=variants.index)).fillna("Unknown").astype(str).str.slice(0, 128)
+    sku_sales = lines.groupby("SKU_ID", as_index=False).agg(unit_price=("ActualSellingPrice", "mean"), unit_cost=("UnitCostAtSale", "mean"))
+    if not inv.empty:
+        inv_sku = inv.groupby("SKU_ID", as_index=False).agg(available_stock=("AvailableQuantity", "sum"), reorder_point=("ReorderPointQty", "sum"), safety_stock=("SafetyStockQty", "sum"), inv_unit_cost=("WeightedAvgUnitCost", "mean"))
+        sku_sales = sku_sales.merge(inv_sku, on="SKU_ID", how="outer", validate="one_to_one")
+        sku_sales["unit_price"] = sku_sales.unit_price.fillna(0.0)
+        sku_sales["unit_cost"] = sku_sales.unit_cost.where(sku_sales.unit_cost.gt(0), sku_sales.inv_unit_cost).fillna(0.0)
+    sku_sales = sku_sales.merge(variants[["SKU_ID", "product_name", "subcategory_name"]].drop_duplicates("SKU_ID", keep="first"), on="SKU_ID", how="left", validate="one_to_one")
+    sku_sales["unit_price"] = pd.to_numeric(sku_sales.unit_price, errors="coerce").fillna(0.0)
+    sku_sales["unit_cost"] = pd.to_numeric(sku_sales.unit_cost, errors="coerce").fillna(0.0)
+    sku_sales["product_name"] = sku_sales.product_name.fillna(sku_sales.SKU_ID).astype(str).str.slice(0, 200)
+    sku_sales["subcategory_name"] = sku_sales.subcategory_name.fillna("Unknown")
+    for column in ("available_stock", "reorder_point", "safety_stock"):
+        if column not in sku_sales: sku_sales[column] = np.nan
+    sku_dim = sku_sales[["SKU_ID", "product_name", "subcategory_name", "unit_price", "unit_cost", "available_stock", "reorder_point", "safety_stock"]].rename(columns={"SKU_ID": "sku_id"}).sort_values("sku_id").reset_index(drop=True)
+    sku_dim.insert(0, "sku_key", np.arange(1, len(sku_dim) + 1, dtype=np.int64))
+    sku_map = dict(zip(sku_dim.sku_id.astype(str), sku_dim.sku_key))
+
+    locations = sources.get("Locations", pd.DataFrame()).copy()
+    loc_names = locations.drop_duplicates("LocationID", keep="first").set_index("LocationID").LocationName.to_dict() if not locations.empty and {"LocationID", "LocationName"}.issubset(locations.columns) else {}
+    loc_ids = set(lines.SalesLocationID.astype(str))
+    if not inv.empty: loc_ids.update(inv.LocationID.astype(str))
+    loc_stock = inv.assign(inv_value=inv.AvailableQuantity * inv.WeightedAvgUnitCost).groupby("LocationID", as_index=False).agg(total_stock_units=("AvailableQuantity", "sum"), inventory_value=("inv_value", "sum")) if not inv.empty else pd.DataFrame(columns=["LocationID", "total_stock_units", "inventory_value"])
+    loc_dim = pd.DataFrame({"location_id": sorted(loc_ids)}).merge(loc_stock, left_on="location_id", right_on="LocationID", how="left").drop(columns="LocationID", errors="ignore")
+    loc_dim["location_name"] = loc_dim.location_id.map(loc_names).fillna(loc_dim.location_id.map(lambda x: "Unknown / no physical location" if x == "__UNKNOWN__" else x))
+    loc_dim[["total_stock_units", "inventory_value"]] = loc_dim[["total_stock_units", "inventory_value"]].fillna(0.0)
+    loc_dim = loc_dim[["location_id", "location_name", "total_stock_units", "inventory_value"]].sort_values("location_id").reset_index(drop=True)
+    loc_dim.insert(0, "location_key", np.arange(1, len(loc_dim) + 1, dtype=np.int64))
+    loc_map = dict(zip(loc_dim.location_id.astype(str), loc_dim.location_key))
+
+    channels = sources.get("SalesChannels", pd.DataFrame()).drop_duplicates("SalesChannelID", keep="first") if not sources.get("SalesChannels", pd.DataFrame()).empty else pd.DataFrame(columns=["SalesChannelID", "ChannelName"])
+    channel_ids = sorted(set(lines.SalesChannelID.astype(str)) | set(channels.get("SalesChannelID", pd.Series(dtype=str)).dropna().astype(str)))
+    channel_names = channels.set_index("SalesChannelID").ChannelName.to_dict() if {"SalesChannelID", "ChannelName"}.issubset(channels.columns) else {}
+    channel_dim = pd.DataFrame({"channel_id": channel_ids, "channel_name": [name if pd.notna(name) and str(name).strip() else {"CHN_DIRECT": "Direct"}.get(x, x) for x in channel_ids for name in [channel_names.get(x)] ]})
+    channel_dim.insert(0, "channel_key", np.arange(1, len(channel_dim) + 1, dtype=np.int64))
+    channel_map = dict(zip(channel_dim.channel_id.astype(str), channel_dim.channel_key))
+
+    promos = sources.get("Promotions", pd.DataFrame())
+    promo_names = promos.drop_duplicates("PromotionID", keep="first").set_index("PromotionID").PromotionName.to_dict() if not promos.empty and {"PromotionID", "PromotionName"}.issubset(promos.columns) else {}
+    promo_ids = sorted(set(lines.PromotionID.astype(str)))
+    promo_dim = pd.DataFrame({"promotion_id": promo_ids, "promotion_name": ["No Promotion" if x == "NO_PROMO" else (promo_names.get(x) if pd.notna(promo_names.get(x)) and str(promo_names.get(x)).strip() else x) for x in promo_ids], "is_promoted": [0 if x == "NO_PROMO" else 1 for x in promo_ids]})
+    promo_dim.insert(0, "promotion_key", np.arange(1, len(promo_dim) + 1, dtype=np.int64))
+    promo_map = dict(zip(promo_dim.promotion_id.astype(str), promo_dim.promotion_key))
+
+    dates = pd.Series(sorted(lines.OrderDay.dropna().unique()), name="full_date")
+    week_start = dates - pd.to_timedelta(dates.dt.dayofweek, unit="D")
+    date_dim = pd.DataFrame({"date_key": dates.dt.strftime("%Y%m%d").astype(int), "full_date": dates.dt.date, "week_start": week_start.dt.date, "month": dates.dt.month.astype(int), "quarter": "Q" + dates.dt.quarter.astype(str) + "-" + dates.dt.year.astype(str), "year": dates.dt.year.astype(int)})
+    date_map = dict(zip(pd.to_datetime(dates).dt.strftime("%Y-%m-%d"), date_dim.date_key))
+    daily = lines.groupby(["OrderDay", "SKU_ID", "SalesLocationID", "SalesChannelID", "PromotionID"], as_index=False).agg(gross_units=("Quantity", "sum"), revenue=("Revenue", "sum"), gross_profit=("GrossProfit", "sum"), discount_amount=("DiscountAmount", "sum"), order_count=("SalesOrderID", "nunique"), line_count=("SalesOrderLineID", "size"))
+    fact = pd.DataFrame({"date_key": daily.OrderDay.dt.strftime("%Y-%m-%d").map(date_map), "sku_key": daily.SKU_ID.astype(str).map(sku_map), "location_key": daily.SalesLocationID.astype(str).map(loc_map), "channel_key": daily.SalesChannelID.astype(str).map(channel_map), "promotion_key": daily.PromotionID.astype(str).map(promo_map), "gross_units": daily.gross_units.round(2), "revenue": daily.revenue.round(2), "gross_profit": daily.gross_profit.round(2), "discount_amount": daily.discount_amount.round(2), "order_count": daily.order_count.astype(int), "line_count": daily.line_count.astype(int)})
+    fact.insert(0, "sales_fact_id", np.arange(1, len(fact) + 1, dtype=np.int64))
+    tables = {"dim_date": date_dim, "dim_sku": sku_dim, "dim_location": loc_dim, "dim_channel": channel_dim, "dim_promotion": promo_dim, "fact_sales": fact}
+    expected_grain = ["date_key", "sku_key", "location_key", "channel_key", "promotion_key"]
+    if fact.duplicated(expected_grain).any() or fact[expected_grain].isna().any().any():
+        raise ValueError("Invalid SQL star fact grain or missing dimension key")
+    if not np.isclose(fact.gross_units.sum(), pd.to_numeric(lines.Quantity, errors="coerce").sum()):
+        raise AssertionError("SQL star gross units do not reconcile with cleaned source")
     with sqlite3.connect(output / "warehouse.sqlite") as connection:
         for name, df in tables.items():
             csv_write(df, output / f"{name}.csv")
             df.to_sql(name, connection, if_exists="replace", index=False)
             lake.write("serve", name, df)
-        connection.execute("CREATE VIEW IF NOT EXISTS vw_sales_kpi AS SELECT s.*, p.BrandName, p.SubcategoryName, p.CategoryName, c.ChannelName FROM fact_weekly_sales s LEFT JOIN dim_sku p USING(SKU_ID) LEFT JOIN dim_channel c USING(SalesChannelID)")
+        connection.execute("DROP VIEW IF EXISTS vw_sales_olap")
+        connection.execute("CREATE VIEW vw_sales_olap AS SELECT f.*, d.full_date, d.week_start, d.month, d.quarter, d.year, s.sku_id, s.product_name, s.subcategory_name, l.location_name, c.channel_name, p.promotion_name, p.is_promoted FROM fact_sales f JOIN dim_date d USING(date_key) JOIN dim_sku s USING(sku_key) JOIN dim_location l USING(location_key) JOIN dim_channel c USING(channel_key) JOIN dim_promotion p USING(promotion_key)")
     return tables
 
 

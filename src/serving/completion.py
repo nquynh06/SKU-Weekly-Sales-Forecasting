@@ -252,20 +252,22 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
         lake.write('gold','recovered_features',frame)
         frame.to_parquet(output/'gold/recovered_features.parquet',index=False)
         import sqlite3
+        sql_star_tables={'dim_date','dim_sku','dim_location','dim_channel','dim_promotion','fact_sales'}
         with sqlite3.connect(output/'serve/warehouse.sqlite') as connection:
             for p in (baseline/'serve').glob('*.csv'):
-                if p.stem not in ('fact_forecast','dim_model','next_week_forecast'):
-                    table=pd.read_csv(p,dtype={'SKU_ID':'string'})
+                if p.stem in sql_star_tables:
+                    table=pd.read_csv(p,dtype={'sku_id':'string','location_id':'string','channel_id':'string','promotion_id':'string'})
                     csv_write(table,output/'serve'/p.name);table.to_sql(p.stem,connection,index=False,if_exists='replace')
                     lake.write('serve',p.stem,table)
-            fact=prediction.loc[~prediction.split.eq('train')].melt(id_vars=KEYS+[TARGET,'split'],
-                value_vars=['MA4','RF','HGB','TabM'],var_name='model',value_name='prediction')
-            if fact.duplicated(KEYS+['model']).any():raise AssertionError('Forecast star key violation')
-            for name,table in [('fact_forecast',fact),('dim_model',pd.DataFrame({'model':['MA4','RF','HGB','TabM']})),
-                ('next_week_forecast',online),('dim_business_segment',reference)]:
-                csv_write(table,output/'serve'/f'{name}.csv');table.to_sql(name,connection,index=False,if_exists='replace')
-                lake.write('serve',name,table)
-            connection.execute('CREATE VIEW vw_forecast_business AS SELECT f.*, b.ABC, b.XYZ, b.action FROM fact_forecast f LEFT JOIN dim_business_segment b USING(SKU_ID)')
+            present={p.stem for p in (baseline/'serve').glob('*.csv')}
+            if not sql_star_tables.issubset(present):
+                raise ValueError(f'Baseline serve output does not match SQL star: {sorted(sql_star_tables-present)}')
+            connection.execute('DROP VIEW IF EXISTS vw_sales_olap')
+            connection.execute('CREATE VIEW vw_sales_olap AS SELECT f.*, d.full_date, d.week_start, d.month, d.quarter, d.year, s.sku_id, s.product_name, s.subcategory_name, l.location_name, c.channel_name, p.promotion_name, p.is_promoted FROM fact_sales f JOIN dim_date d USING(date_key) JOIN dim_sku s USING(sku_key) JOIN dim_location l USING(location_key) JOIN dim_channel c USING(channel_key) JOIN dim_promotion p USING(promotion_key)')
+        csv_write(online,output/'serve/next_week_forecast.csv')
+        csv_write(reference,output/'serve/business_segment_reference.csv')
+        lake.write('serve','next_week_forecast',online)
+        lake.write('serve','business_segment_reference',reference)
         lake.write('monitoring','group_monitoring',groups)
         lake.write('monitoring','quality_by_week',dq)
         csv_write(pd.DataFrame(lake.versions),output/'reports/delta_tables.csv')

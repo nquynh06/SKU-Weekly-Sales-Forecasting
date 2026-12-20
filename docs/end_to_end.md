@@ -130,7 +130,7 @@ Không dùng semi-supervised, reinforcement hay transfer learning vì không có
 
 ## Star schema và KPI
 
-`fact_weekly_sales`: một dòng `(SKU_ID, WeekStart, SalesChannelID, SalesLocationID)`, gross_units, observed_revenue, lines, missing_revenue_lines. Các chiều: `dim_sku` (product, brand, category), `dim_week`, `dim_channel`, `dim_location`. `fact_forecast`: một dòng SKU–tuần–model và split; `dim_model`. `fact_sku_week_labels`: một dòng SKU–tuần, giữ NA. Không join nhãn SKU–tuần trực tiếp vào nhiều channel rồi cộng nhãn. Kiểm tra FK, khóa fact và tổng Quantity trước khi xuất.
+Star BI dùng đúng schema đang chạy trong SQL demo: `fact_sales` ở grain ngày × SKU × địa điểm × kênh × promotion; năm chiều `dim_date`, `dim_sku`, `dim_location`, `dim_channel`, `dim_promotion`. DDL SQL Server, loader `app/db/etl.py` và `src/serving/serving.py` dùng cùng tên bảng/cột/khóa. Forecast H=1, nhãn SKU–tuần, clustering/anomaly và monitoring được lưu ở file/artifact riêng, không tạo fact/dimension SQL bổ sung. ETL kiểm tra FK, grain và đối soát tổng `gross_units` trước khi xuất.
 
 | KPI | Công thức | Mục tiêu / quyết định | Cập nhật |
 |---|---|---|---|

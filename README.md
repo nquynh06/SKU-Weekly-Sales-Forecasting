@@ -29,7 +29,7 @@ Tải hoặc mở trực tiếp [file sơ đồ SVG](docs/data_architecture.svg)
 | **Store** | Delta Lake (delta-rs/deltalake) lưu các bảng Bronze, Silver, Gold dưới dạng Parquet kèm transaction log; giữ đầu ra theo run/version để kiểm tra và tái lập. |
 | **Process** | Python/pandas làm sạch và đối soát giao dịch, đánh giá chất lượng dữ liệu, tạo nhãn SKU–tuần, giữ tuần chưa xác minh là thiếu và chia Train/Validation/Test theo thời gian. |
 | **Enrich** | Python/scikit-learn tạo đặc trưng lịch sử, peer và tồn kho; MiniBatchKMeans phân cụm và IsolationForest gắn cờ ngoại lệ. Các phép học được fit trên phần dữ liệu được phép; ước lượng lịch sử không thay ground truth. |
-| **Serve** | HGB đã lưu để suy luận; SQLite/CSV/Delta phục vụ BI gồm fact giao dịch, forecast, nhãn SKU–tuần và các dimension SKU, tuần, kênh, địa điểm, model, business segment; cung cấp KPI, dự báo và ngữ cảnh ABC/XYZ cho dashboard. |
+| **Serve** | HGB đã lưu để suy luận; BI dùng đúng star schema SQL demo: `fact_sales` cùng `dim_date`, `dim_sku`, `dim_location`, `dim_channel`, `dim_promotion`. Forecast, nhãn, clustering/anomaly và monitoring là file riêng, không thêm thành phần vào star SQL. |
 | **Business users** | Nhóm bán hàng/lập kế hoạch, quản lý kho và phụ trách chất lượng dữ liệu sử dụng dashboard Streamlit để xem dự báo, KPI và tình trạng dữ liệu. |
 
 ### Lựa chọn kiến trúc: Delta
@@ -42,28 +42,29 @@ Không chọn **Lambda** vì dự án chưa có yêu cầu duy trì đồng th�
 
 ![Sơ đồ star schema BI với đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg)
 
-Mở [sơ đồ SVG đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg) để phóng to. Sơ đồ mô tả schema của completion release: star giao dịch chính `fact_weekly_sales` cùng hai fact bổ sung và `dim_business_segment` dùng cho view nghiệp vụ; toàn bộ thành phần được xuất thành bảng CSV/SQLite/Delta. Đây là **fact constellation** khi nhìn cả ba fact, còn `fact_weekly_sales` là star chính. Xem [quan hệ chi tiết các bảng nguồn](docs/data_relationship_diagram.md) để tra các quan hệ ứng viên giữa 27 CSV.
+Mở [sơ đồ SVG đầy đủ thuộc tính](docs/bi_star_schema_attributes.svg) để phóng to. Schema BI chính giữ grain bán theo ngày của SQL demo: một `fact_sales` và năm dimension. Forecast H=1, ground truth SKU–tuần, kết quả phân cụm/ngoại lai và monitoring lưu ở file/artifact riêng, không khai báo thành fact/dimension phụ trong SQL. Xem [quan hệ chi tiết các bảng nguồn](docs/data_relationship_diagram.md) để tra quan hệ ứng viên giữa 27 CSV.
 
 #### Grain, khóa và quan hệ trong sơ đồ
 
 | Bảng | Grain / khóa logic | Vai trò và quan hệ |
 |---|---|---|
-| `fact_weekly_sales` | SKU × tuần × kênh × địa điểm; khóa ghép `SKU_ID, WeekStart, SalesChannelID, SalesLocationID` | Fact giao dịch; tham chiếu `dim_sku`, `dim_week`, `dim_channel`, `dim_location`. Measures: `gross_units`, `observed_revenue`, `lines`, `missing_revenue_lines`. |
-| `fact_forecast` | SKU × tuần mục tiêu × model; khóa ghép `SKU_ID, WeekStart, model` | Fact dự báo/đánh giá; tham chiếu `dim_sku`, `dim_week`, `dim_model`. Có `WeeklyQuantity` (nhãn có thể NULL), `split`, `prediction`. |
-| `fact_sku_week_labels` | SKU × tuần; khóa ghép `SKU_ID, WeekStart` | Fact nhãn, giữ `WeeklyQuantity` chưa xác minh là NULL; tham chiếu logic `dim_sku`, `dim_week`. |
-| `dim_business_segment` | Một dòng / SKU; `SKU_ID` | Bảng ngữ cảnh ABC/XYZ, độ phủ và hành động tham khảo; được nối vào `vw_forecast_business` theo `SKU_ID`, không phải bảng doanh số. |
+| `fact_sales` | Ngày × SKU × địa điểm × kênh × promotion; grain duy nhất theo năm FK dimension | Measures `gross_units`, `revenue`, `gross_profit`, `discount_amount`, `order_count`, `line_count`. |
+| `dim_date` | Một dòng / ngày; `date_key`, unique `full_date` | Ngày, tuần bắt đầu, tháng, quý, năm. |
+| `dim_sku` | Một dòng / SKU; `sku_key`, unique `sku_id` | Tên sản phẩm, ngành hàng, giá/giá vốn tham chiếu, tồn kho hiện tại và ngưỡng bổ sung. |
+| `dim_location` | Một dòng / địa điểm; `location_key`, unique `location_id` | Tên địa điểm, tồn kho và giá trị tồn kho; có `__UNKNOWN__`. |
+| `dim_channel` | Một dòng / kênh; `channel_key`, unique `channel_id` | Tên kênh bán. |
+| `dim_promotion` | Một dòng / promotion; `promotion_key`, unique `promotion_id` | Tên promotion và cờ khuyến mãi. |
 
-Các quan hệ dimension → fact là **1:n**. `dim_sku` làm phẳng thuộc tính SKU/sản phẩm/thương hiệu/ngành hàng; `dim_week` biểu diễn tuần; `dim_channel`, `dim_location` và `dim_model` mô tả các khóa tương ứng. Với các fact bổ sung, `SKU_ID` và `WeekStart` cùng tham chiếu các dimension dùng chung; sơ đồ không coi chúng là quan hệ fact-to-fact. Không join `fact_sku_week_labels` trực tiếp với `fact_weekly_sales` rồi cộng lượng bán: một nhãn SKU–tuần có thể lặp theo nhiều kênh/địa điểm.
+Đây là một star duy nhất: năm dimension có quan hệ **1:n** tới `fact_sales`, đúng DDL SQL Server và ETL demo. Fact giữ grain ngày/SKU/địa điểm/kênh/promotion để không gộp mất chiều promotion. Forecast và nhãn SKU–tuần có grain khác nên lưu ở file riêng, không join vào fact bán hàng.
 
-Trong [mã tạo star schema](src/serving/serving.py), ETL kiểm tra khóa tham chiếu/grain và đối soát tổng `gross_units`; [completion release](src/serving/completion.py) bổ sung `fact_forecast`, `dim_model`, `dim_business_segment` và view `vw_forecast_business`. Khóa PK/FK trên sơ đồ là khóa logic được kiểm tra trong ETL; SQLite được nạp bằng `pandas.to_sql` nên chưa cưỡng chế constraint `FOREIGN KEY` vật lý.
+Trong [mã tạo star schema](src/serving/serving.py), ETL tạo sáu bảng cùng tên/cột và surrogate-key mapping với [DDL SQL Server](app/sql/create_dw_sqlserver.sql), rồi kiểm tra grain, khóa tham chiếu và tổng `gross_units`. Bộ nạp SQL Server demo ở `app/db/etl.py` dùng cùng contract. SQLite kiểm tra FK ở ETL; SQL Server DDL khai báo PK/FK vật lý.
 
 ### Cách lưu và kết nối dữ liệu
 
 - Các CSV nguồn là file, **không tự khai báo khóa chính/khóa ngoại trong database**. Khóa như `SalesOrderID`, `SalesOrderLineID`, `SKU_ID`, `ProductID` là khóa nghiệp vụ/logic dùng để nối và kiểm tra.
-- Luồng bán hàng nối `SalesOrders` với `SalesOrderLines` bằng `SalesOrderID`, nối `ProductVariants` bằng `SKU_ID`; `ProductVariants` nối `Products` bằng `ProductID`. Giao dịch hợp lệ được làm sạch rồi tổng hợp theo SKU–tuần.
-- BI được xuất thành các bảng CSV, Delta và SQLite. `fact_weekly_sales` có grain `(SKU_ID, WeekStart, SalesChannelID, SalesLocationID)`; `fact_forecast` có grain `(SKU_ID, WeekStart, model)`; `fact_sku_week_labels` có grain `(SKU_ID, WeekStart)`.
-- Các fact tham chiếu logic tới `dim_sku`, `dim_week`, `dim_channel`, `dim_location` và `dim_model` theo các khóa cùng tên. `dim_sku` đã làm phẳng thuộc tính sản phẩm/thương hiệu/ngành hàng; địa điểm online thiếu được biểu diễn bằng thành viên `__UNKNOWN__`.
-- Pipeline kiểm tra giá trị khóa tham chiếu và grain của `fact_weekly_sales`, đồng thời đối soát tổng `gross_units` với giao dịch sạch. Các bảng SQLite hiện được nạp bằng `pandas.to_sql`, nên quan hệ là khóa logic được xác minh trong ETL, **chưa phải constraint `FOREIGN KEY` vật lý được SQLite cưỡng chế**. Các fact có grain khác nhau; không join fact với fact rồi cộng số liệu để tránh nhân bản.
+- Luồng bán hàng nối `SalesOrders` với `SalesOrderLines` bằng `SalesOrderID`, nối `ProductVariants` bằng `SKU_ID`; `ProductVariants` nối `Products` bằng `ProductID`. Star SQL tổng hợp theo ngày × SKU × địa điểm × kênh × promotion; nhãn và dự báo mô hình được tạo riêng ở grain SKU–tuần.
+- BI star được xuất thành CSV, Delta và SQLite với đúng sáu bảng `fact_sales`, `dim_date`, `dim_sku`, `dim_location`, `dim_channel`, `dim_promotion`. Forecast, nhãn, model, cluster và monitoring được lưu ngoài star.
+- Pipeline kiểm tra grain, khóa tham chiếu và đối soát tổng `gross_units` với giao dịch sạch. SQLite kiểm tra FK qua ETL; SQL Server DDL khai báo PK/FK vật lý tương ứng.
 
 ### KPI trên dashboard
 
@@ -71,11 +72,11 @@ Tab **KPI kinh doanh** của `app/workflow_dashboard.py` trình bày năm KPI d�
 
 | KPI | Công thức | Mục tiêu sử dụng / ngưỡng | Tần suất |
 |---|---|---|---|
-| **Sản phẩm bán (gross)** | `Σ gross_units` = `Σ Quantity` của giao dịch sạch | Theo dõi quy mô bán theo SKU/tuần/ngành/kênh và làm căn cứ tham khảo lập kế hoạch; không có target số lượng cố định trong cấu hình. Tổng fact phải đối soát bằng tổng giao dịch sạch. | Mỗi pipeline run; xem được theo tuần |
-| **Doanh thu quan sát** | `Σ (Quantity × ActualSellingPrice)` trên giá hợp lệ, không âm | Theo dõi phần doanh thu tính được từ đơn giá có sẵn; không phải doanh thu thuần/lợi nhuận và không đặt target tiền tệ khi đơn vị tiền chưa được xác minh. | Mỗi pipeline run; lọc theo tuần/ngành/kênh |
-| **SKU có bán** | `COUNT DISTINCT SKU_ID` trong các dòng bán đã lọc | Theo dõi độ rộng danh mục có phát sinh bán, hỗ trợ rà soát SKU/nhóm hàng; không có quota cố định. | Mỗi pipeline run; xem được theo tuần |
-| **Dòng bán** | `Σ lines` = số dòng bán sạch được tổng hợp | Theo dõi hoạt động giao dịch và giúp diễn giải thay đổi sản lượng; không có target cố định. | Mỗi pipeline run; xem được theo tuần |
-| **Độ phủ doanh thu** | `1 − Σ missing_revenue_lines / Σ lines` | Theo dõi mức đủ giá để tính doanh thu; hướng tới 100%, nhưng ngưỡng SLA cụ thể chưa được chủ nghiệp vụ xác nhận. Khi không có dòng bán, hiển thị `N/A`. | Mỗi pipeline run; lọc theo tuần/ngành/kênh |
+| **Sản phẩm bán (gross)** | `Σ fact_sales.gross_units` = `Σ Quantity` của giao dịch sạch | Theo dõi quy mô bán theo ngày/tuần/ngành/kênh và làm căn cứ tham khảo lập kế hoạch; tổng fact phải đối soát với giao dịch sạch. | Mỗi pipeline run |
+| **Doanh thu** | `Σ fact_sales.revenue` | Theo dõi doanh thu tính từ đơn giá hợp lệ; không phải doanh thu thuần/lợi nhuận và không đặt target tiền tệ khi đơn vị tiền chưa được xác minh. | Mỗi pipeline run |
+| **SKU có bán** | `COUNT DISTINCT dim_sku.sku_id` trong giao dịch đã lọc | Theo dõi độ rộng danh mục có phát sinh bán; không có quota cố định. | Mỗi pipeline run |
+| **Dòng bán** | `Σ fact_sales.line_count` | Theo dõi hoạt động giao dịch và giúp diễn giải thay đổi sản lượng; không có target cố định. | Mỗi pipeline run |
+| **Giảm giá ghi nhận** | `Σ fact_sales.discount_amount` | Theo dõi tổng mức giảm giá ghi nhận từ đơn giá niêm yết và đơn giá bán; diễn giải theo tiền tệ nguồn chưa xác minh. | Mỗi pipeline run |
 
 Các ngưỡng KPI chưa được tự đặt thành tiêu chuẩn nghiệp vụ nếu thiếu quyết định của chủ dữ liệu. Công thức và cách hiển thị này được triển khai tại [serving.py](src/serving/serving.py) và tab KPI trong [workflow_dashboard.py](app/workflow_dashboard.py).
 

@@ -53,7 +53,11 @@ def verify(output: Path):
         from src.workflow.contracts import check_input_contract
         check_input_contract(json.loads((output / "models/shared_input_contract.json").read_text(encoding="utf-8")))
     with sqlite3.connect(output / "serve/warehouse.sqlite") as connection:
-        units = connection.execute("SELECT SUM(gross_units) FROM fact_weekly_sales").fetchone()[0]
+        units = connection.execute("SELECT SUM(gross_units) FROM fact_sales").fetchone()[0]
+        star_tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        expected_star = {"dim_date", "dim_sku", "dim_location", "dim_channel", "dim_promotion", "fact_sales"}
+        if star_tables != expected_star:
+            raise AssertionError(f"SQL BI star tables differ from DDL: {sorted(star_tables ^ expected_star)}")
     clean = pd.read_csv(output / "silver/clean_sales_transactions.csv", usecols=["Quantity"])
     if not np.isclose(units, clean.Quantity.sum()):
         raise AssertionError("BI total does not reconcile")

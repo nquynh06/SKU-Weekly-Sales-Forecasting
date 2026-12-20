@@ -269,7 +269,7 @@ def _run(config, output_base, raw_dir, quick, run_id, log_path):
         print("[6] Serving star schema, saved-model forecast, monitoring and reports", flush=True)
         sources = {name: lake.read("bronze", name) for name in REQUIRED - {"SalesOrderLines"}}
         sources["SalesOrders"] = clean_orders
-        star = create_star(clean, panel, predictions, sources, output / "serve", lake)
+        create_star(clean, sources, output / "serve", lake)
         forecast = predict_next(panel, champion)
         csv_write(forecast, output / "serve/next_week_forecast.csv")
         lake.write("serve", "next_week_forecast", forecast)

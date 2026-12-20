@@ -40,7 +40,7 @@ st.warning(f"{manifest['unknown_rows']:,} SKU–tuần chưa có nhãn xác minh
 
 @st.cache_data
 def read_csv(run_path, name):
-    return pd.read_csv(Path(run_path) / name, dtype={"SKU_ID": "string"})
+    return pd.read_csv(Path(run_path) / name, dtype={"SKU_ID": "string", "sku_id": "string"})
 
 
 def load(name):
@@ -49,42 +49,42 @@ def load(name):
 
 def load_served(name):
     stable = demo_root / "tables" / name
-    return pd.read_csv(stable, dtype={"SKU_ID": "string"}) if use_demo_package and stable.is_file() else load(f"serve/{name}")
+    return pd.read_csv(stable, dtype={"SKU_ID": "string", "sku_id": "string"}) if use_demo_package and stable.is_file() else load(f"serve/{name}")
 
 
 tabs = st.tabs(["KPI kinh doanh", "Chất lượng dữ liệu", "Thực nghiệm", "Phân cụm & ngoại lai", "Giám sát", "Dự báo H=1", "Minh chứng", "Thí nghiệm tuần thiếu"])
 with tabs[0]:
-    fact = load_served("fact_weekly_sales.csv")
+    fact = load_served("fact_sales.csv")
     sku = load_served("dim_sku.csv")
     channels = load_served("dim_channel.csv")
-    fact = fact.merge(sku[["SKU_ID", "BrandName", "CategoryName"]], on="SKU_ID", validate="many_to_one")
-    fact = fact.merge(channels, on="SalesChannelID", validate="many_to_one")
-    fact["WeekStart"] = pd.to_datetime(fact.WeekStart)
+    dates = load_served("dim_date.csv")
+    fact = fact.merge(sku[["sku_key", "sku_id", "product_name", "subcategory_name"]], on="sku_key", validate="many_to_one")
+    fact = fact.merge(channels[["channel_key", "channel_name"]], on="channel_key", validate="many_to_one")
+    fact = fact.merge(dates[["date_key", "full_date", "week_start"]], on="date_key", validate="many_to_one")
+    fact["full_date"] = pd.to_datetime(fact.full_date)
+    fact["week_start"] = pd.to_datetime(fact.week_start)
     left, right = st.columns(2)
-    categories = left.multiselect("Ngành hàng", sorted(fact.CategoryName.dropna().unique()))
-    selected_channels = right.multiselect("Kênh bán", sorted(fact.ChannelName.dropna().unique()))
-    dates = st.date_input("Khoảng tuần", (fact.WeekStart.min().date(), fact.WeekStart.max().date()))
+    categories = left.multiselect("Ngành hàng", sorted(fact.subcategory_name.dropna().unique()))
+    selected_channels = right.multiselect("Kênh bán", sorted(fact.channel_name.dropna().unique()))
+    date_range = st.date_input("Khoảng ngày bán", (fact.full_date.min().date(), fact.full_date.max().date()))
     filtered = fact.copy()
     if categories:
-        filtered = filtered.loc[filtered.CategoryName.isin(categories)]
+        filtered = filtered.loc[filtered.subcategory_name.isin(categories)]
     if selected_channels:
-        filtered = filtered.loc[filtered.ChannelName.isin(selected_channels)]
-    if isinstance(dates, (tuple, list)) and len(dates) == 2:
-        filtered = filtered.loc[filtered.WeekStart.between(pd.Timestamp(dates[0]), pd.Timestamp(dates[1]))]
+        filtered = filtered.loc[filtered.channel_name.isin(selected_channels)]
+    if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
+        filtered = filtered.loc[filtered.full_date.between(pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1]))]
     columns = st.columns(5)
     columns[0].metric("Sản phẩm bán (gross)", f"{filtered.gross_units.sum():,.0f}")
-    revenue = filtered.observed_revenue.sum(min_count=1)
-    columns[1].metric("Doanh thu quan sát", "N/A" if pd.isna(revenue) else f"{revenue:,.0f}")
-    columns[2].metric("SKU có bán", f"{filtered.SKU_ID.nunique():,}")
-    columns[3].metric("Dòng bán", f"{filtered.lines.sum():,}")
-    total_lines = filtered.lines.sum()
-    price_coverage = 1 - filtered.missing_revenue_lines.sum() / total_lines if total_lines else None
-    columns[4].metric("Độ phủ doanh thu", f"{price_coverage:.1%}" if price_coverage is not None else "N/A")
-    st.line_chart(filtered.groupby("WeekStart")[["gross_units"]].sum())
-    st.bar_chart(filtered.groupby("CategoryName").gross_units.sum())
+    columns[1].metric("Doanh thu", f"{filtered.revenue.sum():,.0f}")
+    columns[2].metric("SKU có bán", f"{filtered.sku_id.nunique():,}")
+    columns[3].metric("Dòng bán", f"{filtered.line_count.sum():,}")
+    columns[4].metric("Giảm giá ghi nhận", f"{filtered.discount_amount.sum():,.0f}")
+    st.line_chart(filtered.groupby("week_start")[["gross_units"]].sum())
+    st.bar_chart(filtered.groupby("subcategory_name").gross_units.sum())
     st.dataframe(filtered, hide_index=True)
     st.download_button("Tải dữ liệu đã lọc", filtered.to_csv(index=False).encode("utf-8-sig"), "sales_kpi.csv", "text/csv")
-    st.caption("Sản lượng = ΣQuantity; doanh thu = ΣQuantity×ActualSellingPrice hợp lệ; SKU = count distinct; dòng bán = count line; độ phủ doanh thu = 1 − dòng thiếu doanh thu / tổng dòng. Cập nhật sau mỗi lần chạy pipeline.")
+    st.caption("KPI lấy từ fact_sales theo đúng schema SQL: gross units, revenue, SKU distinct, line_count và discount_amount; bộ lọc ngày/ngành hàng/kênh áp dụng trước khi tổng hợp. order_count được giữ ở grain fact và không cộng qua SKU vì có thể lặp một đơn ở nhiều SKU.")
 with tabs[1]:
     quality = load("reports/quality_measurements.csv")
     st.dataframe(quality, hide_index=True)
