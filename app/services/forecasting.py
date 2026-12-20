@@ -33,6 +33,8 @@ from config import ACTIVE_MODEL_DISPLAY_NAME, ACTIVE_MODEL_FILENAME, APP_DIR
 
 PROJECT_ROOT = APP_DIR.parent
 COMPLETED_RELEASES_DIR = PROJECT_ROOT / "artifacts" / "completed_project"
+FOUR_MODELS_DIR = PROJECT_ROOT / "artifacts" / "four_models"
+FLOW2_PACKAGE_DIR = PROJECT_ROOT / "demo" / "results" / "flow2"
 DATA_SERVE_MODEL_DIR = PROJECT_ROOT / "data" / "serve" / "current" / "model"
 STAGED_BRONZE_DIR = APP_DIR / "upload_ready" / "_staged_bronze"
 RECOVERED_RUN_OUTPUT_DIR = APP_DIR / "upload_ready" / "_recovered_hgb_cache"
@@ -93,18 +95,35 @@ def get_model_cache_key(prod_model: LoadedProductionModel) -> Tuple[Any, ...]:
 
 
 def get_official_benchmark_key() -> Tuple[Any, ...]:
-    """Lightweight mtime/size signature for the latest official benchmark CSV."""
-    if not COMPLETED_RELEASES_DIR.exists():
+    """Lightweight mtime/size signature for the latest official 4-model or rolling-origin benchmark CSV."""
+    candidates: List[Path] = []
+    for base in (FOUR_MODELS_DIR, FLOW2_PACKAGE_DIR / "artifacts" / "four_models"):
+        if base.is_dir():
+            for folder in sorted(base.glob("*"), reverse=True):
+                cmp_csv = folder / "RESEARCH_RECOVERED" / "comparison.csv"
+                if cmp_csv.is_file():
+                    candidates.append(cmp_csv)
+                    break
+            if candidates:
+                break
+    if not candidates:
+        for base in (COMPLETED_RELEASES_DIR, FLOW2_PACKAGE_DIR / "artifacts" / "completed_project"):
+            if base.is_dir():
+                for folder in sorted(base.glob("*"), reverse=True):
+                    chk_csv = folder / "reports" / "rolling_origin_check.csv"
+                    if chk_csv.is_file():
+                        candidates.append(chk_csv)
+                        break
+                if candidates:
+                    break
+    if not candidates:
         return ()
-    for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
-        chk_csv = folder / "reports" / "rolling_origin_check.csv"
-        if chk_csv.is_file():
-            try:
-                st_info = chk_csv.stat()
-                return (folder.name, st_info.st_size, st_info.st_mtime_ns)
-            except OSError:
-                return (folder.name, 0, 0)
-    return ()
+    target = candidates[0]
+    try:
+        st_info = target.stat()
+        return (str(target), st_info.st_size, st_info.st_mtime_ns)
+    except OSError:
+        return (str(target), 0, 0)
 
 
 def clear_recovered_parity_cache(clear_disk: bool = False) -> None:
@@ -120,44 +139,74 @@ def clear_recovered_parity_cache(clear_disk: bool = False) -> None:
 
 
 def find_latest_completed_release() -> Optional[Path]:
-    """Locate the latest verified sealed RECOVERED HGB release under artifacts/completed_project/."""
-    if not COMPLETED_RELEASES_DIR.exists():
-        return None
-    latest_json = COMPLETED_RELEASES_DIR / "latest.json"
-    if latest_json.is_file():
-        try:
-            meta = json.loads(latest_json.read_text(encoding="utf-8"))
-            cand = Path(meta.get("run_dir", ""))
-            if not cand.is_absolute():
-                cand = (PROJECT_ROOT / cand).resolve()
-            if (cand / "models" / "RECOVERED.joblib").is_file() and (cand / "verification.json").is_file():
-                return cand
-        except Exception:
-            pass
+    """
+    Locate the latest verified sealed RECOVERED HGB release:
+      1. Local `artifacts/completed_project/latest.json` or newest verified release folder.
+      2. Frozen Flow 2 bundle under `demo/results/flow2/artifacts/completed_project/`.
+    """
+    if COMPLETED_RELEASES_DIR.exists():
+        latest_json = COMPLETED_RELEASES_DIR / "latest.json"
+        if latest_json.is_file():
+            try:
+                meta = json.loads(latest_json.read_text(encoding="utf-8"))
+                cand = Path(meta.get("run_dir", ""))
+                if not cand.is_absolute():
+                    cand = (PROJECT_ROOT / cand).resolve()
+                if (cand / "models" / "RECOVERED.joblib").is_file() and (cand / "verification.json").is_file():
+                    return cand
+            except Exception:
+                pass
 
-    for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
-        if folder.is_dir() and (folder / "models" / "RECOVERED.joblib").is_file() and (folder / "verification.json").is_file():
-            return folder
+        for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
+            if folder.is_dir() and (folder / "models" / "RECOVERED.joblib").is_file() and (folder / "verification.json").is_file():
+                return folder
+
+    flow2_completed = FLOW2_PACKAGE_DIR / "artifacts" / "completed_project"
+    flow2_model = FLOW2_PACKAGE_DIR / "data" / "serve" / "current" / "model" / "RECOVERED.joblib"
+    if flow2_completed.is_dir() and flow2_model.is_file():
+        for folder in sorted(flow2_completed.glob("*"), reverse=True):
+            if folder.is_dir() and (folder / "verification.json").is_file() and (folder / "serve" / "next_week_forecast.csv").is_file():
+                return folder
     return None
+
+
+def _load_latest_model_selection_meta() -> Dict[str, Any]:
+    for base in (COMPLETED_RELEASES_DIR, FLOW2_PACKAGE_DIR / "artifacts" / "completed_project"):
+        if not base.is_dir():
+            continue
+        for folder in sorted(base.glob("*"), reverse=True):
+            sel_json = folder / "reports" / "model_selection.json"
+            if sel_json.is_file():
+                try:
+                    meta = json.loads(sel_json.read_text(encoding="utf-8"))
+                    meta["release_id"] = folder.name
+                    return meta
+                except Exception:
+                    continue
+    return {}
 
 
 def load_official_report_benchmark() -> Tuple[pd.DataFrame, Optional[Dict[str, Any]]]:
     """
-    Read the official multi-model benchmark table (`rolling_origin_check.csv`) and
-    `model_selection.json` from the latest pulled `artifacts/completed_project/*/reports/`.
+    Read the official 4-model benchmark table matching the thesis report:
+      1. `RESEARCH_RECOVERED/comparison.csv` (Test `common_with_ma4`, n=10,662) from
+         local `artifacts/four_models/` or frozen `demo/results/flow2/artifacts/four_models/`.
+      2. Fallback to `rolling_origin_check.csv` under `artifacts/completed_project/*/reports/`.
     """
-    if not COMPLETED_RELEASES_DIR.exists():
-        return pd.DataFrame(), None
+    sel_meta = _load_latest_model_selection_meta()
 
-    for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
-        rep_dir = folder / "reports"
-        chk_csv = rep_dir / "rolling_origin_check.csv"
-        sel_json = rep_dir / "model_selection.json"
-        if chk_csv.is_file():
+    for base in (FOUR_MODELS_DIR, FLOW2_PACKAGE_DIR / "artifacts" / "four_models"):
+        if not base.is_dir():
+            continue
+        for folder in sorted(base.glob("*"), reverse=True):
+            cmp_csv = folder / "RESEARCH_RECOVERED" / "comparison.csv"
+            if not cmp_csv.is_file():
+                continue
             try:
-                raw = pd.read_csv(chk_csv)
-                latest_origin = raw["origin"].max()
-                sub = raw[raw["origin"] == latest_origin].copy()
+                raw = pd.read_csv(cmp_csv)
+                sub = raw[(raw["split"] == "test") & (raw["cohort"] == "common_with_ma4")].copy()
+                if sub.empty:
+                    continue
                 bench = pd.DataFrame(
                     {
                         "Mô hình": sub["model"].astype(str),
@@ -168,12 +217,46 @@ def load_official_report_benchmark() -> Tuple[pd.DataFrame, Optional[Dict[str, A
                         "Độ lệch (Bias)": pd.to_numeric(sub["bias"], errors="coerce").round(3),
                     }
                 ).sort_values("MAE (sp)", ascending=True).reset_index(drop=True)
-                meta = json.loads(sel_json.read_text(encoding="utf-8")) if sel_json.is_file() else {}
-                meta["release_id"] = folder.name
-                meta["origin"] = str(latest_origin)
+
+                meta = dict(sel_meta)
+                meta["four_model_run"] = folder.name
+                meta["cohort_label"] = "Tập kiểm thử chung (Test · common_with_ma4 · 190 đặc trưng RECOVERED)"
+                val_hgb = raw[
+                    (raw["split"] == "validation") & (raw["cohort"] == "common_learned") & (raw["model"] == "HGB")
+                ]
+                if not val_hgb.empty:
+                    meta["val_hgb_mae"] = round(float(val_hgb["mae"].iloc[0]), 3)
+                    meta["val_hgb_rmse"] = round(float(val_hgb["rmse"].iloc[0]), 3)
+                    meta["val_hgb_wape"] = round(float(val_hgb["wape_pct"].iloc[0]), 2)
+                    meta["val_hgb_n"] = int(val_hgb["n"].iloc[0])
                 return bench, meta
             except Exception:
                 continue
+
+    if COMPLETED_RELEASES_DIR.exists():
+        for folder in sorted(COMPLETED_RELEASES_DIR.glob("*"), reverse=True):
+            chk_csv = folder / "reports" / "rolling_origin_check.csv"
+            if chk_csv.is_file():
+                try:
+                    raw = pd.read_csv(chk_csv)
+                    latest_origin = raw["origin"].max()
+                    sub = raw[raw["origin"] == latest_origin].copy()
+                    bench = pd.DataFrame(
+                        {
+                            "Mô hình": sub["model"].astype(str),
+                            "Số mẫu kiểm thử": pd.to_numeric(sub["n"], errors="coerce").fillna(0).astype(int),
+                            "MAE (sp)": pd.to_numeric(sub["mae"], errors="coerce").round(3),
+                            "RMSE (sp)": pd.to_numeric(sub["rmse"], errors="coerce").round(3),
+                            "WAPE (%)": pd.to_numeric(sub["wape_pct"], errors="coerce").round(2),
+                            "Độ lệch (Bias)": pd.to_numeric(sub["bias"], errors="coerce").round(3),
+                        }
+                    ).sort_values("MAE (sp)", ascending=True).reset_index(drop=True)
+                    meta = dict(sel_meta)
+                    meta["release_id"] = folder.name
+                    meta["cohort_label"] = f"Cửa sổ cuốn gần nhất (mốc {latest_origin})"
+                    return bench, meta
+                except Exception:
+                    continue
     return pd.DataFrame(), None
 
 
@@ -258,13 +341,16 @@ def load_active_model(models_dir: Path, override_filename: Optional[str] = None)
     if not override_filename:
         release_dir = find_latest_completed_release()
         if release_dir is not None:
+            rel_model = release_dir / "models" / "RECOVERED.joblib"
+            if not rel_model.is_file():
+                rel_model = FLOW2_PACKAGE_DIR / "data" / "serve" / "current" / "model" / "RECOVERED.joblib"
             fallback_path = models_dir / ACTIVE_MODEL_FILENAME
             fallback_art = joblib.load(fallback_path) if fallback_path.is_file() else None
             fallback_est = _unwrap_estimator(fallback_art) if fallback_art is not None else None
             return LoadedProductionModel(
                 display_name="Bộ dự báo HGB (Bản chuẩn)",
                 filename="RECOVERED.joblib",
-                path=release_dir / "models" / "RECOVERED.joblib",
+                path=rel_model,
                 artifact=fallback_art,
                 feature_columns=_extract_feature_columns(fallback_art, fallback_est) if fallback_art is not None else list(FEATURE_COLUMNS),
                 recovered_release_dir=release_dir,
@@ -1117,6 +1203,33 @@ def compute_model_performance(
                     source_note = "Đối chiếu trên bộ dữ liệu kiểm định chuẩn"
             except Exception:
                 eval_df = None
+
+        if eval_df is None:
+            for ff_cand in (
+                PROJECT_ROOT / "data" / "serve" / "current" / "tables" / "fact_forecast.csv",
+                FLOW2_PACKAGE_DIR / "data" / "serve" / "current" / "tables" / "fact_forecast.csv",
+            ):
+                if not ff_cand.is_file():
+                    continue
+                try:
+                    fdf = pd.read_csv(ff_cand, dtype={"SKU_ID": "string"})
+                    if {"SKU_ID", "WeekStart", "WeeklyQuantity", "split", "model", "prediction"}.issubset(fdf.columns):
+                        vdf = fdf[
+                            (fdf["model"] == "HGB")
+                            & (fdf["split"] == "validation")
+                            & fdf["WeeklyQuantity"].notna()
+                            & fdf["prediction"].notna()
+                        ].copy()
+                        if not vdf.empty:
+                            vdf["SKU_ID"] = vdf["SKU_ID"].astype(str).str.strip()
+                            vdf["WeekStart"] = pd.to_datetime(vdf["WeekStart"])
+                            eval_df = vdf.rename(columns={"WeeklyQuantity": "y_true", "prediction": "y_hat"})[
+                                ["SKU_ID", "WeekStart", "y_true", "y_hat"]
+                            ]
+                            source_note = "Đối chiếu trên bộ dữ liệu kiểm định chuẩn"
+                            break
+                except Exception:
+                    eval_df = None
 
     if eval_df is None:
         hist = panel[

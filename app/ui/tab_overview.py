@@ -14,7 +14,14 @@ from db.queries import WarehouseStatus
 from services.cache import fragment_compat, render_cached_download_button
 from services.exporter import build_excel_workbook
 from services.forecasting import build_policy_tradeoff_table
-from ui.components import fmt_int, fmt_money_compact, fmt_qty, render_card_head, render_kpi_card
+from ui.components import (
+    fmt_int,
+    fmt_money_compact,
+    fmt_qty,
+    render_business_interpretation_grid,
+    render_card_head,
+    render_kpi_card,
+)
 from ui.styles import configure_altair
 
 
@@ -525,6 +532,70 @@ def render_overview_tab(
 
     with center_r:
         _render_anomaly_card(fc_view=fc_view, anomaly_threshold_pct=anomaly_threshold_pct)
+
+    # [BUSINESS INTERPRETATION]: Plain-language executive synthesis tied to active forecast
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    top_cat_series = fc_view.groupby("subcategory_name")["Predicted_Quantity"].sum().sort_values(ascending=False)
+    top_cat_name = str(top_cat_series.index[0]) if not top_cat_series.empty else "Không xác định"
+    top_cat_qty = float(top_cat_series.iloc[0]) if not top_cat_series.empty else 0.0
+    horizon_desc = "tuần tới" if horizon_weeks == 1 else f"{horizon_weeks} tuần tới"
+    main_fc_qty = total_pred_w1 if horizon_weeks == 1 else total_pred_horizon
+    trend_word = "tăng" if wow_total >= 0 else "giảm"
+
+    if crit_cnt > 0:
+        inv_tone = "neg"
+        inv_text = (
+            f"Có {crit_cnt} mặt hàng sắp hết hàng (doanh thu nguy cơ hụt {fmt_money_compact(rev_at_risk)}), "
+            f"tổng cộng {reorder_cnt}/{len(fc_view)} SKU cần lên đơn bổ sung {fmt_int(total_po_qty)} sp "
+            f"(vốn nhập ước tính {fmt_money_compact(total_po_cost)} theo mục tiêu dự trữ {target_cover_weeks:.1f} tuần)."
+        )
+    elif reorder_cnt > 0:
+        inv_tone = "warn"
+        inv_text = (
+            f"Chưa có mã nào nguy cơ đứt hàng ngay trong tuần, nhưng có {reorder_cnt}/{len(fc_view)} SKU "
+            f"nên nhập bổ sung {fmt_int(total_po_qty)} sp (ước tính {fmt_money_compact(total_po_cost)}) "
+            f"để duy trì mức dự trữ {target_cover_weeks:.1f} tuần."
+        )
+    else:
+        inv_tone = "pos"
+        inv_text = (
+            f"Tồn kho hiện tại đáp ứng đủ mức dự trữ {target_cover_weeks:.1f} tuần cho nhóm sản phẩm đang lọc. "
+            f"Tiếp tục theo dõi {anom_cnt} mã biến động vượt ngưỡng ±{anomaly_threshold_pct:.0f}%."
+        )
+
+    with st.container(border=True):
+        render_card_head(
+            "Diễn giải nghiệp vụ kỳ dự báo",
+            f"Tóm tắt hành động cho bộ phận lập kế hoạch bán hàng & tồn kho từ mô hình HGB đã huấn luyện sẵn (tuần {forecast_week_str})",
+        )
+        render_business_interpretation_grid(
+            [
+                (
+                    "accent",
+                    "Nhận định sức bán danh mục",
+                    (
+                        f"Tổng sản lượng ghi nhận dự kiến {horizon_desc} đạt {fmt_qty(main_fc_qty)} sp "
+                        f"({trend_word} {abs(wow_total):.1f}% so với tuần trước {fmt_qty(total_last)} sp). "
+                        f"Ngành hàng dẫn đầu là {top_cat_name} với {fmt_qty(top_cat_qty)} sp/tuần; "
+                        f"ghi nhận {surge_cnt} mã tăng đột biến và {drop_cnt} mã sụt giảm mạnh."
+                    ),
+                ),
+                (
+                    inv_tone,
+                    "Ưu tiên nhập hàng & quản trị rủi ro",
+                    inv_text,
+                ),
+                (
+                    "muted",
+                    "Phạm vi diễn giải theo chuẩn dữ liệu",
+                    (
+                        "Con số dự báo là lượng bán hoàn tất ghi nhận (gross units) từ mô hình HGB đã niêm phong "
+                        "(không huấn luyện lại khi chạy web), không đồng nghĩa với doanh thu hay nhu cầu bị mất do hết hàng. "
+                        "Các tuần không phát sinh giao dịch giữ nguyên NA, cần kết hợp tồn kho và thời gian giao hàng khi duyệt đơn."
+                    ),
+                ),
+            ]
+        )
 
     st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
 

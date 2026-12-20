@@ -20,7 +20,12 @@ from services.forecasting import (
     LoadedProductionModel,
     install_uploaded_hgb_model,
 )
-from ui.components import render_card_head, render_kpi_card, render_status_banner
+from ui.components import (
+    render_business_interpretation_grid,
+    render_card_head,
+    render_kpi_card,
+    render_status_banner,
+)
 from ui.styles import configure_altair
 
 
@@ -240,11 +245,16 @@ def render_monitoring_tab(
     if not bench_df.empty:
         st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
         with st.container(border=True):
-            origin_str = bench_meta.get("origin", "") if bench_meta else ""
+            cohort_str = bench_meta.get("cohort_label", "Tập kiểm thử chung 190 đặc trưng") if bench_meta else ""
             rel_str = bench_meta.get("release_id", "") if bench_meta else ""
+            sub_txt = (
+                f"{cohort_str} · Phiên bản niêm phong {rel_str} — HGB đạt sai số thấp nhất trên tập kiểm thử chung và ổn định nhất qua 6 cửa sổ thời gian"
+                if rel_str
+                else f"{cohort_str} — HGB đạt sai số thấp nhất trên tập kiểm thử chung"
+            )
             render_card_head(
-                "Đối chiếu độ đo trên tập kiểm thử với báo cáo đồ án",
-                f"Kết quả kiểm thử chính thức từ release {rel_str} (mốc origin {origin_str}) — mô hình HGB đạt sai số thấp nhất và ổn định nhất",
+                "Đối chiếu độ đo 4 mô hình khớp với báo cáo đồ án",
+                sub_txt,
             )
             st.dataframe(
                 bench_df,
@@ -257,4 +267,46 @@ def render_monitoring_tab(
                     "WAPE (%)": st.column_config.NumberColumn(format="%.2f%%"),
                     "Độ lệch (Bias)": st.column_config.NumberColumn(format="%+.3f"),
                 },
+            )
+
+            hgb_rows = bench_df[bench_df["Mô hình"] == "HGB"]
+            ma4_rows = bench_df[bench_df["Mô hình"] == "MA4"]
+            hgb_mae = float(hgb_rows["MAE (sp)"].iloc[0]) if not hgb_rows.empty else overall["mae"]
+            hgb_wape = float(hgb_rows["WAPE (%)"].iloc[0]) if not hgb_rows.empty else overall["wape_pct"]
+            ma4_mae = float(ma4_rows["MAE (sp)"].iloc[0]) if not ma4_rows.empty else 0.0
+            gain_pct = ((ma4_mae - hgb_mae) / ma4_mae * 100.0) if ma4_mae > 0 else 0.0
+            n_test = int(hgb_rows["Số mẫu kiểm thử"].iloc[0]) if not hgb_rows.empty else overall["n"]
+
+            st.markdown('<div class="sub-gap"></div>', unsafe_allow_html=True)
+            render_business_interpretation_grid(
+                [
+                    (
+                        "accent",
+                        "Ý nghĩa độ đo trong vận hành",
+                        (
+                            f"Sai số trung bình đạt {overall['mae']:.2f} sp/SKU/tuần trên tập kiểm định "
+                            f"và {hgb_mae:.3f} sp (WAPE {hgb_wape:.2f}%) trên {n_test:,} mẫu kiểm thử chung. "
+                            "Mức sai số dưới 3 sản phẩm/tuần phù hợp để lập kế hoạch nhập hàng và đặt tồn kho an toàn."
+                        ),
+                    ),
+                    (
+                        "pos",
+                        "Cơ sở chọn mô hình HGB làm bản chính thức",
+                        (
+                            f"Trên cùng 190 đặc trưng, HGB giảm {gain_pct:.1f}% MAE so với baseline MA4 "
+                            f"({ma4_mae:.3f} → {hgb_mae:.3f} sp) và thắng 5/6 cửa sổ rolling-origin "
+                            "(mean MAE 2,505 ± 0,056), hạn chế hụt hàng tốt hơn ở nhóm SKU bán chạy."
+                        ),
+                    ),
+                    (
+                        "warn",
+                        "Quy tắc giám sát và tái huấn luyện",
+                        (
+                            "Độ đo trên là kết quả kiểm chứng lịch sử; dự báo tuần mới chỉ tính sai số thực tế "
+                            "sau khi phát sinh bán hàng. Kích hoạt rà soát khi PSI > 0,25, tỷ lệ thiếu > 20% "
+                            "hoặc MAE tuần mới vượt 1,25 lần mức kiểm định."
+                        ),
+                    ),
+                ],
+                footnote="Mô hình đang phục vụ sử dụng bộ trọng số đã huấn luyện và khóa hợp đồng 190 đặc trưng từ pipeline; không tự động huấn luyện lại hoặc ghi đè bản chính thức trên giao diện.",
             )

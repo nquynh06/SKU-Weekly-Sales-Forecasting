@@ -61,6 +61,7 @@ from ui.styles import inject_styles
 from ui.tab_analytics import render_analytics_tab
 from ui.tab_monitoring import render_monitoring_tab
 from ui.tab_overview import render_overview_tab
+from workflow_dashboard import render_workflow_pipeline_view
 
 st.set_page_config(
     page_title="DemandOps | Kế hoạch bán hàng & Tồn kho",
@@ -69,8 +70,11 @@ st.set_page_config(
 )
 inject_styles()
 
+FLOW2_LABEL = "Luồng 2 · Mô hình đã huấn luyện sẵn"
+FLOW1_LABEL = "Luồng 1 · Pipeline huấn luyện & Kiểm chứng"
 
-def render_sql_demo() -> None:
+
+def render_flow2_workbench() -> None:
     model_override = st.session_state.get("active_model_override")
     try:
         prod_model = get_production_model(override_filename=model_override)
@@ -108,8 +112,6 @@ def render_sql_demo() -> None:
     # SIDEBAR: FORECAST HORIZON + MULTIDIMENSIONAL FILTERS + UC-06 INGESTION
     # -----------------------------------------------------------------------
     with st.sidebar:
-        render_brand()
-
         if dw_status.has_data:
             st.markdown('<div class="sidebar-section">Kỳ dự báo bán hàng</div>', unsafe_allow_html=True)
             horizon_label = st.radio(
@@ -387,21 +389,22 @@ def render_sql_demo() -> None:
 
 
 def main() -> None:
-    """Single Streamlit entry point for the two supported demo flows."""
-    pages = [
-        st.Page(
-            render_sql_demo,
-            title="SQL Server · Sales & Inventory",
-            icon="🛒",
-            default=True,
-        ),
-        st.Page(
-            str(APP_DIR / "workflow_dashboard.py"),
-            title="Pipeline · Quality & Forecast",
-            icon="📊",
-        ),
-    ]
-    st.navigation(pages, position="sidebar").run()
+    """Single unified DemandOps entry point combining Flow 2 (pre-trained HGB) and Flow 1 (pipeline)."""
+    with st.sidebar:
+        render_brand()
+        st.markdown('<div class="sidebar-section">Chế độ làm việc</div>', unsafe_allow_html=True)
+        active_flow = st.radio(
+            "Chế độ làm việc",
+            options=[FLOW2_LABEL, FLOW1_LABEL],
+            index=0,
+            label_visibility="collapsed",
+            key="demandops_active_flow",
+        )
+
+    if active_flow == FLOW2_LABEL:
+        render_flow2_workbench()
+    else:
+        render_workflow_pipeline_view()
 
 
 if __name__ == "__main__":
