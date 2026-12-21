@@ -1,0 +1,16 @@
+{
+  "source": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261220T124308335461Z\\models\\TabM_RAW.joblib",
+  "features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_4",
+    "week_sin",
+    "week_cos",
+    "month"
+  ],
+  "test_used_for_selection": false,
+  "target_imputed": false,
+  "resplit": false,
+  "implementation": "official tabm 0.0.3; verified source artifact reused"
+}

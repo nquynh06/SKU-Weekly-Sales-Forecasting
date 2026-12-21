@@ -1,0 +1,182 @@
+{
+  "models": {
+    "RF_RAW": {
+      "params": {
+        "n_estimators": 160,
+        "max_depth": 14,
+        "min_samples_leaf": 10,
+        "max_features": 0.8
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month"
+      ],
+      "selection_metric": "validation MAE"
+    },
+    "HGB_RAW": {
+      "params": {
+        "max_iter": 180,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "l2_regularization": 5.0
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month"
+      ],
+      "selection_metric": "validation MAE"
+    },
+    "TabM_RAW": {
+      "params": {
+        "k": 8,
+        "width": 96,
+        "blocks": 2,
+        "dropout": 0.1,
+        "lr": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 1024,
+        "max_epochs": 40,
+        "patience": 8,
+        "target": "identity",
+        "loss": "mae"
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month"
+      ],
+      "selection_metric": "validation MAE",
+      "refit_epochs": 18
+    },
+    "RF_ENRICHED": {
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "max_features": 0.8
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month",
+        "mean_8",
+        "std_8",
+        "mean_13",
+        "known_13",
+        "trend_4",
+        "zero_fraction_8",
+        "cluster_0",
+        "cluster_1",
+        "anomaly_score",
+        "outlier_flag"
+      ],
+      "selection_metric": "validation MAE"
+    },
+    "HGB_ENRICHED": {
+      "params": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.1,
+        "l2_regularization": 10.0
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month",
+        "mean_8",
+        "std_8",
+        "mean_13",
+        "known_13",
+        "trend_4",
+        "zero_fraction_8",
+        "cluster_0",
+        "cluster_1",
+        "anomaly_score",
+        "outlier_flag"
+      ],
+      "selection_metric": "validation MAE"
+    },
+    "TabM_ENRICHED": {
+      "params": {
+        "k": 8,
+        "width": 96,
+        "blocks": 2,
+        "dropout": 0.1,
+        "lr": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 1024,
+        "max_epochs": 40,
+        "patience": 8,
+        "target": "identity",
+        "loss": "mae"
+      },
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "week_sin",
+        "week_cos",
+        "month",
+        "mean_8",
+        "std_8",
+        "mean_13",
+        "known_13",
+        "trend_4",
+        "zero_fraction_8",
+        "cluster_0",
+        "cluster_1",
+        "anomaly_score",
+        "outlier_flag"
+      ],
+      "selection_metric": "validation MAE",
+      "refit_epochs": 39
+    }
+  },
+  "champion": "HGB_ENRICHED",
+  "validation_mae": {
+    "RF_RAW": 2.7569542437886088,
+    "HGB_RAW": 2.7414750822254113,
+    "TabM_RAW": 2.6981971220165977,
+    "RF_ENRICHED": 2.543239521721606,
+    "HGB_ENRICHED": 2.530323823289879,
+    "TabM_ENRICHED": 2.5306503741117985
+  },
+  "test_used_for_selection": false,
+  "enrichment_fit_split": "train",
+  "refit": "train+validation; enrichment remains frozen",
+  "training_augmentation": {
+    "name": "sku_coherent_sales_scale_v1",
+    "range": [
+      0.75,
+      1.25
+    ],
+    "synthetic_copies_per_fit_row": 1,
+    "seed_policy": "use the configured model seed; reference run used 317",
+    "scaled": "observed target and magnitude-valued sales/peer history features",
+    "unchanged": "calendar, catalog, inventory, ratios, missingness and validation/test rows",
+    "unknown_targets_imputed": false
+  }
+}

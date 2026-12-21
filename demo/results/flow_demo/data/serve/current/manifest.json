@@ -1,0 +1,9 @@
+{
+  "status": "ready",
+  "release_run_id": "20261220T145926749957Z",
+  "baseline_run_id": "20261220T124308335461Z",
+  "selected_family": "HGB",
+  "selection_rule": "six-origin pre-Test stability",
+  "model_file": "RECOVERED.joblib",
+  "verification": "passed"
+}

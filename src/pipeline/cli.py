@@ -17,7 +17,7 @@ from src.workflow.io import csv_write, json_write
 def main():
     parser = argparse.ArgumentParser(description="Seven-component SKU weekly forecasting")
     sub = parser.add_subparsers(dest="command", required=True)
-    limitations=sub.add_parser('finish-limitations',help='Measure source corroboration, operational latency, SKU costs and auxiliary AccTEMPO')
+    limitations=sub.add_parser('finish-limitations',help='Measure source corroboration, operational latency, SKU costs and AccTEMPO-R')
     limitations.add_argument('--completed-run',type=Path)
     limitations.add_argument('--output-dir',type=Path,default=Path('artifacts/limitations_completed'))
     limitations.add_argument('--policy',type=Path,default=Path('configs/evidence_extension.json'))
@@ -86,9 +86,6 @@ def main():
     predict_inputs.add_argument("--raw-dir", type=Path, help="Predict from SalesOrders.csv and SalesOrderLines.csv with the same training cleaner")
     predict_parser.add_argument("--closed-through-week", help="Required with --raw-dir: Monday of last fully closed week")
     predict_parser.add_argument("--output", type=Path, required=True)
-    acc_parser = sub.add_parser("acctempo", help="Original multiclass AccTEMPO from measured evidence")
-    acc_parser.add_argument("--evidence", type=Path, required=True)
-    acc_parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "run":
         if args.quick:
@@ -236,12 +233,7 @@ def main():
         csv_write(result, args.output)
         print(f"Saved {len(result)} SKU forecasts to {args.output}")
     else:
-        from src.workflow.quality import acc_tempo
-        m3, m2, m1 = acc_tempo(pd.read_csv(args.evidence))
-        for name, frame in [("m3", m3), ("m2", m2), ("m1", m1)]:
-            csv_write(frame, args.output_dir / f"acctempo_{name}.csv")
-        json_write(args.output_dir / "method.json", {"alpha": .6, "beta": .4, "weights": "equal phases and models",
-            "reference": "https://doi.org/10.1016/j.ipm.2026.105175", "scope": "supplied multiclass evidence"})
+        parser.error(f"Unknown command: {args.command}")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,12 @@ import pandas as pd
 
 def main():
     root=Path.cwd();run=Path(json.loads((root/'artifacts/limitations_completed/latest.json').read_text())['run_dir'])
+    # The legacy exporter below contains the retired multiclass AccTEMPO report.
+    # Current finish-limitations runs generate the AccTEMPO-R report directly;
+    # refuse to overwrite it with stale classification guidance.
+    if (run/'reports/acctempo_assessment.json').is_file():
+        print(f"AccTEMPO-R report is already generated at {run/'reports/acctempo_assessment.md'}; legacy exporter skipped.")
+        return
     m=json.loads((run/'manifest.json').read_text());audit=m['source_audit']
     delay=pd.read_csv(run/'audit/operational_delay_summary.csv')
     cost=pd.read_csv(run/'reports/sku_cost_scenarios.csv')

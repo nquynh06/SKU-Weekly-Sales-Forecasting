@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "demo/results/flow2"
+BUNDLE = ROOT / "demo/results/flow_demo"
 MANIFEST = BUNDLE / "manifest.json"
 
 

@@ -1,0 +1,26 @@
+{
+  "source": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261220T124308335461Z\\models\\TabM_ENRICHED.joblib",
+  "features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_4",
+    "week_sin",
+    "week_cos",
+    "month",
+    "mean_8",
+    "std_8",
+    "mean_13",
+    "known_13",
+    "trend_4",
+    "zero_fraction_8",
+    "cluster_0",
+    "cluster_1",
+    "anomaly_score",
+    "outlier_flag"
+  ],
+  "test_used_for_selection": false,
+  "target_imputed": false,
+  "resplit": false,
+  "implementation": "official tabm 0.0.3; verified source artifact reused"
+}

@@ -1,0 +1,368 @@
+[
+  {
+    "model": "RF_RAW",
+    "candidate": 0,
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 10,
+      "min_samples_leaf": 5,
+      "max_features": 0.8
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.7665549795615427,
+    "rmse": 3.816608285448478,
+    "wape_pct": 31.59778983895408,
+    "bias": 0.22861510682942918,
+    "best_epoch": null,
+    "fit_seconds": 14.262940800050274
+  },
+  {
+    "model": "RF_RAW",
+    "candidate": 1,
+    "params": {
+      "n_estimators": 160,
+      "max_depth": 14,
+      "min_samples_leaf": 10,
+      "max_features": 0.8
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.7569542437886088,
+    "rmse": 3.817982790042217,
+    "wape_pct": 31.48813648541741,
+    "bias": 0.18799105527451684,
+    "best_epoch": null,
+    "fit_seconds": 32.113790999981575
+  },
+  {
+    "model": "RF_RAW",
+    "candidate": 2,
+    "params": {
+      "n_estimators": 120,
+      "max_depth": 8,
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.799357703183954,
+    "rmse": 3.8461518618632238,
+    "wape_pct": 31.972441192288294,
+    "bias": 0.21842480711792273,
+    "best_epoch": null,
+    "fit_seconds": 19.397412199992687
+  },
+  {
+    "model": "HGB_RAW",
+    "candidate": 0,
+    "params": {
+      "max_iter": 120,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.05,
+      "l2_regularization": 1.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.75153848916267,
+    "rmse": 3.8111277456510795,
+    "wape_pct": 31.426281261952127,
+    "bias": 0.14032210694835065,
+    "best_epoch": null,
+    "fit_seconds": 1.5499479999998584
+  },
+  {
+    "model": "HGB_RAW",
+    "candidate": 1,
+    "params": {
+      "max_iter": 180,
+      "max_leaf_nodes": 31,
+      "learning_rate": 0.05,
+      "l2_regularization": 5.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.7414750822254113,
+    "rmse": 3.816667900866737,
+    "wape_pct": 31.311343579593917,
+    "bias": 0.11554378787232913,
+    "best_epoch": null,
+    "fit_seconds": 3.02438100008294
+  },
+  {
+    "model": "HGB_RAW",
+    "candidate": 2,
+    "params": {
+      "max_iter": 100,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.1,
+      "l2_regularization": 10.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.7475497790872643,
+    "rmse": 3.8173597969321915,
+    "wape_pct": 31.380724812280143,
+    "bias": 0.11904575456028342,
+    "best_epoch": null,
+    "fit_seconds": 1.3236280999844894
+  },
+  {
+    "model": "TabM_RAW",
+    "candidate": 0,
+    "params": {
+      "k": 8,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.0015,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.6991133000071357,
+    "rmse": 3.8135924132188896,
+    "wape_pct": 30.82751488230602,
+    "bias": -0.4294414469566471,
+    "best_epoch": 19,
+    "fit_seconds": 52.918110500089824
+  },
+  {
+    "model": "TabM_RAW",
+    "candidate": 1,
+    "params": {
+      "k": 16,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.15,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.7064599218393823,
+    "rmse": 3.838517993208364,
+    "wape_pct": 30.91142321393021,
+    "bias": -0.4760585962821126,
+    "best_epoch": 19,
+    "fit_seconds": 80.07661360001657
+  },
+  {
+    "model": "TabM_RAW",
+    "candidate": 2,
+    "params": {
+      "k": 8,
+      "width": 96,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "identity",
+      "loss": "mae"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.6981971220165977,
+    "rmse": 3.7989095390084198,
+    "wape_pct": 30.817050893766496,
+    "bias": -0.30336116280223413,
+    "best_epoch": 18,
+    "fit_seconds": 124.27270129998215
+  },
+  {
+    "model": "RF_ENRICHED",
+    "candidate": 0,
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 10,
+      "min_samples_leaf": 5,
+      "max_features": 0.8
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.543239521721606,
+    "rmse": 3.5691892975285793,
+    "wape_pct": 29.04722606677326,
+    "bias": -0.018127567401362933,
+    "best_epoch": null,
+    "fit_seconds": 44.46014650003053
+  },
+  {
+    "model": "RF_ENRICHED",
+    "candidate": 1,
+    "params": {
+      "n_estimators": 160,
+      "max_depth": 14,
+      "min_samples_leaf": 10,
+      "max_features": 0.8
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.5462290910836236,
+    "rmse": 3.5723346851501705,
+    "wape_pct": 29.081370981697365,
+    "bias": -0.018063588617282567,
+    "best_epoch": null,
+    "fit_seconds": 85.01245269994251
+  },
+  {
+    "model": "RF_ENRICHED",
+    "candidate": 2,
+    "params": {
+      "n_estimators": 120,
+      "max_depth": 8,
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.5481180180687257,
+    "rmse": 3.5716294177227432,
+    "wape_pct": 29.102945075954423,
+    "bias": -0.0051564591307624655,
+    "best_epoch": null,
+    "fit_seconds": 48.10630790004507
+  },
+  {
+    "model": "HGB_ENRICHED",
+    "candidate": 0,
+    "params": {
+      "max_iter": 120,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.05,
+      "l2_regularization": 1.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.539343899714443,
+    "rmse": 3.5447893222464515,
+    "wape_pct": 29.002732808412688,
+    "bias": -0.02874190253248965,
+    "best_epoch": null,
+    "fit_seconds": 3.5127858999185264
+  },
+  {
+    "model": "HGB_ENRICHED",
+    "candidate": 1,
+    "params": {
+      "max_iter": 180,
+      "max_leaf_nodes": 31,
+      "learning_rate": 0.05,
+      "l2_regularization": 5.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.532753921942216,
+    "rmse": 3.540398961154717,
+    "wape_pct": 28.927466372636594,
+    "bias": -0.04759753120062045,
+    "best_epoch": null,
+    "fit_seconds": 5.81722070008982
+  },
+  {
+    "model": "HGB_ENRICHED",
+    "candidate": 2,
+    "params": {
+      "max_iter": 100,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.1,
+      "l2_regularization": 10.0
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.530323823289879,
+    "rmse": 3.5340698408972124,
+    "wape_pct": 28.899711367920716,
+    "bias": -0.045234258786215654,
+    "best_epoch": null,
+    "fit_seconds": 2.900036499951966
+  },
+  {
+    "model": "TabM_ENRICHED",
+    "candidate": 0,
+    "params": {
+      "k": 8,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.0015,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.5442111094974393,
+    "rmse": 3.619794731003482,
+    "wape_pct": 29.058322909806442,
+    "bias": -0.5414146397849509,
+    "best_epoch": 20,
+    "fit_seconds": 159.1032784000272
+  },
+  {
+    "model": "TabM_ENRICHED",
+    "candidate": 1,
+    "params": {
+      "k": 16,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.15,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.5548586699411815,
+    "rmse": 3.6253535392307166,
+    "wape_pct": 29.179932413208483,
+    "bias": -0.43971929336261417,
+    "best_epoch": 16,
+    "fit_seconds": 107.96370700001717
+  },
+  {
+    "model": "TabM_ENRICHED",
+    "candidate": 2,
+    "params": {
+      "k": 8,
+      "width": 96,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "identity",
+      "loss": "mae"
+    },
+    "augmentation": "sku_coherent_sales_scale_v1",
+    "n": 10934,
+    "mae": 2.5306503741117985,
+    "rmse": 3.581979473110229,
+    "wape_pct": 28.903441018811076,
+    "bias": -0.32592950485209254,
+    "best_epoch": 39,
+    "fit_seconds": 93.77628849993926
+  }
+]

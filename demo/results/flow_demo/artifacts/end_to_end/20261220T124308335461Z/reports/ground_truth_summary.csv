@@ -1,0 +1,16 @@
+﻿metric,value
+dataset_status,PROVISIONAL_NOT_FINAL
+first_week,2023-07-03
+last_week,2025-12-22
+distinct_skus,902
+distinct_weeks,130
+sku_week_rows,117260
+observed_positive_sku_weeks,68317
+verified_zero_sku_weeks,0
+unverified_no_sale_sku_weeks,48943
+gross_quantity_in_panel,618745
+scoped_clean_source_sales_lines,553261
+scoped_clean_source_gross_qty,618745
+clean_source_rows_outside_panel_weeks,2833
+clean_source_qty_outside_panel_weeks,3176
+skus_with_product_date_conflicts,23

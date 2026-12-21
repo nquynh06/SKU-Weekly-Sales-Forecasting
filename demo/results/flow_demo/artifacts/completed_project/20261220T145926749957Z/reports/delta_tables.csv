@@ -1,0 +1,12 @@
+﻿layer,table,rows,version,path
+gold,recovered_features,118162,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\gold\recovered_features
+serve,dim_channel,3,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\dim_channel
+serve,dim_date,941,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\dim_date
+serve,dim_location,21,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\dim_location
+serve,dim_promotion,35,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\dim_promotion
+serve,dim_sku,871,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\dim_sku
+serve,fact_sales,512738,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\fact_sales
+serve,next_week_forecast,902,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\next_week_forecast
+serve,business_segment_reference,902,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\serve\business_segment_reference
+monitoring,group_monitoring,220,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\monitoring\group_monitoring
+monitoring,quality_by_week,780,0,artifacts\completed_project\20261220T145926749957Z\lakehouse\monitoring\quality_by_week

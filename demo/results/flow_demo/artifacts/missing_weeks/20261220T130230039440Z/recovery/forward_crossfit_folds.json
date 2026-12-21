@@ -1,0 +1,37 @@
+[
+  {
+    "start": "2023-07-03",
+    "method": "past_only_warmup",
+    "fit_through": null
+  },
+  {
+    "start": "2023-10-02",
+    "method": "hgb",
+    "fit_through": "2023-09-25"
+  },
+  {
+    "start": "2024-01-01",
+    "method": "hgb",
+    "fit_through": "2023-12-25"
+  },
+  {
+    "start": "2024-04-01",
+    "method": "hgb",
+    "fit_through": "2024-03-25"
+  },
+  {
+    "start": "2024-07-01",
+    "method": "hgb",
+    "fit_through": "2024-06-24"
+  },
+  {
+    "start": "2024-09-30",
+    "method": "hgb",
+    "fit_through": "2024-09-23"
+  },
+  {
+    "start": "2024-12-30",
+    "method": "hgb",
+    "fit_through": "2024-12-23"
+  }
+]

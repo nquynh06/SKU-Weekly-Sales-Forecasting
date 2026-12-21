@@ -1,8 +1,8 @@
-# Hoàn tất đối soát, kinh tế SKU và AccTEMPO phụ
+# Source reconciliation, SKU economics, and AccTEMPO-R
 
-> Báo cáo evidence phụ gắn với release HGB hiện hành. Các bảng RAW/MEDIAN/MEAN và Bronze/Silver/Gold bên dưới là kết quả nghiên cứu bổ sung, không thay đổi champion. `run --with-experiments` là lệnh thuộc workflow cũ, không dùng làm hướng dẫn pipeline chính. Hai luồng hiện hành nằm trong [README](../README.md).
+> Báo cáo evidence bổ sung gắn với release và lưu riêng theo run. Kết quả AccTEMPO-R là phép đo chẩn đoán, không thay đổi champion. Hướng dẫn hai luồng hiện hành nằm trong [README](../README.md).
 
-**Đo lại cho release HGB hiện hành:** `artifacts/limitations_completed/20261217T095324922060Z`, gắn đúng release `artifacts/completed_project/20261216T070814719691Z`; xác minh hoàn tất (`72` hàng factor được tính lại, `72` lần replay xác suất, `unknown_labels_unchanged=true`). Xem [báo cáo AccTEMPO gắn release](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.md) và [JSON công thức/provenance](../artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.json). Bảng chi tiết bên dưới là phép đo trên cùng baseline/four-model inputs trước đó và giữ nguyên các kết quả; run mới xác nhận cùng kết quả với đúng release HGB hiện hành.
+**Run AccTEMPO-R hiện hành:** `artifacts/limitations_completed/20261221T054329375109Z`, gắn với release `20261220T172750235291Z`. Xác minh đạt: 48 dòng kết quả probe, 6 dòng tổng hợp layer và nhãn chưa xác minh không đổi. Kết quả phân loại ở các lần thử cũ chỉ còn là lịch sử, không phải phương pháp AccTEMPO-R đang dùng.
 
 Run gốc: `artifacts\limitations_completed\20261215T060127814985Z`. Ngày báo cáo ban đầu: **15/12/2026**.
 Đọc song song [ma trận yêu cầu giảng viên](lecturer_requirements_completion.md): đây là phần bổ sung cho các mục từng ghi giới hạn.
@@ -12,9 +12,9 @@ Run gốc: `artifacts\limitations_completed\20261215T060127814985Z`. Ngày báo 
 | Accuracy chỉ đối chiếu tổng hợp cùng bảng | `src/ingest/source_audit.py` | Nối SalesOrderLineID với InventoryMovements, cộng nhiều movement, kiểm tra SKU và mốc audit. {'MATCH': 553261} dòng bán; 68,317 tuần đối chiếu, lượng khớp 100.00%. Không suy zero từ việc vắng movement. |
 | Đối soát tiền và giao hàng | `source_audit.operational_audit` | Tổng Quantity×ActualSellingPrice + phí ship so tổng payment trong horizon, timeline shipment/delivery riêng cho home delivery. Trạng thái: {'MATCH_AT_HORIZON': 307186, 'UNAVAILABLE_AT_HORIZON': 8}. Xuất queue thiếu tham chiếu, chronology âm, orphan và mismatch. |
 | Timeliness chưa có số | `source_audit.delay_summary` | Đo order→sale movement/payment/shipment/delivery từ timestamp thật. Phân tách số âm, chưa quan sát, median/p90/p95 và các cửa sổ 1/3/7/14 ngày. Đây là operational latency, không gán thành SLA ingest quá khứ. |
-| Kappa chưa có phép đo thực | `source_audit.py`, `auxiliary_classification.py` | Kappa giữa hai kênh nghiệp vụ theo tier Train: 1.000000; kappa dự đoán so nhãn thật của 36 bộ phân loại được đo riêng. Hai loại này không phải đồng thuận của hai người. |
+| Kappa source agreement | `source_audit.py` | Source-channel agreement on Train sales tiers: kappa 1.000000. This is agreement between two internally derived channels, not independent reviewers. The old classifier-prediction kappa is historical and excluded from active AccTEMPO-R. |
 | Cost chung cho mọi SKU | `source_audit.sku_economics`, `sku_costs.py` | 745 SKU có giá/cost/margin Train hợp lệ và lead time nhận hàng trong Train. Sáu kịch bản; bốn họ mô hình × ba tập đặc trưng, cùng cohort Test có nhãn và định giá được. Lượng quyết định làm tròn lên số nguyên. |
-| AccTEMPO status trong release gây hiểu nhầm | `src/modeling/auxiliary_classification.py`, `src/modeling/layered_acctempo.py`, `src/workflow/quality.py`; `artifacts/limitations_completed/20261217T095324922060Z/reports/acctempo_assessment.json` | Đo lại và gắn đúng release HGB hiện hành: task phụ ba lớp có 36 model fits RAW/MEDIAN/MEAN × pha và 36 model fits Bronze/Silver/Gold; đủ bốn chỉ số performance, sáu sanity factors, M1/M2/M3 và replay. `NOT_APPLICABLE_TO_REGRESSION` chỉ áp dụng cho hồi quy doanh số; dashboard giờ hiển thị assessment phân loại riêng thay vì để người xem thấy mỗi N/A. |
+| AccTEMPO status in release | `src/modeling/layered_acctempo.py`, `src/serving/limitation_completion.py`; run `20261221T054329375109Z` | Replaced the auxiliary classification task with AccTEMPO-R: recent-mean and Ridge probes, phases 3/6/9/11 weeks, common Silver observed labels/cohort/reference. Gold M1 is +0.0194 Validation and +0.0208 Test; modest signal, not used to select champion. Six DQ dimensions remain separate. |
 | Chưa thu thập arrival cho tương lai | `arrival_log.py`, lệnh `record-arrivals` | Nhật ký SQLite first-observed có hash nguồn và timestamp UTC thật, giữ timestamp cũ khi chạy lặp. Đợt nạp lịch sử ban đầu là backfill và bị loại khỏi SLA prospective. Chưa có tuần mới sau khi khởi động collector thì mẫu prospective bằng 0. |
 
 ## Thời gian nghiệp vụ và lỗi cần điều tra
@@ -69,71 +69,25 @@ Mức giảm chi phí kịch bản trung tâm của RECOVERED so với RAW, cùn
 | RF | 4.667086 |
 | TabM | 1.051471 |
 
-Đây là kết quả trên cohort được định giá và nhãn biết, không suy rộng thành lợi nhuận toàn danh mục. AccTEMPO phụ bên dưới lại chọn RAW, nên không có kết luận rằng mọi cách bù/làm giàu đều tốt hơn trên mọi tác vụ.
+This result is on the priced and observed-label cohort, not the whole catalog. The AccTEMPO-R probe below compares the data layers on common observed labels using fixed regression probes.
 
-## AccTEMPO phụ và cách đọc
+## AccTEMPO-R: probe hồi quy doanh số
 
-**Số đo gắn với HGB release hiện hành:** Validation M1 cho RAW/MEDIAN/MEAN lần lượt **0,7030/0,6609/0,6520**; trên cùng task so layer Bronze/Silver/Gold là **0,7022/0,7030/0,6870**. Test chỉ báo cáo: RAW/MEDIAN/MEAN **0,6970/0,6562/0,6482**; Bronze/Silver/Gold **0,6967/0,6970/0,6797**. Đây là score của tác vụ phân loại phụ, không phải score của hồi quy HGB. Test không tham gia lựa chọn; Validation chọn RAW cho biến thể imputations và Silver cho so sánh layer.
+**Run:** `artifacts/limitations_completed/20261221T054329375109Z`, gắn với release `20261220T172750235291Z`. Xác minh đạt: 48 dòng kết quả probe, 6 dòng tổng hợp layer và nhãn chưa xác minh không đổi. Đây là phép đo mức phù hợp dữ liệu trước pipeline chính; sáu chiều CLDL vẫn đo riêng và điểm này không chọn champion.
 
-Lớp LOW/MID/HIGH là tercile của lượng bán quan sát **Train**. Tuần không có nhãn vẫn NA và bị loại khỏi supervised scoring; không trở thành lớp LOW/zero.
-Cohort cố định theo lịch có ít nhất 13 tuần trước nhãn; mỗi pha chỉ mở 3/6/9/11 bước lịch sử cũ nhất trong cửa sổ 13 tuần. Vì vậy bằng chứng cuối mỗi pha cách nhãn 11/8/5/3 tuần. Không phải bốn tập Test khác nhau.
-Fit log-scale/standardization/imputer trên Train; early stopping chọn epoch bằng Validation macro-F1, Test chỉ báo cáo.
+Hai probe cố định gồm recent-mean tối đa bốn tuần quan sát gần nhất và Ridge alpha=10. P1–P4 lần lượt dùng 3, 6, 9 và 11 tuần lịch sử gần nhất. Imputer, scaler và Ridge chỉ fit trên Train. Các lớp dùng cùng target Silver đã quan sát, split, pha và cohort SKU–tuần. Nhãn chưa xác minh giữ NA. Mốc tham chiếu chung là Silver recent-mean trên đúng các khóa đó.
 
-`S_perf` kết hợp Macro-F1, balanced accuracy, MCC và kappa. Sáu sanity factors lấy trực tiếp từ xác suất: kiểm tra số học; JSD predictive prior với prior Train; entropy trung vị; JSD drift; tỉ lệ bước học hoạt động; `1−AUC` từ logistic probe chỉ thấy missingness gốc.
-RAW bỏ bước thiếu khỏi recurrent sequence, giữ offset lịch; MEDIAN/MEAN kích hoạt các bước được bù. `s_eff` ở đây là mask bước tham gia học theo cấu trúc, không phải đo trị số gradient hay tuyên bố xác minh causal shortcut.
-Theo lựa chọn distribution-aware trong phụ lục, hai yếu tố skew và drift dùng cùng JSD. Không thay chance-AUC bằng 0 và không tự điền sanity=1.
-M3 dùng lũy thừa 0,6/0,4; M2 trung bình đều ba họ; M1 dùng trọng số pha 0,4/0,3/0,2/0,1.
+M3 = `1 − MAE(probe/lớp) / MAE(mốc Silver recent-mean)` trong cùng pha, split và khóa. M2 là trung bình hai probe. M1 tổng hợp M2 theo trọng số pha `0,4 / 0,3 / 0,2 / 0,1`. Điểm dương tốt hơn mốc, điểm âm kém hơn. Đây là phép thích ứng hồi quy riêng, không phải công thức AccTEMPO đa lớp gốc.
 
-| split | variant | AccTEMPO_M1 |
-| --- | --- | --- |
-| validation | MEAN | 0.651977 |
-| validation | MEDIAN | 0.660909 |
-| validation | RAW | 0.703018 |
-| test | MEAN | 0.648221 |
-| test | MEDIAN | 0.656164 |
-| test | RAW | 0.697006 |
+| Lớp dữ liệu | Validation M1 | Test M1 |
+|---|---:|---:|
+| Bronze | -0.0160 | -0.0117 |
+| Silver | -0.0068 | -0.0027 |
+| Gold | **0.0194** | **0.0208** |
 
-Variant chọn bằng **Validation M1**: `RAW`. Đây là phép áp dụng công thức bài báo sang retail, không tái tạo nguyên benchmark MOOC/bốn mô hình của tác giả. Điểm và ưu thế của task phụ không suy ra ưu thế dự báo hồi quy H=1. Checkpoint chính, nhãn và kết quả bốn họ dự báo được giữ nguyên.
+Trong hai probe này, Gold tốt hơn mốc Silver khoảng 1,9% trên Validation và 2,1% trên Test. Hiệu ứng còn nhỏ, chưa có khoảng tin cậy và chưa chứng minh lợi ích trên mọi mô hình hoặc dữ liệu tương lai. Pipeline chính vẫn chọn champion bằng MAE/WAPE và quy trình stability sáu origin riêng. Test chỉ để báo cáo hồi cứu.
 
-### So sánh đúng ba lớp dữ liệu của đồ án
-
-Run mới đánh giá thêm **36 model fits** (3 lớp × 4 pha × 3 họ) trên cùng nhãn phân loại Silver và cùng cohort. Bronze đầu vào được tổng hợp trực tiếp từ SalesOrderLines + SalesOrders thô, giữ các trạng thái và bản sao; Silver dùng bảng sku_week đã làm sạch và giữ NA; Gold dùng `history_estimate` của nhánh RECOVERED đã frozen, còn target label vẫn lấy từ Silver. Tiền xử lý/lớp LOW-MID-HIGH chỉ fit bằng Train; dừng sớm dùng Validation.
-
-| layer | AccTEMPO_M1 | split |
-| --- | --- | --- |
-| BRONZE | 0.702203 | validation |
-| GOLD | 0.687045 | validation |
-| SILVER | 0.703018 | validation |
-| BRONZE | 0.696713 | test |
-| GOLD | 0.679748 | test |
-| SILVER | 0.697006 | test |
-
-Validation chọn **SILVER** theo M1; Test: Bronze **0.6967**, Silver **0.6970**, Gold **0.6797**. Gold có known-input fraction 95.62%, so với Silver 91.04%. Trong tác vụ phụ này, Gold chưa tăng điểm so Silver dù tăng lượng lịch sử có giá trị; đây là bằng chứng hữu ích để không giả định imputation luôn cải thiện dự đoán. M1 layer results là metric phân loại phụ; metric H=1 forecast và sáu dimensions DQ vẫn báo cáo riêng. Cùng nhãn được giữ cố định để khác biệt không đến từ định nghĩa nhãn giữa các lớp. Xem `auxiliary/layers/layer_contract.json` để biết nguồn và tỷ lệ dữ liệu mỗi lớp; `layered_inputs.parquet` và `class_predictions.parquet` cho phép tái lập phép đo.
-
-### Quyết định mà AccTEMPO đóng góp cho đồ án
-
-| Mục tiêu | Kết quả Validation | Quyết định |
-|---|---|---|
-| Phân loại phụ/đánh giá tác động layer | Silver đứng đầu AccTEMPO M1 (0.7030); Gold 0.6870. | Không dùng AccTEMPO làm bằng chứng rằng Gold/imputation luôn tốt hơn. Với classification use case riêng, Silver là lựa chọn theo Validation. |
-| Dự báo lượng bán H=1 | TabM MAE: RAW 2.7026; ENRICHED 2.5495; RECOVERED 2.4427. | Giữ Gold/RECOVERED trong pipeline hồi quy vì Validation MAE giảm theo các bước giàu dữ liệu; TabM Validation là kết quả thí nghiệm phụ lịch sử. Champion hiện hành là HGB theo stability ranking sáu origin. AccTEMPO là phép đo bổ sung, không thay MAE/WAPE. |
-
-Như vậy, AccTEMPO ảnh hưởng cách diễn giải và quyết định: nó phát hiện Gold chưa có lợi cho phân loại phụ, trong khi phép đo hồi quy Validation ủng hộ RECOVERED cho mục tiêu bán hàng. Không gộp hai điểm thành một thước đo chung.
-
-Năm tiêu chí lựa chọn committee phụ (thời gian dưới đây là fit CPU đo thực, không là benchmark giữa các máy):
-
-| Họ | Thời gian/chi phí | Loại | Ý tưởng | Ưu điểm | Nhược điểm |
-|---|---|---|---|---|---|
-| RNN | Xem thời gian fit đo bên dưới | Supervised recurrent | Cập nhật trạng thái theo bước lịch sử hoạt động | Baseline chuỗi đơn giản; dễ kiểm tra mask | Nhớ dài hạn hạn chế; số thứ tự bước cần giữ khi compact |
-| GRU | Xem thời gian fit đo bên dưới | Supervised gated recurrent | Gate điều tiết giữ/quên trạng thái | Ít thành phần hơn LSTM; hợp chuỗi ngắn | Vẫn nhạy imputation và khoảng trống; cần Validation |
-| LSTM | Xem thời gian fit đo bên dưới | Supervised gated recurrent | Cell và gates quản lý bộ nhớ | Committee có cơ chế nhớ khác RNN/GRU | Nhiều tham số hơn; không bảo đảm tốt hơn trong 13 tuần |
-
-| model | fits | mean_fit_seconds | total_fit_seconds |
-| --- | --- | --- | --- |
-| GRU | 12 | 1.708596 | 20.503150 |
-| LSTM | 12 | 2.050221 | 24.602655 |
-| RNN | 12 | 0.799269 | 9.591228 |
-
-Kiến trúc cố định hidden=24, AdamW, tối đa 8 epoch, patience=3; ngân sách/hyperparameters được ghi trước trong `configs/evidence_extension.json`, chỉ epoch được chọn trên Validation. Ba họ hiện thực qua [PyTorch recurrent modules](https://docs.pytorch.org/docs/stable/nn.html#recurrent-layers).
+Chi tiết nằm trong `auxiliary/layers/measured_evidence.csv`, `phase_summary_M2.csv`, `layer_summary_M1.csv`, `forecast_probe_predictions.parquet` và `layer_contract.json` của run.
 
 ## Khớp sơ đồ bảy thành phần
 
@@ -141,9 +95,9 @@ Kiến trúc cố định hidden=24, AdamW, tối đa 8 epoch, patience=3; ngân
 2. **Ingest:** collector ghi nhận thời điểm thực sự nhìn thấy snapshot; nạp lịch sử tách backfill.
 3. **Store:** 9 bảng Delta bổ sung có transaction log; nhãn Bronze/Silver/main Gold cũ giữ nguyên.
 4. **Process:** cross-source reconciliation, lỗi chronology, Train-only SKU economics; các audit hồi cứu không đi vào feature lịch sử.
-5. **Enrich:** lịch sử bù/đặc trưng chính đã có; AccTEMPO phụ so trực tiếp đầu vào Bronze/Silver/Gold cùng cohort, thêm phân tích RAW/MEDIAN/MEAN.
-6. **Serve:** bảng chi phí và evidence/AccTEMPO có CSV, Parquet, SQLite và Delta, dùng pipeline kiểm chứng có hash.
-7. **Business users:** dashboard hiển thị source audit, latency, cost SKU và AccTEMPO phụ; notebook 08 tính lại. Dự báo chính vẫn được phục vụ từ release RECOVERED đã kiểm chứng.
+5. **Enrich:** the main feature pipeline and AccTEMPO-R are separate; the probe compares Bronze/Silver/Gold on common observed labels and the fixed reference before model selection.
+6. **Serve:** cost and evidence/AccTEMPO-R tables are exported as CSV, Parquet, SQLite, and Delta, then verified with hashes.
+7. **Business users:** dashboard shows source audit, latency, SKU cost, and AccTEMPO-R; the probe does not replace the main forecast or champion.
 
 ## Nguồn và quy ước áp dụng
 

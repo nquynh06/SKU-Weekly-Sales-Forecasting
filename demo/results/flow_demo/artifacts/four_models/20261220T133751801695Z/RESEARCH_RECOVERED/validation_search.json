@@ -1,0 +1,74 @@
+[
+  {
+    "candidate": 0,
+    "params": {
+      "k": 8,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.0015,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "best_epoch": 10,
+    "seconds": 43.806486499961466,
+    "parameters": 22080,
+    "n": 10934,
+    "mae": 2.4413467094681045,
+    "rmse": 3.4137954635831695,
+    "wape_pct": 27.883472701497137,
+    "bias": -0.20931231611952913
+  },
+  {
+    "candidate": 1,
+    "params": {
+      "k": 16,
+      "width": 64,
+      "blocks": 2,
+      "dropout": 0.15,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "log1p",
+      "loss": "smooth_l1"
+    },
+    "best_epoch": 19,
+    "seconds": 99.40827890008222,
+    "parameters": 26816,
+    "n": 10934,
+    "mae": 2.4576474741082186,
+    "rmse": 3.452102819592073,
+    "wape_pct": 28.069649422768805,
+    "bias": -0.3902017576114033
+  },
+  {
+    "candidate": 2,
+    "params": {
+      "k": 8,
+      "width": 96,
+      "blocks": 2,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "batch_size": 1024,
+      "max_epochs": 40,
+      "patience": 8,
+      "target": "identity",
+      "loss": "mae"
+    },
+    "best_epoch": 13,
+    "seconds": 59.774592499947175,
+    "parameters": 35360,
+    "n": 10934,
+    "mae": 2.4480487121586303,
+    "rmse": 3.400394254172718,
+    "wape_pct": 27.960018612957356,
+    "bias": 0.0163012309889482
+  }
+]

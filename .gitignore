@@ -62,6 +62,6 @@ reports/random_forest/
 
 # Frozen, compact bundle used by the no-training classroom demo.
 !/demo/results/
-!/demo/results/flow2/
-!/demo/results/flow2/**
-!/demo/results/flow2/data/serve/current/model/RECOVERED.joblib
+!/demo/results/flow_demo/
+!/demo/results/flow_demo/**
+!/demo/results/flow_demo/data/serve/current/model/RECOVERED.joblib

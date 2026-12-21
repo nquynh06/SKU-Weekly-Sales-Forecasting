@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">AccTEMPO-R: probe hồi quy doanh số</title>
+  <desc id="desc">Một slide tóm tắt phương pháp, kết quả Bronze Silver Gold và giới hạn diễn giải của phép đo AccTEMPO-R.</desc>
+  <style>text{font-family:"Segoe UI",Arial,sans-serif!important}</style>
+  <rect width="1920" height="1080" fill="#ffffff"/>
+  <path d="M1640 0h280v1080h-280l150-170-120-140 160-180-130-180 140-170z" fill="#e8f2ff"/>
+  <path d="M1740 1080l180-210V1080z" fill="#5579ff"/>
+
+  <rect x="68" y="44" width="340" height="58" rx="29" fill="#4a7cff"/>
+  <text x="98" y="82" fill="#fff" font-family="Aptos, Arial, sans-serif" font-size="27" font-weight="700">ACC TEMPO-R</text>
+  <text x="68" y="172" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="57" font-weight="800">Gold nhỉnh hơn mốc Silver trên probe hồi quy đơn giản</text>
+  <rect x="68" y="196" width="344" height="9" rx="4" fill="#4a7cff"/>
+  <rect x="412" y="196" width="260" height="9" fill="#d7d9df"/>
+  <text x="70" y="246" fill="#20264a" font-family="Aptos, Arial, sans-serif" font-size="24" font-weight="600">Đánh giá bổ sung dữ liệu trước bước chọn mô hình · Run 20261221T054329375109Z</text>
+
+  <!-- Method -->
+  <rect x="70" y="285" width="650" height="525" rx="16" fill="#f4f7fc" stroke="#d8e0ef" stroke-width="2"/>
+  <text x="102" y="333" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="28" font-weight="750">THIẾT KẾ PHÉP ĐO</text>
+  <text x="102" y="381" fill="#29334b" font-family="Aptos, Arial, sans-serif" font-size="23" font-weight="600">Cùng nhãn Silver đã quan sát · cùng cohort SKU–tuần</text>
+  <rect x="102" y="410" width="180" height="72" rx="12" fill="#dce9ff" stroke="#7896e8" stroke-width="2"/>
+  <rect x="303" y="410" width="180" height="72" rx="12" fill="#dce9ff" stroke="#7896e8" stroke-width="2"/>
+  <rect x="504" y="410" width="180" height="72" rx="12" fill="#dce9ff" stroke="#7896e8" stroke-width="2"/>
+  <text x="192" y="454" text-anchor="middle" fill="#10265d" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="700">BRONZE</text>
+  <text x="393" y="454" text-anchor="middle" fill="#10265d" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="700">SILVER</text>
+  <text x="594" y="454" text-anchor="middle" fill="#10265d" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="700">GOLD</text>
+  <path d="M192 492v28h201m0-28v28m201-28v28H393" fill="none" stroke="#68809e" stroke-width="3"/>
+  <path d="M383 512l10 10 10-10" fill="none" stroke="#68809e" stroke-width="3"/>
+  <rect x="170" y="531" width="446" height="72" rx="12" fill="#e9f4f1" stroke="#48a58d" stroke-width="2"/>
+  <text x="393" y="560" text-anchor="middle" fill="#174c45" font-family="Aptos, Arial, sans-serif" font-size="22" font-weight="700">Hai probe H=1 cố định</text>
+  <text x="393" y="589" text-anchor="middle" fill="#174c45" font-family="Aptos, Arial, sans-serif" font-size="20">Recent-mean (≤4 tuần) · Ridge α=10</text>
+  <path d="M393 604v31" stroke="#68809e" stroke-width="3"/>
+  <path d="M383 625l10 10 10-10" fill="none" stroke="#68809e" stroke-width="3"/>
+  <rect x="170" y="646" width="446" height="64" rx="12" fill="#fff1df" stroke="#eba053" stroke-width="2"/>
+  <text x="393" y="674" text-anchor="middle" fill="#6e3e12" font-family="Aptos, Arial, sans-serif" font-size="21" font-weight="700">Mốc chung: Silver recent-mean</text>
+  <text x="393" y="699" text-anchor="middle" fill="#6e3e12" font-family="Aptos, Arial, sans-serif" font-size="18">cùng pha · split · khóa SKU–tuần</text>
+  <text x="102" y="758" fill="#3f526b" font-family="Aptos, Arial, sans-serif" font-size="20">P1–P4: 3 / 6 / 9 / 11 tuần · trọng số 0,4 / 0,3 / 0,2 / 0,1</text>
+  <text x="102" y="790" fill="#3f526b" font-family="Aptos, Arial, sans-serif" font-size="19">Ridge fit trên Train · nhãn chưa xác minh giữ NA</text>
+
+  <!-- Result table -->
+  <rect x="750" y="285" width="720" height="525" rx="16" fill="#ffffff" stroke="#d8e0ef" stroke-width="2"/>
+  <text x="785" y="333" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="28" font-weight="750">KẾT QUẢ TỔNG HỢP M1</text>
+  <text x="785" y="371" fill="#5d6b7d" font-family="Aptos, Arial, sans-serif" font-size="19">M3 = 1 − MAE(probe) / MAE(mốc Silver) · số dương tốt hơn mốc</text>
+  <rect x="785" y="400" width="650" height="58" rx="8" fill="#09065d"/>
+  <text x="810" y="438" fill="#fff" font-family="Aptos, Arial, sans-serif" font-size="22" font-weight="700">Lớp dữ liệu</text>
+  <text x="1110" y="438" text-anchor="middle" fill="#fff" font-family="Aptos, Arial, sans-serif" font-size="22" font-weight="700">Validation</text>
+  <text x="1330" y="438" text-anchor="middle" fill="#fff" font-family="Aptos, Arial, sans-serif" font-size="22" font-weight="700">Test*</text>
+  <rect x="785" y="458" width="650" height="88" fill="#f0f3fb"/>
+  <rect x="785" y="546" width="650" height="88" fill="#ffffff"/>
+  <rect x="785" y="634" width="650" height="88" fill="#e3f4ee"/>
+  <path d="M785 546h650M785 634h650M785 722h650" stroke="#d8e0ef" stroke-width="2"/>
+  <circle cx="820" cy="502" r="8" fill="#bd6370"/>
+  <circle cx="820" cy="590" r="8" fill="#d39b41"/>
+  <circle cx="820" cy="678" r="8" fill="#2f9b7b"/>
+  <text x="845" y="511" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="650">Bronze</text>
+  <text x="1110" y="511" text-anchor="middle" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25">−0,0160</text>
+  <text x="1330" y="511" text-anchor="middle" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25">−0,0117</text>
+  <text x="845" y="599" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="650">Silver</text>
+  <text x="1110" y="599" text-anchor="middle" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25">−0,0068</text>
+  <text x="1330" y="599" text-anchor="middle" fill="#20263b" font-family="Aptos, Arial, sans-serif" font-size="25">−0,0027</text>
+  <text x="845" y="687" fill="#174c45" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="750">Gold</text>
+  <text x="1110" y="687" text-anchor="middle" fill="#174c45" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="750">+0,0194</text>
+  <text x="1330" y="687" text-anchor="middle" fill="#174c45" font-family="Aptos, Arial, sans-serif" font-size="25" font-weight="750">+0,0208</text>
+  <text x="785" y="765" fill="#566579" font-family="Aptos, Arial, sans-serif" font-size="18">n = 10.997 Validation · n = 12.393 Test · cohort khóa chung</text>
+  <text x="785" y="791" fill="#566579" font-family="Aptos, Arial, sans-serif" font-size="18">M1 = trung bình M2 theo pha; M2 = trung bình M3 của hai probe.</text>
+
+  <!-- Interpretation -->
+  <rect x="1500" y="285" width="350" height="525" rx="16" fill="#e9edff" stroke="#a9b6f3" stroke-width="2"/>
+  <text x="1530" y="333" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="26" font-weight="750">KẾT LUẬN</text>
+  <text x="1530" y="388" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="24" font-weight="700">Gold tốt hơn mốc</text>
+  <text x="1530" y="421" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="22">Silver khoảng 1,9%</text>
+  <text x="1530" y="451" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="22">ở Validation và 2,1%</text>
+  <text x="1530" y="481" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="22">ở Test.</text>
+  <path d="M1530 510h285" stroke="#b7c2e9" stroke-width="2"/>
+  <text x="1530" y="551" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="20">Tín hiệu nhỏ, chưa có</text>
+  <text x="1530" y="579" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="20">khoảng tin cậy; chưa</text>
+  <text x="1530" y="607" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="20">chứng minh tăng điểm</text>
+  <text x="1530" y="635" fill="#18244a" font-family="Aptos, Arial, sans-serif" font-size="20">cho mọi mô hình.</text>
+  <rect x="1530" y="676" width="285" height="92" rx="10" fill="#ffffff"/>
+  <text x="1550" y="712" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="19" font-weight="700">AccTEMPO-R không chọn</text>
+  <text x="1550" y="741" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="19" font-weight="700">champion; HGB được chọn</text>
+  <text x="1550" y="766" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="19" font-weight="700">bằng stability 6 origin.</text>
+
+  <!-- Footnotes -->
+  <rect x="70" y="840" width="1780" height="148" rx="14" fill="#152f4a"/>
+  <text x="102" y="883" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="22" font-weight="700">PHẠM VI ĐỌC KẾT QUẢ</text>
+  <text x="102" y="925" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="20">Sáu chiều CLDL được đo riêng trong pipeline monolithic. AccTEMPO-R là phép thích ứng hồi quy riêng, chỉ kiểm tra hai probe đơn giản trên các lớp dữ liệu.</text>
+  <text x="102" y="960" fill="#d4e2f1" font-family="Aptos, Arial, sans-serif" font-size="19">*Test là kết quả hồi cứu, chỉ báo cáo. Nguồn phương pháp: TEMPO-DQ (2026), DOI 10.1016/j.ipm.2026.105175; công thức hồi quy ở đây là adaptation của đồ án.</text>
+  <rect x="0" y="1018" width="1920" height="62" fill="#08065d"/>
+  <text x="72" y="1058" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="21">Báo cáo dự án · Đánh giá dữ liệu trước mô hình</text>
+  <path d="M405 1048h1220" stroke="#bdc7e8" stroke-width="2"/>
+</svg>
