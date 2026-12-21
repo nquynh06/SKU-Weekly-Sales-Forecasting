@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="370" viewBox="0 0 1920 370">
+<rect width="1920" height="370" fill="#ffffff"/>
+<text x="54" y="48" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#09065d">TỪ 27 BẢNG NGUỒN ĐẾN PANEL SKU–TUẦN SẠCH</text>
+<text x="54" y="82" font-family="Arial,sans-serif" font-size="18" fill="#65738d">Tóm tắt đầu vào, các bước xử lý chính và đầu ra của Silver — phần quy tắc nhãn được giải thích ở slide kế tiếp.</text>
+<!-- source -->
+<rect x="54" y="116" width="280" height="142" rx="18" fill="#edf4ff" stroke="#c8d8ee" stroke-width="2"/>
+<text x="78" y="154" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#09065d">NGUỒN</text>
+<text x="78" y="190" font-family="Arial,sans-serif" font-size="18" fill="#24304a">27 bảng · đơn hàng, dòng bán,</text>
+<text x="78" y="220" font-family="Arial,sans-serif" font-size="18" fill="#24304a">SKU, tồn kho và tham chiếu</text>
+<text x="355" y="198" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#4a7cff">→</text>
+<!-- process -->
+<rect x="410" y="116" width="880" height="142" rx="18" fill="#f7f9fd" stroke="#d5deed" stroke-width="2"/>
+<text x="438" y="154" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#09065d">XỬ LÝ TRONG SILVER</text>
+<g font-family="Arial,sans-serif" font-size="17" fill="#24304a">
+<rect x="438" y="174" width="184" height="58" rx="12" fill="#ffffff" stroke="#d5deed"/><text x="530" y="199" text-anchor="middle" font-weight="700">Chuẩn hóa trạng thái</text><text x="530" y="220" text-anchor="middle">đơn / mã / ngày</text>
+<text x="630" y="211" font-size="25" fill="#4a7cff">›</text>
+<rect x="660" y="174" width="184" height="58" rx="12" fill="#ffffff" stroke="#d5deed"/><text x="752" y="199" text-anchor="middle" font-weight="700">Loại bản trùng</text><text x="752" y="220" text-anchor="middle">và đơn hủy</text>
+<text x="852" y="211" font-size="25" fill="#4a7cff">›</text>
+<rect x="882" y="174" width="184" height="58" rx="12" fill="#ffffff" stroke="#d5deed"/><text x="974" y="199" text-anchor="middle" font-weight="700">Rà soát ngoại lai</text><text x="974" y="220" text-anchor="middle">giữ dấu vết</text>
+<text x="1074" y="211" font-size="25" fill="#4a7cff">›</text>
+<rect x="1104" y="174" width="158" height="58" rx="12" fill="#ffffff" stroke="#d5deed"/><text x="1183" y="199" text-anchor="middle" font-weight="700">JOIN &amp; đối soát</text><text x="1183" y="220" text-anchor="middle">cardinality</text>
+</g>
+<text x="1308" y="198" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#4a7cff">→</text>
+<!-- output -->
+<rect x="1364" y="116" width="500" height="142" rx="18" fill="#e8f8f3" stroke="#b7dfd3" stroke-width="2"/>
+<text x="1390" y="154" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#0a745e">ĐẦU RA SILVER</text>
+<text x="1390" y="192" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#09065d">117.260 SKU–tuần</text>
+<text x="1390" y="224" font-family="Arial,sans-serif" font-size="18" fill="#24304a">68.317 nhãn dương · 48.943 NULL</text>
+<!-- control strip -->
+<rect x="54" y="280" width="1810" height="64" rx="14" fill="#09065d"/>
+<text x="82" y="319" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#a9c5ff">KIỂM SOÁT</text>
+<text x="242" y="319" font-family="Arial,sans-serif" font-size="18" fill="#ffffff">Đơn trùng / đơn hủy được truy vết</text>
+<circle cx="610" cy="312" r="4" fill="#4a7cff"/>
+<text x="636" y="319" font-family="Arial,sans-serif" font-size="18" fill="#ffffff">JOIN kiểm tra cardinality</text>
+<circle cx="900" cy="312" r="4" fill="#4a7cff"/>
+<text x="926" y="319" font-family="Arial,sans-serif" font-size="18" fill="#ffffff">Quantity âm / IQR gắn cờ, chưa tự xóa</text>
+<circle cx="1364" cy="312" r="4" fill="#4a7cff"/>
+<text x="1390" y="319" font-family="Arial,sans-serif" font-size="18" fill="#ffffff">Chưa đủ bằng chứng: không tự gán 0</text>
+</svg>
