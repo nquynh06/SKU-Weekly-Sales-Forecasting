@@ -61,17 +61,24 @@ section[data-testid="stSidebar"] > div:first-child {
     padding-right: 16px;
 }
 
-/* Override Streamlit default red widget chrome */
+/* Override Streamlit 1.67 default red widget chrome -> Cobalt accent */
 div[data-testid="stRadio"] [aria-checked="true"] > div:first-child,
 div[data-testid="stRadio"] div[style*="rgb(255, 75, 75)"],
 div[data-testid="stSlider"] div[role="slider"],
-div[data-testid="stSlider"] div[style*="rgb(255, 75, 75)"] {
+div[data-testid="stSlider"] div[style*="rgb(255, 75, 75)"],
+div[data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {
     background-color: var(--accent) !important;
     border-color: var(--accent) !important;
 }
 div[data-testid="stSlider"] div[data-testid="stSliderThumbValue"] {
     color: var(--accent) !important;
     font-family: 'IBM Plex Mono', monospace !important;
+}
+label[data-baseweb="checkbox"] input:checked + div,
+div[data-testid="stCheckbox"] [aria-checked="true"],
+div[data-testid="stToggle"] [aria-checked="true"] {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
 }
 [data-baseweb="tag"],
 span[data-baseweb="tag"],
@@ -394,21 +401,29 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 0 16px !important;
     transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
 }
-.stDownloadButton > button[kind="primary"], .stButton > button[kind="primary"] {
+.stDownloadButton > button[kind="primary"],
+.stButton > button[kind="primary"],
+button[data-testid="stBaseButton-primary"] {
     background-color: var(--accent) !important;
     border-color: var(--accent) !important;
     color: #FFFFFF !important;
 }
-.stDownloadButton > button[kind="primary"]:hover, .stButton > button[kind="primary"]:hover {
+.stDownloadButton > button[kind="primary"]:hover,
+.stButton > button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover {
     background-color: var(--accent-hover) !important;
     border-color: var(--accent-hover) !important;
 }
-.stDownloadButton > button[kind="secondary"], .stButton > button[kind="secondary"] {
+.stDownloadButton > button[kind="secondary"],
+.stButton > button[kind="secondary"],
+button[data-testid="stBaseButton-secondary"] {
     background-color: var(--raised) !important;
     border: 1px solid var(--hairline-strong) !important;
     color: var(--text-1) !important;
 }
-.stDownloadButton > button[kind="secondary"]:hover, .stButton > button[kind="secondary"]:hover {
+.stDownloadButton > button[kind="secondary"]:hover,
+.stButton > button[kind="secondary"]:hover,
+button[data-testid="stBaseButton-secondary"]:hover {
     background-color: #E2E8F0 !important;
 }
 
@@ -423,6 +438,59 @@ div[data-testid="stDataFrame"] { border: 1px solid var(--hairline); border-radiu
 
 .section-gap { height: 20px; }
 .sub-gap { height: 10px; }
+
+/* Quiet priority table & trade-off strip */
+.run-summary-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--pos-soft);
+    border: 1px solid rgba(21, 128, 61, 0.2);
+    font-size: 12px;
+    color: var(--text-1);
+    line-height: 1.5;
+}
+.run-summary-title {
+    font-weight: 600;
+    color: var(--pos);
+    margin-bottom: 4px;
+}
+.note-strip {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin-top: 12px;
+}
+.tradeoff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 14px 0;
+}
+.tradeoff-cell {
+    background-color: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.tradeoff-k {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-bottom: 4px;
+}
+.tradeoff-v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-1);
+}
+.tradeoff-v.accent { color: var(--accent); }
+.tradeoff-v.pos { color: var(--pos); }
 </style>"""
 
 
