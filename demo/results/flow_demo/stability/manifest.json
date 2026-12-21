@@ -1,0 +1,93 @@
+{
+  "run_id": "20261220T134208408653Z",
+  "status": "completed",
+  "baseline_run": "C:\\Users\\admin\\Downloads\\important\\SKU-Weekly-Sales-Forecasting\\artifacts\\end_to_end\\20261220T124308335461Z",
+  "feature_sources": {
+    "ground_truth": "d4323ab2baa0890f56a96fb4941d95a7e96f73f0c1661295ad984e7cc723e291",
+    "inventory_features": "e0a71ca51decdfd974268c3e1b8f1ecf32eedb0bd78bdebe3067ede40de85b7f"
+  },
+  "selection": "lowest mean MAE across six prequential origins; tie-break SD then model name",
+  "outer_origins": [
+    {
+      "name": "score_2_select_2",
+      "train_end": "2024-04-01",
+      "validation_end": "2024-07-01"
+    },
+    {
+      "name": "score_3_select_3",
+      "train_end": "2024-07-01",
+      "validation_end": "2024-09-30"
+    },
+    {
+      "name": "score_4_select_4",
+      "train_end": "2024-09-30",
+      "validation_end": "2024-12-30"
+    },
+    {
+      "name": "score_5_select_5",
+      "train_end": "2024-12-30",
+      "validation_end": "2025-03-31"
+    },
+    {
+      "name": "score_6_select_6",
+      "train_end": "2025-03-31",
+      "validation_end": "2025-06-30"
+    },
+    {
+      "name": "score_7_final",
+      "train_end": "2025-06-30",
+      "validation_end": "2025-08-04"
+    }
+  ],
+  "candidate_counts": {
+    "RF": 4,
+    "HGB": 4,
+    "TabM": 4
+  },
+  "selected_family": "HGB",
+  "final_test_metrics_retrospective": {
+    "n": 12320,
+    "mae": 2.4892974079503074,
+    "rmse": 3.4324476058720164,
+    "wape_pct": 28.171319976436244,
+    "bias": -0.13250448076775112
+  },
+  "elapsed_seconds": 4616.541945700068,
+  "test_used_for_selection": false,
+  "test_used_before_this_run_elsewhere": true,
+  "prequential_predictions_saved": true,
+  "paired_week_bootstrap_saved": true,
+  "prequential_scored_origins": 6,
+  "feature_count": 196,
+  "seed": 317,
+  "threads": 2,
+  "training_augmentation": {
+    "name": "sku_coherent_sales_scale_v1",
+    "range": [
+      0.75,
+      1.25
+    ],
+    "synthetic_copies_per_fit_row": 1,
+    "seed_policy": "use the configured model seed; reference run used 317",
+    "scaled": "observed target and magnitude-valued sales/peer history features",
+    "unchanged": "calendar, catalog, inventory, ratios, missingness and validation/test rows",
+    "unknown_targets_imputed": false
+  },
+  "output_hashes": {
+    "candidate_search.json": "42c56fd60c769b15521aaccc1906ff53294bae5ffc83692ead7952ddcdb1368c",
+    "candidate_search_checkpoint.json": "42c56fd60c769b15521aaccc1906ff53294bae5ffc83692ead7952ddcdb1368c",
+    "family_stability_summary.csv": "cc3568f8602a1e430cddad336ae7ca0e547055fbf3da1496ce33114ff9f8b533",
+    "final_model.joblib": "f465f63852bc963d3579c57edb483e28bb184d50ecfaa9b74abc4ed49bd28078",
+    "final_test_predictions.csv": "2020abc98aee82b40c1aa941182b44f297f27ca615fa45c3045056f0d061f21d",
+    "origin_feature_contracts.json": "e662d29f0b20dfa681bf0724061a19b8f681cfa0c7f5be8f2d40a76d44c756c6",
+    "origin_feature_contracts_checkpoint.json": "e662d29f0b20dfa681bf0724061a19b8f681cfa0c7f5be8f2d40a76d44c756c6",
+    "paired_week_bootstrap.csv": "fbefa528901b9d59d39a700595675dca1654ea361863f8e4127eb315c9d21a5a",
+    "prequential_predictions.parquet": "8bd15f1c40359b723361f2d10aac76f1df3f0ff6b5fcca0e313bf41efb11001f",
+    "prequential_predictions_checkpoint.parquet": "8bd15f1c40359b723361f2d10aac76f1df3f0ff6b5fcca0e313bf41efb11001f",
+    "prequential_scores.csv": "c6df940b96f3da77502cacbd0d502ba0f8367ea309b7546c114bf50fbc3ac3ff",
+    "prequential_scores_checkpoint.csv": "c6df940b96f3da77502cacbd0d502ba0f8367ea309b7546c114bf50fbc3ac3ff",
+    "REPORT.md": "b451d1805a6bd63dc4528e6b7bca44aac4fe7a769d9ad0e19417b17f2eabdbda",
+    "selected_configurations.json": "4a56a29b6081f7c40163cae73664fd53d3cef4707ff67f73b91a5999fc2e44d9",
+    "selected_configurations_checkpoint.json": "4a56a29b6081f7c40163cae73664fd53d3cef4707ff67f73b91a5999fc2e44d9"
+  }
+}

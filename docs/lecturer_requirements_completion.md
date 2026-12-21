@@ -1,4 +1,4 @@
-> Cập nhật bổ sung 15/12/2026: [đối soát nguồn, cost SKU, AccTEMPO phụ và arrival collector](evidence_extension_results.md) đã được triển khai và thực nghiệm; xem bảng kết quả mới tại đây.
+> C?p nh?t 21/12/2026: k?t qu? ??i so?t ngu?n, cost SKU, AccTEMPO-R v? arrival collector n?m trong [b?o c?o evidence](evidence_extension_results.md). AccTEMPO-R ch? d?ng ch?n ?o?n, kh?ng ch?n champion.
 
 # Hoàn thiện đồ án theo yêu cầu giảng viên
 
@@ -53,7 +53,7 @@ Bảng này tóm tắt phạm vi cơ bản trong ảnh yêu cầu; các bảng c
 | 5.4 RAW/Enriched cùng kịch bản | Đủ bốn họ, cùng cohort 10.662 dòng; RF/HGB/TabM cùng X theo case. RECOVERED có 190 cột; metric và cost không chọn lại mô hình từ Test. | four_models.py; business.py |
 | 6.1 Phương thức học | RF/HGB/TabM supervised; cluster/outlier unsupervised; MA4 baseline thống kê. Các loại không áp dụng được giải thích, không thêm hình thức. | end_to_end.md; additional_algorithm_criteria.md |
 | 6.2 ≥3 phương pháp, tuning, log | Có MA4/RF/HGB/TabM; stability selection khóa lựa chọn theo sáu rolling-origin pre-Test, áp dụng augmentation chỉ trên Train và refit champion HGB theo shared 190-feature contract. | modeling.py; tabm_adapter.py; run_time_stable_model_selection.py; completion.py |
-| 7.1 Metric và acceptance | MAE/RMSE/WAPE/bias/coverage chính; thêm cost theo SKU trên cùng cohort. AccTEMPO phân loại phụ có 72 dòng evidence: 36 RAW/MEDIAN/MEAN và 36 so sánh Bronze/Silver/Gold; chọn Silver cho task phụ bằng Validation, giữ RECOVERED cho hồi quy khi Validation MAE tốt hơn. | sku_costs.py; auxiliary_classification.py; layered_acctempo.py; evidence_extension_results.md |
+| 7.1 Metric and acceptance | Main MAE/RMSE/WAPE/bias/coverage and SKU costs use the shared cohort. AccTEMPO-R separately compares Bronze/Silver/Gold with fixed recent-mean and Ridge probes on common observed labels and a Silver reference; it does not select champion. | sku_costs.py; layered_acctempo.py; evidence_extension_results.md |
 | 7.2 Kịch bản và môi trường | Split/config/seed/lock/hash, masking/ablation/zero sensitivity và backtest; bổ sung 36 bộ phân loại phụ có mask/xác suất/checkpoint/curves, notebook 08 tính lại, Delta và SQLite. | limitation_completion.py; notebooks/04–08; requirements-workflow.lock.txt |
 | 7.3 Stability, lỗi, giá trị nghiệp vụ | RF/HGB/TabM ba seed; thêm sáu-origin paired SKU-week predictions, weekly bootstrap, 5/6 HGB wins và 1/6 TabM wins; error rows/weekly metrics và business cost/service scenarios cùng mẫu; quantile calibration chỉ Validation. Không ghi thành tiền tiết kiệm thực tế. | run_seed_stability.py; run_time_stable_model_selection.py; summarize_four_model_errors.py; business.py |
 | 8.1 Monitoring | PSI/missing/MAE cùng coverage, volume share và MAE theo ABC/XYZ; monitoring request mới giữ pre-refit Validation làm reference; có script weekly. | monitoring.py; operations.py; run_weekly_review.ps1 |
@@ -89,7 +89,7 @@ Một thử nghiệm chẩn đoán đổi HGB từ `squared_error` sang `absolut
 6. **Serve:** model/context package, star CSV/SQLite/Delta, live four-family forecasts và monitoring.
 7. **Business users:** dashboard hiển thị KPI, chất lượng, model, business scenarios, group monitoring, evidence và upload demo.
 
-Nhánh đo chất lượng báo cáo đủ sáu chiều theo bảng/phiên bản và không ép chiều thiếu evidence thành 100%. AccTEMPO được áp dụng cho tác vụ phụ phân loại ba lớp; đã đo riêng qua Bronze/Silver/Gold trên cùng nhãn và cohort. Hồi quy lượng bán chính tiếp tục được đánh giá bằng MAE/WAPE; không gán điểm phân loại sang hồi quy.
+The quality branch reports six dimensions separately. AccTEMPO-R is a simple regression probe before the main forecasting pipeline, comparing Bronze/Silver/Gold against a common observed-label cohort and reference. It does not combine the six dimensions or replace MAE/WAPE and the champion-selection criterion.
 
 ## Bằng chứng thực thi
 
@@ -215,4 +215,4 @@ Các cổng evidence và kiểm tra đã có, chạy pipeline không phải ch�
   ]
 }`
 
-**Bổ sung đã chạy:** AccTEMPO đo theo Bronze/Silver/Gold trên cùng nhãn/cohort, source-channel κ, operational latency và cost theo SKU: [kết quả và nguồn](evidence_extension_results.md). Không gán các chỉ số này thành xác nhận human/arrival quá khứ.
+**Additional run:** AccTEMPO-R compared Bronze/Silver/Gold using two fixed regression probes on a common cohort; see [formula, limits, and results](evidence_extension_results.md).

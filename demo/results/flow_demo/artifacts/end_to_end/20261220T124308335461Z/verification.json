@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "hashed_outputs": 108,
+  "delta_tables": 40,
+  "test_common_rows": 10662,
+  "labels_not_imputed": true,
+  "split_reconciliation": true,
+  "bi_unit_reconciliation": true
+}

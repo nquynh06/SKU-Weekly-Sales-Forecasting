@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Vì sao chọn HGB làm champion?</title>
+  <desc id="desc">Một slide trình bày HistGradientBoosting theo năm tiêu chí và kết quả sáu rolling-origin trên run A.</desc>
+  <rect width="1920" height="1080" fill="#ffffff"/>
+  <path d="M1660 0h260v1080h-260l125-150-110-130 145-170-125-155 135-175z" fill="#e8f2ff"/>
+  <path d="M1740 1080l180-210v210z" fill="#5579ff"/>
+  <rect x="68" y="42" width="290" height="58" rx="29" fill="#4a7cff"/>
+  <text x="98" y="80" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="26" font-weight="700">BÁO CÁO · LỰA CHỌN MÔ HÌNH</text>
+  <text x="68" y="172" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="58" font-weight="800">VÌ SAO CHỌN HGB LÀM CHAMPION?</text>
+  <rect x="68" y="195" width="350" height="9" rx="4" fill="#4a7cff"/><rect x="418" y="195" width="240" height="9" fill="#d7d9df"/>
+  <text x="70" y="244" fill="#28324b" font-family="Aptos, Arial, sans-serif" font-size="23" font-weight="600">HistGradientBoosting · đánh giá trên dữ liệu SKU–tuần · Run A · seed 317</text>
+
+  <g font-family="Aptos, Arial, sans-serif">
+    <rect x="68" y="282" width="350" height="392" rx="16" fill="#f3f6fc" stroke="#ccd8eb" stroke-width="2"/>
+    <rect x="68" y="282" width="350" height="58" rx="16" fill="#193654"/>
+    <text x="94" y="320" fill="#ffffff" font-size="26" font-weight="750">1 · THỜI GIAN</text>
+    <text x="94" y="380" fill="#09065d" font-size="24" font-weight="700">CPU · boosting tuần tự</text>
+    <text x="94" y="423" fill="#29334b" font-size="21"><tspan x="94" dy="0">Mỗi vòng thêm cây; histogram</tspan><tspan x="94" dy="30">giảm chi phí tìm điểm chia.</tspan></text>
+    <text x="94" y="518" fill="#29334b" font-size="20"><tspan x="94" dy="0">Không dùng thời gian làm tiêu chí</tspan><tspan x="94" dy="29">chọn champion. Run A không lưu</tspan><tspan x="94" dy="29">runtime theo từng origin.</tspan></text>
+    <rect x="94" y="607" width="296" height="40" rx="10" fill="#e3edf5"/>
+    <text x="109" y="634" fill="#193654" font-size="17" font-weight="650">Không nêu số giây ước lượng</text>
+
+    <rect x="438" y="282" width="350" height="392" rx="16" fill="#f3f6fc" stroke="#ccd8eb" stroke-width="2"/>
+    <rect x="438" y="282" width="350" height="58" rx="16" fill="#193654"/>
+    <text x="464" y="320" fill="#ffffff" font-size="26" font-weight="750">2 · LOẠI MÔ HÌNH</text>
+    <text x="464" y="384" fill="#09065d" font-size="24" font-weight="700">Hồi quy có giám sát</text>
+    <text x="464" y="427" fill="#29334b" font-size="21"><tspan x="464" dy="0">Gradient-boosted decision trees</tspan><tspan x="464" dy="31">(HistGradientBoosting).</tspan></text>
+    <text x="464" y="526" fill="#29334b" font-size="20"><tspan x="464" dy="0">Học từ các nhãn doanh số</tspan><tspan x="464" dy="29">SKU–tuần đã quan sát; nhãn</tspan><tspan x="464" dy="29">chưa xác minh vẫn để NULL.</tspan></text>
+    <rect x="464" y="607" width="296" height="40" rx="10" fill="#e3edf5"/>
+    <text x="479" y="634" fill="#193654" font-size="17" font-weight="650">193 đặc trưng · cấu hình khóa</text>
+
+    <rect x="808" y="282" width="350" height="392" rx="16" fill="#f3f6fc" stroke="#ccd8eb" stroke-width="2"/>
+    <rect x="808" y="282" width="350" height="58" rx="16" fill="#193654"/>
+    <text x="834" y="320" fill="#ffffff" font-size="26" font-weight="750">3 · Ý TƯỞNG</text>
+    <text x="834" y="384" fill="#09065d" font-size="24" font-weight="700">Học nối tiếp sai số</text>
+    <text x="834" y="427" fill="#29334b" font-size="20"><tspan x="834" dy="0">Mỗi cây mới sửa phần sai số</tspan><tspan x="834" dy="29">còn lại; histogram xấp xỉ</tspan><tspan x="834" dy="29">các ngưỡng chia đặc trưng.</tspan></text>
+    <text x="834" y="543" fill="#29334b" font-size="19"><tspan x="834" dy="0">Run A khóa cấu hình theo protocol:</tspan><tspan x="834" dy="27">180 vòng · 15 lá · learning rate 0,05</tspan><tspan x="834" dy="27">· L2 = 5 · half-life = 52 tuần.</tspan></text>
+
+    <rect x="1178" y="282" width="350" height="392" rx="16" fill="#f3f6fc" stroke="#ccd8eb" stroke-width="2"/>
+    <rect x="1178" y="282" width="350" height="58" rx="16" fill="#193654"/>
+    <text x="1204" y="320" fill="#ffffff" font-size="26" font-weight="750">4 · ƯU ĐIỂM</text>
+    <text x="1204" y="384" fill="#09065d" font-size="23" font-weight="700">Tốt và ổn định hơn</text>
+    <text x="1204" y="430" fill="#29334b" font-size="20"><tspan x="1204" dy="0">Trên 6 rolling-origin trước Test:</tspan><tspan x="1204" dy="34">Mean MAE thấp nhất: 2,5048</tspan><tspan x="1204" dy="34">SD thấp nhất: 0,0562</tspan><tspan x="1204" dy="34">Thắng 5/6 origin.</tspan></text>
+    <text x="1204" y="594" fill="#29334b" font-size="18"><tspan x="1204" dy="0">RF: 2,5439 · SD 0,0698 · 0/6</tspan><tspan x="1204" dy="27">TabM: 2,5670 · SD 0,0871 · 1/6</tspan></text>
+
+    <rect x="1548" y="282" width="304" height="392" rx="16" fill="#f3f6fc" stroke="#ccd8eb" stroke-width="2"/>
+    <rect x="1548" y="282" width="304" height="58" rx="16" fill="#193654"/>
+    <text x="1574" y="320" fill="#ffffff" font-size="25" font-weight="750">5 · HẠN CHẾ</text>
+    <text x="1574" y="384" fill="#29334b" font-size="19"><tspan x="1574" dy="0">• Không thắng mọi origin;</tspan><tspan x="1574" dy="31">  TabM thắng 1/6.</tspan><tspan x="1574" dy="42">• Nhạy với thay đổi phân</tspan><tspan x="1574" dy="31">  phối và nhãn zero chưa rõ.</tspan><tspan x="1574" dy="42">• Test lịch sử đã xem;</tspan><tspan x="1574" dy="31">  kết quả là hồi cứu.</tspan></text>
+    <text x="1574" y="614" fill="#29334b" font-size="17" font-weight="650">Không khẳng định tốt nhất mọi SKU</text>
+  </g>
+
+  <rect x="68" y="714" width="1784" height="247" rx="18" fill="#eaf0ff"/>
+  <text x="98" y="759" fill="#09065d" font-family="Aptos, Arial, sans-serif" font-size="29" font-weight="800">CĂN CỨ CHỌN CHAMPION: ĐỘ ỔN ĐỊNH THEO THỜI GIAN</text>
+  <text x="98" y="809" fill="#20264a" font-family="Aptos, Arial, sans-serif" font-size="22"><tspan font-weight="700">Tiêu chí đã định trước:</tspan><tspan> chọn Mean MAE thấp nhất trên sáu rolling-origin; SD dùng mô tả độ dao động.</tspan></text>
+  <text x="98" y="851" fill="#20264a" font-family="Aptos, Arial, sans-serif" font-size="22"><tspan font-weight="700">Kết quả:</tspan><tspan> HGB giảm Mean MAE 0,0391 so với RF và 0,0623 so với TabM; đồng thời SD nhỏ nhất.</tspan></text>
+  <text x="98" y="893" fill="#20264a" font-family="Aptos, Arial, sans-serif" font-size="22"><tspan font-weight="700">Kết luận:</tspan><tspan> chọn HGB cho pipeline chính vì đạt lỗi trung bình thấp nhất và dao động thấp nhất trong ba mô hình.</tspan></text>
+  <text x="98" y="934" fill="#53627b" font-family="Aptos, Arial, sans-serif" font-size="18">Nguồn: Run A · stability/family_stability_summary.csv · protocol sáu origin trước Test · không chọn champion theo Test.</text>
+  <rect x="0" y="1000" width="1920" height="80" fill="#08065d"/>
+  <text x="70" y="1048" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="20">Báo cáo dự án · Nhóm 5</text>
+  <line x1="350" y1="1040" x2="1770" y2="1040" stroke="#c9cee5" stroke-width="2"/>
+  <text x="1810" y="1048" fill="#ffffff" font-family="Aptos, Arial, sans-serif" font-size="20">RUN A</text>
+</svg>

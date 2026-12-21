@@ -1,0 +1,15 @@
+{
+  "method": "hgb",
+  "selection": "mean Validation MAE across point/block masks and seeds",
+  "scores": {
+    "global_median": 5.285001194336247,
+    "hgb": 2.5433354805362707,
+    "hierarchical_peer": 2.9625732352770964,
+    "locf": 3.4707736425832056,
+    "rolling13": 2.653481040469764,
+    "sku_median": 2.654562666000152
+  },
+  "test_used_for_selection": false,
+  "train_fit_through": "2025-03-24",
+  "scope": "Only originally known labels can be measured; natural missing-label truth remains unknown"
+}

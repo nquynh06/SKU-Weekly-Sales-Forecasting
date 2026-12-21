@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "check": "stability_manifest_and_output_hashes",
+      "status": "passed",
+      "detail": {
+        "selected_family": "HGB",
+        "origins": 6,
+        "test_used_for_selection": false,
+        "hashes_checked": 15
+      }
+    },
+    {
+      "check": "stability_final_model_reload",
+      "status": "passed",
+      "detail": {
+        "family": "HGB",
+        "features": 195,
+        "fit_through": "2025-08-04"
+      }
+    }
+  ]
+}

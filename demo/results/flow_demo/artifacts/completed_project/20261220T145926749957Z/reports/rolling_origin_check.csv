@@ -1,0 +1,9 @@
+﻿origin,model,horizon,test_weeks,fit_rows,feature_count,candidate,TabM_fixed_epochs,n,mae,rmse,wape_pct,bias
+2025-03-24,MA4,"rolling H=1, prior week observations available",6,44168,190,fixed first configured candidate; no tuning on these windows,10,2989,3.0254265640682503,4.116101115226172,30.95221796276013,0.6825025092004015
+2025-03-24,RF,"rolling H=1, prior week observations available",6,44168,190,fixed first configured candidate; no tuning on these windows,10,2989,2.7228876974451377,3.6635365123826267,27.857034938607327,0.5884566240995752
+2025-03-24,HGB,"rolling H=1, prior week observations available",6,44168,190,fixed first configured candidate; no tuning on these windows,10,2989,2.710286743597711,3.635367069359952,27.72811841666743,0.5764383181286098
+2025-03-24,TabM,"rolling H=1, prior week observations available",6,44168,190,fixed first configured candidate; no tuning on these windows,10,2989,2.6218091164515864,3.542973448164913,26.822930753949176,-0.10621733049677941
+2025-08-04,MA4,"rolling H=1, prior week observations available",6,55102,190,fixed first configured candidate; no tuning on these windows,10,3100,2.9498387096774192,4.047405580799121,30.029226323394195,-0.295
+2025-08-04,RF,"rolling H=1, prior week observations available",6,55102,190,fixed first configured candidate; no tuning on these windows,10,3100,2.6686212682004924,3.6327019872200372,27.166445328456344,-0.28874879323772784
+2025-08-04,HGB,"rolling H=1, prior week observations available",6,55102,190,fixed first configured candidate; no tuning on these windows,10,3100,2.6542104866237,3.6014020576728325,27.019744215596578,-0.2794147629973544
+2025-08-04,TabM,"rolling H=1, prior week observations available",6,55102,190,fixed first configured candidate; no tuning on these windows,10,3100,2.665861154717784,3.69393153366872,27.13834749647028,-0.7793872623674332

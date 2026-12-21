@@ -1,7 +1,0 @@
-{
-  "status": "NOT_APPLICABLE_TO_REGRESSION_WITHOUT_VALIDATED_ADAPTATION",
-  "value": null,
-  "reason": "Original AccTEMPO uses multiclass MacroF1, BalancedAcc, MCC, kappa and six measured sanity factors; forecasting errors cannot replace them silently.",
-  "implementation": "python -m src.workflow acctempo --evidence measured_multiclass_factors.csv --output-dir path",
-  "reference": "https://doi.org/10.1016/j.ipm.2026.105175"
-}

@@ -1,0 +1,16 @@
+﻿metric,value,notes
+orders_raw_rows,322577,
+orders_exact_duplicates_removed,845,
+orders_conflicting_key_rows,0,After exact deduplication
+orders_conflicting_distinct_ids,0,
+orders_unique_after_quarantine,321732,
+orders_completed_after_normalization,308779,
+sales_lines_raw_rows,579572,
+sales_lines_exact_duplicates_removed,0,
+sales_lines_conflicting_key_rows,0,
+sales_lines_accepted,556094,
+sales_lines_excluded,23478,
+gross_quantity_accepted,621921.0,Gross units; returns NOT subtracted
+output_week_rule,Monday-Sunday,
+output_date_filter,none to none,
+excluded_reason:cancelled_order,23478,

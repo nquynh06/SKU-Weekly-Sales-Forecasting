@@ -1,0 +1,22 @@
+﻿location_key,location_id,location_name,total_stock_units,inventory_value
+1,LOC0000004,Nasr City,0.0,0.0
+2,LOC0000005,Heliopolis,0.0,0.0
+3,LOC0000006,New Cairo,0.0,0.0
+4,LOC0000007,Maadi,0.0,0.0
+5,LOC0000008,Shubra,0.0,0.0
+6,LOC0000009,Mohandessin,0.0,0.0
+7,LOC0000010,Dokki,0.0,0.0
+8,LOC0000011,6th of October,0.0,0.0
+9,LOC0000012,Sheikh Zayed,0.0,0.0
+10,LOC0000013,Smouha,0.0,0.0
+11,LOC0000014,Sidi Gaber,0.0,0.0
+12,LOC0000015,Miami,0.0,0.0
+13,LOC0000016,Mansoura,0.0,0.0
+14,LOC0000017,Tanta,0.0,0.0
+15,LOC0000018,Zagazig,0.0,0.0
+16,LOC0000019,Ismailia,0.0,0.0
+17,LOC0000020,Suez,0.0,0.0
+18,LOC0000021,Port Said,0.0,0.0
+19,LOC0000022,Minya,0.0,0.0
+20,LOC0000023,Assiut,0.0,0.0
+21,__UNKNOWN__,Unknown / no physical location,0.0,0.0

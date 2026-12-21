@@ -1,0 +1,12 @@
+﻿model,reference,n,delta_mae,ci95_low,ci95_high,interpretation
+BASE_RF,BASE_HGB,12320,0.043318663854506896,0.023707104128527157,0.06400607275739806,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+RF_GAP,BASE_HGB,12320,0.06712703191366114,0.03566974526980615,0.09938415663281935,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+HGB_GAP,BASE_HGB,12320,0.004811333809239675,-0.011797452790219641,0.02099439258815546,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+RF_PEER,BASE_HGB,12320,0.06132397448263126,0.02933105829317015,0.09708905357066949,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+HGB_PEER,BASE_HGB,12320,-0.004570040935830938,-0.012049040077703221,0.0026927177658648493,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+RF_INVENTORY,BASE_HGB,12320,-0.014243945165237129,-0.041760596558214166,0.01901155525669798,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+HGB_INVENTORY,BASE_HGB,12320,-0.09087162681236532,-0.10965960312216341,-0.07116706597665279,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+RF_RECOVERED,BASE_HGB,12320,-0.03278348636215291,-0.05646903305871612,-0.006244687450815161,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+HGB_RECOVERED,BASE_HGB,12320,-0.09365290717424954,-0.11334417851855633,-0.07465611797196142,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+RF_RECLUSTERED,BASE_HGB,12320,-0.034317652718345734,-0.05670725195767901,-0.008457715468179833,negative favors candidate; paired weekly bootstrap; descriptive historical evidence
+HGB_RECLUSTERED,BASE_HGB,12320,-0.09455886322415173,-0.11224588338052754,-0.07542081518745077,negative favors candidate; paired weekly bootstrap; descriptive historical evidence

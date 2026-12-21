@@ -52,8 +52,8 @@ header[data-testid="stHeader"] { background: transparent; height: 1.5rem; }
 section[data-testid="stSidebar"] {
     background-color: var(--card);
     border-right: 1px solid var(--hairline);
-    min-width: 280px !important;
-    width: 280px !important;
+    min-width: 296px !important;
+    width: 296px !important;
 }
 section[data-testid="stSidebar"] > div:first-child {
     padding-top: 20px;
@@ -113,15 +113,8 @@ span[data-baseweb="tag"] svg { fill: var(--text-3) !important; color: var(--text
     font-size: 12px;
     font-weight: 500;
     color: var(--text-3);
-    margin-top: 24px;
+    margin-top: 20px;
     margin-bottom: 8px;
-}
-.sidebar-mode-hint {
-    font-size: 12px;
-    color: var(--text-3);
-    line-height: 1.45;
-    margin-top: 4px;
-    margin-bottom: 4px;
 }
 
 .sidebar-meta-card {
@@ -164,14 +157,14 @@ span[data-baseweb="tag"] svg { fill: var(--text-3) !important; color: var(--text
     border-bottom: 1px solid var(--hairline);
 }
 .z-page-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: 0;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
     color: var(--text-1);
     margin: 0;
 }
-.z-page-sub { font-size: 13px; font-weight: 400; color: var(--text-2); margin-top: 8px; }
+.z-page-sub { font-size: 13px; font-weight: 400; color: var(--text-2); margin-top: 6px; }
 .z-meta-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .meta-tag {
     display: inline-flex;
@@ -427,61 +420,9 @@ div[data-baseweb="select"] > div,
     font-size: 13px !important;
 }
 div[data-testid="stDataFrame"] { border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; }
-div[data-testid="stProgress"] > div > div > div > div {
-    background-color: var(--accent) !important;
-    border-radius: 6px !important;
-}
-div[data-testid="stProgress"] > div > div > div {
-    background-color: rgba(15, 23, 42, 0.08) !important;
-    border-radius: 6px !important;
-    height: 8px !important;
-}
-
-/* Business Interpretation Grid */
-.insight-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
-.insight-grid.cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (max-width: 960px) {
-    .insight-grid, .insight-grid.cols-2 { grid-template-columns: 1fr; }
-}
-.insight-item {
-    background-color: var(--bg);
-    border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 16px;
-}
-.insight-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-1);
-    margin-bottom: 8px;
-}
-.insight-body {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text-2);
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
-}
-.insight-foot {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--hairline);
-    font-size: 12px;
-    color: var(--text-3);
-    line-height: 1.5;
-}
 
 .section-gap { height: 20px; }
-.sub-gap { height: 8px; }
+.sub-gap { height: 10px; }
 </style>"""
 
 

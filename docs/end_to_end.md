@@ -142,17 +142,19 @@ Star BI dùng đúng schema đang chạy trong SQL demo: `fact_sales` ở grain 
 
 Dashboard còn hiển thị MAE/WAPE, coverage nhãn và cảnh báo như chỉ số mô hình/chất lượng. Không báo doanh thu là lợi nhuận hoặc áp đơn vị tiền chưa được xác minh từ nguồn.
 
-## AccTEMPO
+## AccTEMPO-R: phép đo trước pipeline dự báo chính
 
-Nguồn phương pháp: [TEMPO-DQ, Nguyen et al., DOI 10.1016/j.ipm.2026.105175](https://doi.org/10.1016/j.ipm.2026.105175), mục 5.2, công thức (5)–(7). M3 = S_perf^0.6 × S_san^0.4; S_perf là trung bình nhân MacroF1, BalancedAccuracy, (MCC+1)/2, (Kappa+1)/2; S_san là trung bình nhân sáu sanity factors. M2 tổng hợp mô hình theo phase và M1 tổng hợp phase. Module triển khai M1/M2/M3 với trọng số đều, kiểm tra cùng đủ model×phase cho mọi variant.
+AccTEMPO-R là phép thích ứng riêng của đồ án cho hồi quy doanh số, không phải công thức AccTEMPO đa lớp gốc trong TEMPO-DQ. Phép đo so sánh dữ liệu Bronze/Silver/Gold trước pipeline chọn mô hình. Sáu chiều CLDL truyền thống được đo riêng; AccTEMPO-R không gộp sáu chiều và không chọn champion.
 
-Bài toán chính là hồi quy nên `reports/acctempo_status.json` ghi **không áp dụng trực tiếp**, value=null. Không gọi trung bình sáu chiều DQ hay 1−WAPE là AccTEMPO. Tài liệu giảng viên chụp khuyến khích bổ sung chỉ số này; việc hiện thực nguyên bản cho bài toán phân loại phụ cần nhãn lớp và sáu sanity factors được đo theo phương pháp. Khi có bằng chứng phù hợp:
+Ba lớp dùng cùng panel SKU–tuần, cùng nhãn Silver đã quan sát và cùng các mốc thời gian. Hai probe cố định gồm trung bình tối đa bốn tuần gần nhất và Ridge (alpha=10). P1–P4 lần lượt dùng 3/6/9/11 tuần lịch sử gần nhất. Imputer, scaler và Ridge chỉ fit trên Train. Nhãn chưa xác minh vẫn là NA. Mốc tham chiếu chung là dự báo recent-mean từ Silver trên đúng pha, split và khóa SKU–tuần.
 
-```powershell
-.\.venv\Scripts\python.exe -m src.workflow acctempo --evidence measured_multiclass_factors.csv --output-dir artifacts/acctempo
-```
+- M3 = 1 − MAE(probe/lớp) / MAE(mốc Silver recent-mean); số dương tốt hơn mốc, số âm kém hơn.
+- M2 là trung bình không trọng số của hai probe; M1 tổng hợp M2 theo pha với trọng số 0,4/0,3/0,2/0,1.
+- Validation dùng để mô tả. Test chỉ báo cáo hồi cứu, không dùng chọn mô hình hoặc cấu hình pipeline.
 
-Schema evidence: `variant,model,phase,macro_f1,balanced_accuracy,mcc,kappa,s_nan,s_maj_jsd,s_ent,s_drift,s_eff,s_leak`. Các giá trị là số đo, không tự điền 1 vào factor chưa có. Các hàm và kiểm thử có sẵn; pipeline hồi quy không tạo số minh họa để đưa vào báo cáo thực nghiệm.
+Run `20261221T054329375109Z`: Gold M1 = +0,0194 trên Validation và +0,0208 trên Test; Bronze = −0,0160/−0,0117; Silver = −0,0068/−0,0027. Trong hai probe đơn giản này, Gold tốt hơn mốc Silver khoảng 1,9%/2,1%. Đây là tín hiệu nhỏ, chưa có khoảng tin cậy và chưa chứng minh lợi ích trên mọi mô hình hay dữ liệu tương lai. Xem [báo cáo evidence](evidence_extension_results.md) và `artifacts/limitations_completed/20261221T054329375109Z/` để biết công thức, cohort, kết quả và lineage.
+
+Nguồn phương pháp: [TEMPO-DQ](https://doi.org/10.1016/j.ipm.2026.105175) định nghĩa AccTEMPO cho dự đoán đa lớp sớm. Đồ án chỉ mượn cấu trúc tổng hợp theo pha; score hồi quy và các probe được ghi rõ là phép thích ứng riêng.
 
 ## Giám sát, lỗi và tái huấn luyện
 

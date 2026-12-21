@@ -1,0 +1,22 @@
+{
+  "champion": "HGB_ENRICHED",
+  "accepted": true,
+  "thresholds": {
+    "wape_pct": 40,
+    "prediction_coverage": 0.8
+  },
+  "test": {
+    "model": "HGB_ENRICHED",
+    "split": "test",
+    "cohort": "own",
+    "labeled_rows": 12393,
+    "predicted_label_rows": 12320,
+    "prediction_coverage": 0.9941095779875736,
+    "n": 12320,
+    "mae": 2.5749942317061647,
+    "rmse": 3.605528006506645,
+    "wape_pct": 29.141148906993145,
+    "bias": -0.09920689633002384
+  },
+  "note": "Proposed course-demo thresholds; need business validation. Champion selected by validation MAE, not test."
+}

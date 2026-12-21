@@ -1,0 +1,15 @@
+{
+  "rows": 961048,
+  "exact_duplicates_removed": 0,
+  "skus_with_opening": 388,
+  "skus_with_movements": 877,
+  "skus_in_panel": 902,
+  "negative_timestamp_levels": 0,
+  "reconciled_skus": 902,
+  "total_skus_reconciled": 902,
+  "initialization": "zero before first event; dated opening applied where present",
+  "snapshot_date": null,
+  "historical_stockout_labels_verified": false,
+  "latent_demand_recovery": "No independent latent-demand labels; evaluate synthetic censoring separately",
+  "note": "End-balance agreement is supporting evidence, not independent proof of complete logs or store-level availability."
+}

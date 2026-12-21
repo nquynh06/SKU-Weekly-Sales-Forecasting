@@ -14,7 +14,6 @@ and `src/serving/serving.py`:
 from __future__ import annotations
 
 import io
-import json
 import sys
 import zipfile
 from dataclasses import dataclass, field
@@ -55,26 +54,6 @@ DEFAULT_CHANNEL_NAMES = {
     "CHN0000003": "Mobile App",
     "CHN_DIRECT": "Direct",
 }
-
-
-def _load_training_week_window() -> Tuple[Optional[pd.Timestamp], Optional[pd.Timestamp]]:
-    """
-    Read the official training snapshot week window (`start_week`, `end_week`) from
-    `configs/end_to_end.json` so ETL matches `src/data/sku_lifecycle.py:make_audit`
-    and `src/serving/serving.py:history_from_transactions` 100% identically.
-    """
-    cfg_path = PROJECT_ROOT / "configs" / "end_to_end.json"
-    if not cfg_path.is_file():
-        return None, None
-    try:
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-        start_w = cfg.get("start_week")
-        end_w = cfg.get("end_week")
-        if start_w and end_w:
-            return pd.Timestamp(start_w), pd.Timestamp(end_w)
-    except Exception:
-        pass
-    return None, None
 
 
 @dataclass
@@ -516,18 +495,6 @@ def _clean_with_core_hgb_contract(bundle: BronzeSourceBundle) -> Tuple[pd.DataFr
 
     df["OrderDay"] = pd.to_datetime(df["OrderDate"]).dt.normalize()
     df["WeekStart"] = df["OrderDay"] - pd.to_timedelta(df["OrderDay"].dt.dayofweek, unit="D")
-
-    # Apply the EXACT training snapshot week window from configs/end_to_end.json
-    # (identical to src/data/sku_lifecycle.py:107 & src/serving/serving.py:203).
-    start_week, end_week = _load_training_week_window()
-    if start_week is not None and end_week is not None:
-        scoped = df[df["WeekStart"].between(start_week, end_week)].copy()
-        if not scoped.empty:
-            before_n = len(df)
-            df = scoped
-            dq_summary["invalid_date_removed"] = int(dq_summary.get("invalid_date_removed", 0)) + (before_n - len(df))
-            dq_summary["clean_rows"] = int(len(df))
-
     return df.reset_index(drop=True), dq_summary
 
 

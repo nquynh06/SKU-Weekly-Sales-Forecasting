@@ -1,0 +1,4 @@
+﻿family,common_rows,delta_mae,ci95_low,ci95_high,interpretation
+RF,10662,-0.22838238857871304,-0.2651784157657709,-0.1937645843172226,negative favors enrichment; weekly paired bootstrap
+HGB,10662,-0.19800510868548485,-0.22528623655189395,-0.1710757367153663,negative favors enrichment; weekly paired bootstrap
+TabM,10662,-0.2186401277428339,-0.2931764146700696,-0.14927923906642007,negative favors enrichment; weekly paired bootstrap

@@ -233,13 +233,12 @@ def complete_project(four_run,output_base,policy_path,accuracy=None,arrivals=Non
             ('arrivals',KEYS+['available_at_utc','arrival_log_uri']),
             ('annotations',KEYS+['decision_1','decision_2','reviewer_1','reviewer_2'])]:
             csv_write(pd.DataFrame(columns=columns),output/'evidence_templates'/f'{name}.csv')
-        json_write(output/'reports/acctempo_status.json',{'status':'MEASURE_SEPARATELY_ON_ADAPTED_MULTICLASS_TASK',
-            'main_sales_regression':{'status':'NOT_APPLICABLE_TO_REGRESSION','value':None,
-                'reason':'AccTEMPO S_perf requires multiclass Macro-F1, Balanced Accuracy, MCC and Cohen kappa; regression losses are not substitutes.'},
-            'adapted_accTempo':{'status':'GENERATED_BY_FINISH_LIMITATIONS_STAGE',
-                'task':'early three-tier sales classification; reported separately from H=1 sales regression',
-                'artifact':'artifacts/limitations_completed/<matching_run>/reports/acctempo_assessment.json',
-                'evidence':'auxiliary/validation_AccTEMPO_M1.csv; auxiliary/test_AccTEMPO_M1.csv; auxiliary/layers/layer_acctempo_m1.csv'},
+        json_write(output/'reports/acctempo_status.json',{'status':'MEASURED_IN_SEPARATE_PRE_MAIN_PIPELINE_STAGE',
+            'method':'AccTEMPO-R project adaptation using fixed H=1 regression probes',
+            'scope':'Bronze/Silver/Gold compared on common observed Silver labels and fixed Silver recent-mean reference',
+            'six_dq_dimensions':'measured separately; not included in AccTEMPO-R',
+            'main_champion_selection':'not used; champion selection remains based on locked six-origin stability protocol',
+            'artifact':'artifacts/limitations_completed/<matching_run>/reports/acctempo_assessment.json',
             'reference':'https://doi.org/10.1016/j.ipm.2026.105175'})
         if backtest:
             print('[5/7] Two-origin H=1 sensitivity with fixed candidate budgets',flush=True)

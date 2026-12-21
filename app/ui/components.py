@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import html
-from typing import Dict, List, Optional, Tuple
+from typing import Dict
 
 import streamlit as st
 
@@ -227,70 +227,3 @@ def render_empty_warehouse_state(model_name: str, database_name: str) -> None:
         '</div>'
     )
     st.markdown(empty_html, unsafe_allow_html=True)
-
-
-def render_business_interpretation_grid(
-    items: List[Tuple[str, str, str]],
-    footnote: Optional[str] = None,
-    columns: int = 3,
-) -> None:
-    """
-    Render a quiet 2- or 3-column business interpretation block using the 6px status-dot signature.
-    Each item is (dot_tone, heading, body_text) where dot_tone in {'accent','pos','warn','neg','muted'}.
-    """
-    cls = "insight-grid cols-2" if columns == 2 else "insight-grid"
-    blocks: List[str] = []
-    for tone, title, body in items:
-        dot_cls = f"dot-{tone}" if tone in ("accent", "pos", "warn", "neg", "muted") else "dot-muted"
-        blocks.append(
-            '<div class="insight-item">'
-            f'<div class="insight-head"><span class="dot {dot_cls}"></span><span>{html.escape(title)}</span></div>'
-            f'<div class="insight-body">{html.escape(body)}</div>'
-            '</div>'
-        )
-    foot_html = f'<div class="insight-foot">{html.escape(footnote)}</div>' if footnote else ""
-    st.markdown(f'<div class="{cls}">{"".join(blocks)}</div>{foot_html}', unsafe_allow_html=True)
-
-
-def render_workflow_topbar(
-    run_id: str,
-    mode: str,
-    champion: str,
-    unknown_rows: int,
-    release_label: Optional[str] = None,
-    official_family: Optional[str] = None,
-) -> None:
-    """Shared Slate-Paper topbar for Flow 1 (Pipeline training & verification view)."""
-    if official_family:
-        primary_tag = (
-            f'<span class="meta-tag"><span class="dot dot-accent"></span>'
-            f'Champion chính thức: {html.escape(official_family)}</span>'
-        )
-        secondary_tag = (
-            f'<span class="meta-tag"><span class="dot dot-pos"></span>{html.escape(release_label)}</span>'
-            if release_label
-            else f'<span class="meta-tag"><span class="dot dot-muted"></span>Validation 1 kỳ (Chặng 1): {html.escape(champion)}</span>'
-        )
-    else:
-        primary_tag = (
-            f'<span class="meta-tag"><span class="dot dot-accent"></span>'
-            f'Validation 1 kỳ: {html.escape(champion)}</span>'
-        )
-        secondary_tag = (
-            f'<span class="meta-tag"><span class="dot dot-pos"></span>{html.escape(release_label)}</span>'
-            if release_label
-            else ""
-        )
-    topbar_html = (
-        '<div class="z-topbar">'
-        '<div>'
-        '<h1 class="z-page-title">Pipeline huấn luyện, chất lượng dữ liệu & kiểm chứng</h1>'
-        f'<div class="z-page-sub">Lần chạy {html.escape(run_id)} · Chế độ {html.escape(mode)} · {unknown_rows:,} SKU–tuần chưa xác minh được giữ nguyên NA</div>'
-        '</div>'
-        '<div class="z-meta-strip">'
-        f'{primary_tag}'
-        f'{secondary_tag}'
-        '</div>'
-        '</div>'
-    )
-    st.markdown(topbar_html, unsafe_allow_html=True)

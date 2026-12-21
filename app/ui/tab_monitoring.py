@@ -240,16 +240,11 @@ def render_monitoring_tab(
     if not bench_df.empty:
         st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
         with st.container(border=True):
-            cohort_str = bench_meta.get("cohort_label", "Tập kiểm thử chung 190 đặc trưng") if bench_meta else ""
+            origin_str = bench_meta.get("origin", "") if bench_meta else ""
             rel_str = bench_meta.get("release_id", "") if bench_meta else ""
-            sub_txt = (
-                f"{cohort_str} · Phiên bản niêm phong {rel_str} — HGB đạt sai số thấp nhất trên tập kiểm thử chung và ổn định nhất qua 6 cửa sổ thời gian"
-                if rel_str
-                else f"{cohort_str} — HGB đạt sai số thấp nhất trên tập kiểm thử chung"
-            )
             render_card_head(
-                "Đối chiếu độ đo 4 mô hình khớp với báo cáo đồ án",
-                sub_txt,
+                "Đối chiếu độ đo trên tập kiểm thử với báo cáo đồ án",
+                f"Kết quả kiểm thử chính thức từ release {rel_str} (mốc origin {origin_str}) — mô hình HGB đạt sai số thấp nhất và ổn định nhất",
             )
             st.dataframe(
                 bench_df,
