@@ -95,7 +95,7 @@ def main() -> int:
     def compare_verification() -> dict:
         statuses = []
         for label, chain in (("A", a), ("B", b)):
-            for key in ("end_to_end", "four_models", "missing_weeks", "stability", "completed_project"):
+            for key in ("end_to_end", "four_models", "missing_weeks", "stability", "champion_refit", "completed_project"):
                 path = Path(chain[key]) / "verification.json"
                 status = read_json(path).get("status")
                 statuses.append({"chain": label, "stage": key, "status": status})

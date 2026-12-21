@@ -42,11 +42,25 @@ function Get-RunChain {
 }
 
 foreach ($label in @('A', 'B')) {
-    $log = Join-Path $auditRoot "run_$label.console.log"
-    Write-Host "Starting full pipeline run $label. Console output: $log"
-    & $pythonExe -X utf8 -m src.workflow run *> $log
-    if ($LASTEXITCODE -ne 0) { throw "Full pipeline run $label failed with exit code $LASTEXITCODE. See $log" }
+    $stdoutLog = Join-Path $auditRoot "run_$label.stdout.log"
+    $stderrLog = Join-Path $auditRoot "run_$label.stderr.log"
+    Write-Host "Starting full pipeline run $label. Logs: $stdoutLog and $stderrLog"
+    $process = Start-Process -FilePath $pythonExe `
+        -ArgumentList @('-X', 'utf8', '-m', 'src.workflow', 'run') `
+        -WorkingDirectory (Get-Location).Path `
+        -WindowStyle Hidden -Wait -PassThru `
+        -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+    if ($process.ExitCode -ne 0) {
+        throw "Full pipeline run $label failed with exit code $($process.ExitCode). See $stdoutLog and $stderrLog"
+    }
     Get-RunChain -Label $label
+    $chainPath = Join-Path $auditRoot "run_$label.json"
+    $chain = Get-Content -LiteralPath $chainPath -Raw -Encoding utf8 | ConvertFrom-Json
+    & $pythonExe scripts/verify_stability_release.py `
+        --stability-run $chain.stability `
+        --champion-run $chain.champion_refit `
+        --four-model-run $chain.four_models
+    if ($LASTEXITCODE -ne 0) { throw "Stability/champion verification failed for run $label." }
 }
 
 & $pythonExe scripts/compare_reproducibility_runs.py `

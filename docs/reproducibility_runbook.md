@@ -24,7 +24,18 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\run_reproducibility_audit.ps1
 ```
 
-Script ưu tiên `.venv\Scripts\python.exe`, kiểm tra đủ 27 CSV, lưu hash raw và thông tin môi trường, chạy full workflow hai lượt A/B (không dùng `--quick`), ghi lineage stage, rồi chạy bộ so sánh. Kết quả đưa vào `artifacts/reproducibility/reports/`; log pipeline và lineage chi tiết nằm trong `artifacts/reproducibility/`. Mỗi lượt chạy full có thể mất nhiều thời gian vì gồm benchmark, stability selection và release.
+Script ưu tiên `.venv\Scripts\python.exe`, kiểm tra đủ 27 CSV, lưu hash raw và thông tin môi trường, chạy full workflow hai lượt A/B (không dùng `--quick`), ghi lineage stage, xác minh riêng stability/refit, rồi chạy bộ so sánh. Kết quả đưa vào `artifacts/reproducibility/reports/`; log pipeline và lineage chi tiết nằm trong `artifacts/reproducibility/`. Mỗi lượt chạy full có thể mất nhiều thời gian vì gồm benchmark, stability selection và release.
+
+Khi cần xác minh một lineage đã chạy riêng, chạy bước này trước khi bắt đầu lượt kế tiếp:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_stability_release.py `
+  --stability-run <đường-dẫn-stability-run> `
+  --champion-run <đường-dẫn-champion-refit-run> `
+  --four-model-run <đường-dẫn-four-model-run>
+```
+
+Script kiểm tra manifest/hash cho 15 output stability, xác nhận sáu origin và không dùng Test để chọn; nạp lại stability model; kiểm tra hash `champion.joblib`, contract 190 đặc trưng và chạy smoke prediction 64 dòng sau khi nạp lại champion. Nó ghi `verification.json` vào hai run tương ứng. Các stage end-to-end/four-model/missing-weeks/completed-project có verification riêng do code tạo sẵn.
 
 ## 1. Chốt code, môi trường và raw
 
