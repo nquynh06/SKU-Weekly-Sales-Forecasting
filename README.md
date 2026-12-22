@@ -185,6 +185,7 @@ ZIP bảy bảng phục vụ demo suy luận; đủ 27 CSV trong `data/raw/` ph�
 | Nội dung | Nguồn |
 |---|---|
 | Kết quả chuẩn cho slide/báo cáo | [Gói báo cáo Run A](artifacts/reproducibility/reports/run_A/README.md) |
+| Nhật ký thực nghiệm theo tiến trình | [Nhật ký thực nghiệm tiếng Việt](docs/experimental_journal_vi.md) |
 | Kiểm chứng tái lập | [Báo cáo A/B](artifacts/reproducibility/reports/report.md) |
 | Quy tắc nhãn | [Ground truth](docs/ground_truth_evaluation.md) |
 | Kế hoạch xử lý | [Preprocessing](docs/preprocessing_plan.md) |
