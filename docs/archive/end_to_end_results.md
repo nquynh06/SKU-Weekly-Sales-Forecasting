@@ -15,7 +15,7 @@ Lệnh đã dùng cho lượt chạy lịch sử này là `python -m src.workflo
 
 Run chi tiết dưới đây ban đầu được lập từ baseline cũ cùng snapshot; các metric chính được tái lập trong lượt tích hợp mới. Test lịch sử đã từng được xem, nên đây không phải đánh giá blind prospective.
 
-Run đầy đủ: `20261214T153827117411Z`, thực hiện trên Windows, Python 3.10, seed 317 và hai luồng tính toán. Cấu hình tại `configs/end_to_end.json`; các phiên bản lõi đã chạy được ghi trong `requirements-workflow.lock.txt`. Thời gian xử lý ghi trong manifest: 153,29 giây, chưa tính toàn bộ thao tác kiểm tra sau run.
+Run đầy đủ: `20261214T153827117411Z`, thực hiện trên Windows, Python 3.10, seed 317 và hai luồng tính toán. Cấu hình tại `configs/end_to_end.json`; các phiên bản lõi đã chạy được ghi trong `requirements.txt`. Thời gian xử lý ghi trong manifest: 153,29 giây, chưa tính toàn bộ thao tác kiểm tra sau run.
 
 Không sử dụng kết quả smoke để lập bảng dưới đây. Đường dẫn của baseline lịch sử: `artifacts/end_to_end/20261214T153827117411Z/`. Con trỏ hiện hành `artifacts/end_to_end/latest.json` trỏ tới baseline full tích hợp `20261214T193839853759Z`.
 
